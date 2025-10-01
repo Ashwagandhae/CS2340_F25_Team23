@@ -28,7 +28,7 @@
         android:testOnly="true"
         android:theme="@style/Theme.SprintProject" >
         <activity
-            android:name="com.example.sprintproject.MainActivity"
+            android:name="com.example.sprintproject.views.Splash"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,6 +36,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name="com.example.sprintproject.views.LoginView" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"

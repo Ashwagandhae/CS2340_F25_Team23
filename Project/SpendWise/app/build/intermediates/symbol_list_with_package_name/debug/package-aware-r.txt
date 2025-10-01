@@ -1354,7 +1354,6 @@ color background_floating_material_dark
 color background_floating_material_light
 color background_material_dark
 color background_material_light
-color black
 color bright_foreground_disabled_material_dark
 color bright_foreground_disabled_material_light
 color bright_foreground_inverse_material_dark
@@ -1367,6 +1366,16 @@ color cardview_dark_background
 color cardview_light_background
 color cardview_shadow_end_color
 color cardview_shadow_start_color
+color colorAccent
+color colorBackground
+color colorError
+color colorOverlay
+color colorPrimary
+color colorSecondary
+color colorSuccess
+color colorSurface
+color colorTextPrimary
+color colorTextSecondary
 color design_bottom_navigation_shadow_color
 color design_box_stroke_color
 color design_dark_default_color_background
@@ -2090,7 +2099,6 @@ color switch_thumb_normal_material_dark
 color switch_thumb_normal_material_light
 color tooltip_background_dark
 color tooltip_background_light
-color white
 dimen abc_action_bar_content_inset_material
 dimen abc_action_bar_content_inset_with_nav
 dimen abc_action_bar_default_height_material
@@ -2982,8 +2990,12 @@ drawable design_ic_visibility_off
 drawable design_password_eye
 drawable design_snackbar_background
 drawable ic_arrow_back_black_24
+drawable ic_budgets
+drawable ic_chatbot
 drawable ic_clear_black_24
 drawable ic_clock_black_24dp
+drawable ic_dashboard
+drawable ic_expense_log
 drawable ic_keyboard_black_24dp
 drawable ic_launcher_background
 drawable ic_launcher_foreground
@@ -2994,7 +3006,10 @@ drawable ic_mtrl_checked_circle
 drawable ic_mtrl_chip_checked_black
 drawable ic_mtrl_chip_checked_circle
 drawable ic_mtrl_chip_close_circle
+drawable ic_plus
+drawable ic_savings_circle
 drawable ic_search_black_24
+drawable ic_splash
 drawable m3_avd_hide_password
 drawable m3_avd_show_password
 drawable m3_bottom_sheet_drag_handle
@@ -3066,6 +3081,7 @@ drawable notification_template_icon_bg
 drawable notification_template_icon_low_bg
 drawable notification_tile_bg
 drawable notify_panel_notification_icon_bg
+drawable plus_button
 drawable test_level_drawable
 drawable tooltip_frame_dark
 drawable tooltip_frame_light
@@ -3163,10 +3179,12 @@ id beginning
 id bestChoice
 id blocking
 id bottom
+id bottomNav
 id bounce
 id bounceBoth
 id bounceEnd
 id bounceStart
+id budgetsText
 id buttonPanel
 id cache_measures
 id callMeasure
@@ -3183,6 +3201,7 @@ id chains
 id checkbox
 id checked
 id chronometer
+id circlePlusButton
 id circle_center
 id clear_text
 id clip_horizontal
@@ -3282,6 +3301,7 @@ id homeAsUp
 id honorRequest
 id horizontal_only
 id icon
+id iconView
 id icon_group
 id ifRoom
 id ignore
@@ -3307,6 +3327,7 @@ id line3
 id linear
 id listMode
 id list_item
+id login_text
 id m3_side_sheet
 id marquee
 id masked
@@ -3367,6 +3388,11 @@ id mtrl_picker_text_input_range_start
 id mtrl_picker_title_text
 id mtrl_view_tag_bottom_padding
 id multiply
+id nav_budgets
+id nav_chatbot
+id nav_dashboard
+id nav_expense_log
+id nav_savings_circles
 id navigation_bar_item_active_indicator_view
 id navigation_bar_item_icon_container
 id navigation_bar_item_icon_view
@@ -3473,6 +3499,7 @@ id snapMargins
 id south
 id spacer
 id special_effects_controller_view_tag
+id splashText
 id spline
 id split_action_bar
 id spread
@@ -3678,6 +3705,7 @@ layout abc_search_view
 layout abc_select_dialog_material
 layout abc_tooltip
 layout activity_main
+layout budgets_fragment
 layout custom_dialog
 layout design_bottom_navigation_item
 layout design_bottom_sheet_dialog
@@ -3694,6 +3722,7 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout login_view
 layout m3_alert_dialog
 layout m3_alert_dialog_actions
 layout m3_alert_dialog_title
@@ -3754,7 +3783,9 @@ layout notification_template_part_time
 layout select_dialog_item_material
 layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
+layout splash
 layout support_simple_spinner_dropdown_item
+menu bottom_nav_bar
 mipmap ic_launcher
 mipmap ic_launcher_round
 plurals mtrl_badge_content_description
