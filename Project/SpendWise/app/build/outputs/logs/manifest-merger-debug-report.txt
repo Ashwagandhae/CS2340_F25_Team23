@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-26:12
+ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-27:12
+INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-27:12
+INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-27:12
+INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:1-27:12
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\01213299418de143c440c868acbaa44e\transformed\material-1.11.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\8eee334bc6ba223922062f50b3b3315b\transformed\constraintlayout-2.1.4\AndroidManifest.xml:2:1-11:12
 MERGED from [androidx.appcompat:appcompat-resources:1.6.1] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\308412c410ef9a744f527fe2fc87be0a\transformed\appcompat-resources-1.6.1\AndroidManifest.xml:17:1-22:12
@@ -56,8 +56,8 @@ MERGED from [androidx.annotation:annotation-experimental:1.3.0] C:\Users\jkhem\O
 	xmlns:android
 		ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:2:11-69
 application
-ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:5:5-24:19
-INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:5:5-24:19
+ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:5:5-25:19
+INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:5:5-25:19
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\01213299418de143c440c868acbaa44e\transformed\material-1.11.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\01213299418de143c440c868acbaa44e\transformed\material-1.11.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\jkhem\OneDrive\Desktop\CS2340_F25_Team23\Project\SpendWise\caches\transforms-3\8eee334bc6ba223922062f50b3b3315b\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
@@ -112,6 +112,10 @@ category#android.intent.category.LAUNCHER
 ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:21:17-77
 	android:name
 		ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:21:27-74
+activity#com.example.sprintproject.views.LoginView
+ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:24:9-53
+	android:name
+		ADDED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml:24:19-50
 uses-sdk
 INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\jkhem\CS2340_F25_Team23\Project\SpendWise\app\src\main\AndroidManifest.xml

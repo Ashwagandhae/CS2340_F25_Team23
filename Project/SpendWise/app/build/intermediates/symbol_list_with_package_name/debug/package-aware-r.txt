@@ -3009,6 +3009,7 @@ drawable ic_mtrl_chip_close_circle
 drawable ic_plus
 drawable ic_savings_circle
 drawable ic_search_black_24
+drawable ic_splash
 drawable m3_avd_hide_password
 drawable m3_avd_show_password
 drawable m3_bottom_sheet_drag_handle
@@ -3300,6 +3301,7 @@ id homeAsUp
 id honorRequest
 id horizontal_only
 id icon
+id iconView
 id icon_group
 id ifRoom
 id ignore
@@ -3325,6 +3327,7 @@ id line3
 id linear
 id listMode
 id list_item
+id login_text
 id m3_side_sheet
 id marquee
 id masked
@@ -3496,6 +3499,7 @@ id snapMargins
 id south
 id spacer
 id special_effects_controller_view_tag
+id splashText
 id spline
 id split_action_bar
 id spread
@@ -3718,6 +3722,7 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout login_view
 layout m3_alert_dialog
 layout m3_alert_dialog_actions
 layout m3_alert_dialog_title
