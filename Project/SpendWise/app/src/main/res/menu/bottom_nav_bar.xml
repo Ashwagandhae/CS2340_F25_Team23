@@ -1,0 +1,24 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_dashboard"
+        android:title="Dashboard" />
+    <item
+        android:id="@+id/nav_expense_log"
+        android:icon="@drawable/ic_expense_log"
+        android:title="Expense Log" />
+    <item
+        android:id="@+id/nav_budgets"
+        android:icon="@drawable/ic_budgets"
+        android:title="Profile" />
+
+    <item
+        android:id="@+id/nav_savings_circles"
+        android:icon="@drawable/ic_savings_circle"
+        android:title="Savings Circles" />
+
+    <item
+        android:id="@+id/nav_chatbot"
+        android:icon="@drawable/ic_chatbot"
+        android:title="Chatbot" />
+</menu>

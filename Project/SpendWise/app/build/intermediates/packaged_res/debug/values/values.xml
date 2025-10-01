@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="colorAccent">#4DA8DA</color>
+    <color name="colorBackground">#2B2D33</color>
+    <color name="colorError">#FF4E4E</color>
+    <color name="colorOverlay">#80FFFFFF</color>
+    <color name="colorPrimary">#F57C00</color>
+    <color name="colorSecondary">#FFD166</color>
+    <color name="colorSuccess">#6FCF97</color>
+    <color name="colorSurface">#3A3C42</color>
+    <color name="colorTextPrimary">#F5F5F5</color>
+    <color name="colorTextSecondary">#B0B3B8</color>
     <string name="app_name">SprintProject</string>
     <style name="Base.Theme.SprintProject" parent="Theme.Material3.DayNight.NoActionBar">
         
