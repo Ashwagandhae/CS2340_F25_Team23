@@ -28,7 +28,7 @@
         android:testOnly="true"
         android:theme="@style/Theme.SprintProject" >
         <activity
-            android:name="com.example.sprintproject.views.Splash"
+            android:name="com.example.sprintproject.MainActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -37,6 +37,11 @@
             </intent-filter>
         </activity>
         <activity android:name="com.example.sprintproject.views.LoginView" />
+        <activity android:name="com.example.sprintproject.views.BudgetsView" />
+        <activity android:name="com.example.sprintproject.views.ChatbotView" />
+        <activity android:name="com.example.sprintproject.views.DashboardView" />
+        <activity android:name="com.example.sprintproject.views.ExpenseLogView" />
+        <activity android:name="com.example.sprintproject.views.SavingsCirclesView" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -52,6 +57,13 @@
                 android:name="androidx.profileinstaller.ProfileInstallerInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <uses-library
+            android:name="androidx.window.extensions"
+            android:required="false" />
+        <uses-library
+            android:name="androidx.window.sidecar"
+            android:required="false" />
 
         <receiver
             android:name="androidx.profileinstaller.ProfileInstallReceiver"

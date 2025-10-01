@@ -21,7 +21,6 @@ drawable ic_savings_circle
 drawable ic_splash
 drawable plus_button
 id bottomNav
-id budgetsText
 id circlePlusButton
 id iconView
 id login_text
@@ -29,11 +28,17 @@ id nav_budgets
 id nav_chatbot
 id nav_dashboard
 id nav_expense_log
+id nav_host_fragment
 id nav_savings_circles
 id splashText
+id title
 layout activity_main
 layout budgets_fragment
+layout chatbot_fragment
+layout dashboard_fragment
+layout expense_log_fragment
 layout login_view
+layout savings_circles_fragment
 layout splash
 menu bottom_nav_bar
 mipmap ic_launcher

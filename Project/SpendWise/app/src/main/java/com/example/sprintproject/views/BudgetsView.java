@@ -12,14 +12,15 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 public class BudgetsView extends Fragment {
-    private BudgetsViewModel budgetsViewModel;
+    private BudgetsViewModel viewModel;
 
-    public BudgetsView() {}
+    public BudgetsView() {
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
-        budgetsViewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
+        viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
         return view;
     }
 
