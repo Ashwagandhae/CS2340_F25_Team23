@@ -2,12 +2,14 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground">
+    android:background="@color/colorBackground"
+    tools:context=".views.LoginView">
 
-    <!-- Icon trên cùng, căn giữa -->
+    <!-- Icon -->
     <ImageView
         android:id="@+id/iconView"
         android:layout_width="120dp"
@@ -20,7 +22,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Title: đặt dưới icon -->
+    <!-- Title -->
     <TextView
         android:id="@+id/Login"
         android:layout_width="wrap_content"
@@ -29,7 +31,6 @@
         android:textColor="@color/colorTextPrimary"
         android:textSize="30sp"
         android:textStyle="bold"
-        android:fontFamily="sans-serif-medium"
         app:layout_constraintTop_toBottomOf="@id/iconView"
         android:layout_marginTop="24dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -73,7 +74,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Login button (primary) -->
+    <!-- Primary button -->
     <Button
         android:id="@+id/loginButton"
         android:layout_width="0dp"
@@ -85,13 +86,12 @@
         android:textAllCaps="false"
         android:textStyle="bold"
         android:textColor="@color/colorBackground"
-        android:background="@drawable/btn_primary"
-        android:fontFamily="sans-serif-medium"
+        android:background="@drawable/button_primary"
         app:layout_constraintTop_toBottomOf="@id/userPassword"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Create account (secondary) -->
+    <!-- Secondary button -->
     <Button
         android:id="@+id/CreateAccountbutton"
         android:layout_width="0dp"
@@ -103,8 +103,7 @@
         android:textAllCaps="false"
         android:textStyle="bold"
         android:textColor="@color/colorBackground"
-        android:background="@drawable/btn_secondary"
-        android:fontFamily="sans-serif-medium"
+        android:background="@drawable/button_secondary"
         app:layout_constraintTop_toBottomOf="@id/loginButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
