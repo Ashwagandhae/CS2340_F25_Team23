@@ -2,23 +2,29 @@
     <item
         android:id="@+id/nav_dashboard"
         android:icon="@drawable/ic_dashboard"
-        android:title="Dashboard" />
+        android:title="Dashboard"
+        android:name="com.example.sprintproject.views.DashboardView"
+        />
     <item
         android:id="@+id/nav_expense_log"
         android:icon="@drawable/ic_expense_log"
+        android:name="com.example.sprintproject.views.ExpenseLogView"
         android:title="Expense Log" />
     <item
         android:id="@+id/nav_budgets"
         android:icon="@drawable/ic_budgets"
-        android:title="Profile" />
+        android:name="com.example.sprintproject.views.BudgetsView"
+        android:title="Budgets" />
 
     <item
         android:id="@+id/nav_savings_circles"
         android:icon="@drawable/ic_savings_circle"
+        android:name="com.example.sprintproject.views.SavingsCirclesView"
         android:title="Savings Circles" />
 
     <item
         android:id="@+id/nav_chatbot"
         android:icon="@drawable/ic_chatbot"
+        android:name="com.example.sprintproject.views.ChatbotView"
         android:title="Chatbot" />
 </menu>
