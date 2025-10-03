@@ -1,60 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/colorBackground"
     tools:context=".views.CreateAccountView">
 
+    <!-- Icon -->
+    <ImageView
+        android:id="@+id/iconView"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/ic_splash"
+        android:contentDescription="Wallet icon"
+        app:tint="@color/colorAccent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="64dp"/>
+
+    <!-- Title -->
     <TextView
         android:id="@+id/Login"
-        android:layout_width="288dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="112dp"
-        android:gravity="center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:text="Create Account"
+        android:textColor="@color/colorTextPrimary"
         android:textSize="30sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
+        android:textStyle="bold"
+        app:layout_constraintTop_toBottomOf="@id/iconView"
+        android:layout_marginTop="24dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"/>
 
+    <!-- Email -->
     <EditText
         android:id="@+id/userEmailAddress"
-        android:layout_width="229dp"
-        android:layout_height="56dp"
-        android:layout_marginTop="68dp"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="48dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
         android:hint="Enter email"
         android:inputType="textEmailAddress"
-        android:textSize="20sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.51"
+        android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary"
+        android:background="@drawable/edit_text_bg"
+        app:layout_constraintTop_toBottomOf="@id/Login"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Login" />
+        app:layout_constraintEnd_toEndOf="parent"/>
 
-
+    <!-- Password -->
     <EditText
         android:id="@+id/userPassword"
-        android:layout_width="223dp"
-        android:layout_height="56dp"
-        android:layout_marginTop="44dp"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
         android:hint="Enter password"
         android:inputType="textPassword"
-        android:textSize="20sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.51"
+        android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary"
+        android:background="@drawable/edit_text_bg"
+        app:layout_constraintTop_toBottomOf="@id/userEmailAddress"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/userEmailAddress" />
+        app:layout_constraintEnd_toEndOf="parent"/>
 
+    <!-- Create Account button -->
     <Button
         android:id="@+id/loginButton"
-        android:layout_width="217dp"
-        android:layout_height="62dp"
-        android:layout_marginTop="84dp"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="28dp"
+        android:layout_marginStart="56dp"
+        android:layout_marginEnd="56dp"
         android:text="Create Account"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.518"
+        android:textAllCaps="false"
+        android:textStyle="bold"
+        android:textColor="@color/colorBackground"
+        android:background="@drawable/button_primary"
+        app:layout_constraintTop_toBottomOf="@id/userPassword"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/userPassword" />
+        app:layout_constraintEnd_toEndOf="parent"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
