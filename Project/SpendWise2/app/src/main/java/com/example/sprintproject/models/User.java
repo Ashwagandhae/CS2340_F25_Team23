@@ -1,5 +1,6 @@
 package com.example.sprintproject.models;
 
+//Objects of type User are stored in the Firebase Realtime Database
 public class User {
     private String email;
 
