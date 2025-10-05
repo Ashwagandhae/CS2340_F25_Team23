@@ -3,6 +3,8 @@ package com.example.sprintproject.views;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -56,6 +58,11 @@ public class CreateAccountView extends AppCompatActivity {
                     break;
                 case "Success":
                     Toast.makeText(this, "Account Creation Successful", Toast.LENGTH_LONG).show();
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        Intent intent = new Intent(this, ScreensView.class);
+                        startActivity(intent);
+                        finish();
+                    }, 1000); // 1000 ms = 1 second delay
                     break;
                 case "DatabaseError":
                     Toast.makeText(this, "Account Creation Failed", Toast.LENGTH_LONG).show();
@@ -79,7 +86,5 @@ public class CreateAccountView extends AppCompatActivity {
         String email = emailInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
         viewModel.createAccount(email, password);
-        Intent intent = new Intent(this, ScreensView.class);
-        startActivity(intent);
     }
 }
