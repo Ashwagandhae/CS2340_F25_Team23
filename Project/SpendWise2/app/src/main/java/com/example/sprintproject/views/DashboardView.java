@@ -24,7 +24,6 @@ public class DashboardView extends Fragment {
         viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
         return view;
     }
-
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
