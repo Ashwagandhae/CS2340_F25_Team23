@@ -84,7 +84,7 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <!-- Primary button -->
-    <Button
+    <android.widget.Button
         android:id="@+id/loginButton"
         android:layout_width="0dp"
         android:layout_height="52dp"
@@ -101,7 +101,7 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <!-- Secondary button -->
-    <Button
+    <android.widget.Button
         android:id="@+id/CreateAccountbutton"
         android:layout_width="0dp"
         android:layout_height="52dp"

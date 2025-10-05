@@ -30,7 +30,7 @@
         app:layout_constraintStart_toStartOf="@id/splashText"
         app:layout_constraintEnd_toEndOf="@id/splashText" />
 
-    <Button
+    <android.widget.Button
         android:id="@+id/start_base_button"
         android:layout_width="0dp"
         android:layout_height="52dp"
@@ -42,11 +42,12 @@
         android:textStyle="bold"
         android:textColor="@color/colorTextPrimary"
         android:background="@drawable/button_start"
+        android:backgroundTint="@null"
         app:layout_constraintTop_toBottomOf="@id/splashText"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <Button
+    <android.widget.Button
         android:id="@+id/quit_base_button"
         android:layout_width="0dp"
         android:layout_height="52dp"
