@@ -1,23 +1,19 @@
-package com.example.sprintproject;
+package com.example.sprintproject.views;
 
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
-import com.example.sprintproject.views.BudgetsView;
-import com.example.sprintproject.views.ChatbotView;
-import com.example.sprintproject.views.DashboardView;
-import com.example.sprintproject.views.ExpenseLogView;
-import com.example.sprintproject.views.SavingsCirclesView;
+import com.example.sprintproject.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-public class FragmentManager extends AppCompatActivity {
+public class ScreensView extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_fragment_manager);
+        setContentView(R.layout.activity_screens_view);
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 

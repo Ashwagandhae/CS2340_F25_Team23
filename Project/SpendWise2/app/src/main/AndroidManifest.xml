@@ -19,6 +19,9 @@
             android:name=".views.LoginView"
             android:exported="false" />
         <activity
+            android:name=".views.ScreensView"
+            android:exported="false" />
+        <activity
             android:name=".views.Splash"
             android:exported="true">
             <intent-filter>
