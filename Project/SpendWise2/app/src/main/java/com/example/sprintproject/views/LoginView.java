@@ -36,7 +36,7 @@ public class LoginView extends AppCompatActivity {
         LoginViewModel viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
 
         //bind viewmodel to the layout using data binding
-        binding.setVariable(BR.viewModel,viewModel);  // binding the viewmodel to the variable name viewmodel
+        binding.setVariable(BR.viewModel, viewModel);  // binding the viewmodel to the variable name viewmodel
 
         // set the lifecycle owner to the activity
         binding.setLifecycleOwner(this);
@@ -50,7 +50,7 @@ public class LoginView extends AppCompatActivity {
 
         viewModel.getUserMutableLiveData().observe(this, firebaseUser -> {
             if (firebaseUser != null) {
-                Intent intent = new Intent(LoginView.this, DashboardView.class);
+                Intent intent = new Intent(LoginView.this, ScreensView.class);
                 startActivity(intent);
             }
         });
@@ -63,8 +63,8 @@ public class LoginView extends AppCompatActivity {
         loginButton.setOnClickListener(view -> {
             String email = useremail.getText().toString();
             String password = userpassword.getText().toString();
-            if (validateEmailandPassword(email,password)){
-            viewModel.login(email,password);
+            if (validateEmailandPassword(email, password)) {
+                viewModel.login(email, password);
             }
         });
 

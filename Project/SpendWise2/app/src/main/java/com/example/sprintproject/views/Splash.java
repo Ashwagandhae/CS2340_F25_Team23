@@ -3,8 +3,8 @@ package com.example.sprintproject.views;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.Handler;
 import android.text.Html;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +22,20 @@ public class Splash extends AppCompatActivity {
                 "<font color='#F57C00'>Spend</font> <font color='#FFD166'>Wise</font>",
                 Html.FROM_HTML_MODE_LEGACY
         ));
+
+        Button startButton = findViewById(R.id.start_base_button);
+        Button quitButton = findViewById(R.id.quit_base_button);
+
+        startButton.setOnClickListener(v -> {
+            Intent intent = new Intent(Splash.this, LoginView.class);
+            startActivity(intent);
+            finish(); // Prevents returning to splash on back press
+        });
+
+        quitButton.setOnClickListener(v -> {
+            finishAffinity(); // Closes all activities and exits the app cleanly
+            System.exit(0);   // Optional: ensures process termination (use sparingly)
+        });
 
     }
 
