@@ -17,7 +17,6 @@ import com.example.sprintproject.BR;
 import com.example.sprintproject.R;
 import com.example.sprintproject.databinding.ActivityLoginViewBinding;
 import com.example.sprintproject.viewmodels.LoginViewModel;
-import com.google.firebase.auth.FirebaseUser;
 
 
 public class LoginView extends AppCompatActivity {
