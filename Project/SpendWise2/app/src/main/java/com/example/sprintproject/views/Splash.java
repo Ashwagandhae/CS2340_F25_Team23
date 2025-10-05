@@ -25,7 +25,7 @@ public class Splash extends AppCompatActivity {
 
         // Delay for 3.5 seconds before launching Login screen
         new Handler().postDelayed(() -> {
-            Intent intent = new Intent(Splash.this, ScreensView.class);
+            Intent intent = new Intent(Splash.this, LoginView.class);
             startActivity(intent);
             finish(); // Prevents returning to splash on back press
         }, 3500); // 3500 milliseconds = 3.5 seconds
