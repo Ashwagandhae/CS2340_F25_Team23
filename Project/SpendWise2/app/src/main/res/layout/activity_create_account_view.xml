@@ -84,7 +84,7 @@
 
         <!-- Create Account button -->
         <android.widget.Button
-            android:id="@+id/loginButton"
+            android:id="@+id/CreateAccountButton"
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_marginStart="56dp"
