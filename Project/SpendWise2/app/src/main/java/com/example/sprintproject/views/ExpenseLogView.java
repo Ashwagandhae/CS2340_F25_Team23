@@ -21,7 +21,7 @@ public class ExpenseLogView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.expense_log_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(ExpenseLogViewModel.class);
         Button plusButton = view.findViewById(R.id.addExpenseButton);

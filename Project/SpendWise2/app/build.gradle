@@ -1,6 +1,44 @@
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
+    id 'checkstyle'
+}
+
+checkstyle {
+    configFile = rootProject.file("config/checkstyle/cs2340_checks.xml")
+}
+
+// Task for main source set
+task checkstyleMain(type: Checkstyle) {
+    group = "verification"
+    description = "Run Checkstyle on main Java code"
+    source 'src/main/java'
+    include '**/*.java'
+    classpath = files() // must be empty for Android modules
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+// Task for test source set
+task checkstyleTest(type: Checkstyle) {
+    group = "verification"
+    description = "Run Checkstyle on test Java code"
+    source 'src/test/java'
+    include '**/*.java'
+    classpath = files()
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+// Optional aggregate task
+task checkstyleAll {
+    group = "verification"
+    description = "Run Checkstyle on all Java code"
+    dependsOn checkstyleMain, checkstyleTest
 }
 
 android {
@@ -49,3 +87,4 @@ dependencies {
     implementation 'com.google.firebase:firebase-auth:22.3.0'
     implementation 'com.google.firebase:firebase-database:20.3.0'
 }
+

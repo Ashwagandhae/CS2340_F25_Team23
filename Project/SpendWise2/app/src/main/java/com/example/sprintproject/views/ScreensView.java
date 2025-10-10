@@ -1,15 +1,12 @@
 package com.example.sprintproject.views;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.example.sprintproject.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.auth.FirebaseAuth;
 
 public class ScreensView extends AppCompatActivity {
 
@@ -21,8 +18,8 @@ public class ScreensView extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.nav_host_fragment, new DashboardView())
-                .commit();
+            .replace(R.id.nav_host_fragment, new DashboardView())
+            .commit();
 
         bottomNav.setOnItemSelectedListener(item -> {
 
@@ -45,8 +42,8 @@ public class ScreensView extends AppCompatActivity {
 
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, selectedFragment)
-                        .commit();
+                    .replace(R.id.nav_host_fragment, selectedFragment)
+                    .commit();
             }
 
             return true;

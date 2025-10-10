@@ -15,7 +15,9 @@ public class BudgetsModel {
 
     public BudgetsModel() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) throw new IllegalStateException("No user logged in");
+        if (currentUser == null) {
+            throw new IllegalStateException("No user logged in");
+        }
         this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
     }
@@ -24,16 +26,16 @@ public class BudgetsModel {
         MutableLiveData<List<Budget>> budgetsLiveData = new MutableLiveData<>();
 
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .addSnapshotListener((snapshot, e) -> {
-                    if (e != null || snapshot == null) {
-                        budgetsLiveData.setValue(null);
-                        return;
-                    }
-                    List<Budget> budgets = snapshot.toObjects(Budget.class);
-                    budgetsLiveData.setValue(budgets);
-                });
+            .document(userId)
+            .collection("budgets")
+            .addSnapshotListener((snapshot, e) -> {
+                if (e != null || snapshot == null) {
+                    budgetsLiveData.setValue(null);
+                    return;
+                }
+                List<Budget> budgets = snapshot.toObjects(Budget.class);
+                budgetsLiveData.setValue(budgets);
+            });
 
         return budgetsLiveData;
     }
@@ -42,11 +44,11 @@ public class BudgetsModel {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .add(budget)
-                .addOnSuccessListener(docRef -> result.setValue(true))
-                .addOnFailureListener(e -> result.setValue(false));
+            .document(userId)
+            .collection("budgets")
+            .add(budget)
+            .addOnSuccessListener(docRef -> result.setValue(true))
+            .addOnFailureListener(e -> result.setValue(false));
 
         return result;
     }

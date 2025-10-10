@@ -11,8 +11,8 @@
         android:id="@+id/splashText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textStyle="bold"
         android:textSize="40sp"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -23,45 +23,45 @@
         android:id="@+id/iconView"
         android:layout_width="200dp"
         android:layout_height="200dp"
-        android:src="@drawable/ic_splash"
         android:contentDescription="Wallet icon"
-        app:tint="@color/colorAccent"
+        android:src="@drawable/ic_splash"
         app:layout_constraintBottom_toTopOf="@id/splashText"
+        app:layout_constraintEnd_toEndOf="@id/splashText"
         app:layout_constraintStart_toStartOf="@id/splashText"
-        app:layout_constraintEnd_toEndOf="@id/splashText" />
+        app:tint="@color/colorAccent" />
 
     <android.widget.Button
         android:id="@+id/start_base_button"
         android:layout_width="0dp"
         android:layout_height="52dp"
-        android:layout_marginTop="28dp"
         android:layout_marginStart="56dp"
+        android:layout_marginTop="28dp"
         android:layout_marginEnd="56dp"
-        android:text="Start"
-        android:textAllCaps="false"
-        android:textStyle="bold"
-        android:textColor="@color/colorTextPrimary"
         android:background="@drawable/button_start"
         android:backgroundTint="@null"
-        app:layout_constraintTop_toBottomOf="@id/splashText"
+        android:text="Start"
+        android:textAllCaps="false"
+        android:textColor="@color/colorTextPrimary"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintTop_toBottomOf="@id/splashText" />
 
     <android.widget.Button
         android:id="@+id/quit_base_button"
         android:layout_width="0dp"
         android:layout_height="52dp"
-        android:layout_marginTop="28dp"
         android:layout_marginStart="56dp"
+        android:layout_marginTop="28dp"
         android:layout_marginEnd="56dp"
+        android:background="@drawable/button_quit"
         android:text="Quit"
         android:textAllCaps="false"
-        android:textStyle="bold"
         android:textColor="@color/colorTextPrimary"
-        android:background="@drawable/button_quit"
-        app:layout_constraintTop_toBottomOf="@id/start_base_button"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintTop_toBottomOf="@id/start_base_button" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

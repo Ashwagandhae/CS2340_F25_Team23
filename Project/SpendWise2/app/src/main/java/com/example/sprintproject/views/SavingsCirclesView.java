@@ -19,7 +19,7 @@ public class SavingsCirclesView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.savings_circles_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(SavingsCirclesViewModel.class);
         return view;

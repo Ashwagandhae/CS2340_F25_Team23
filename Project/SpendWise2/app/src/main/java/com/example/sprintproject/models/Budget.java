@@ -8,9 +8,12 @@ public class Budget {
     private Category category;
     private Frequency frequency;
     private Date startDate;
+
     public Budget() {
     } // Needed for Firestore
-    public Budget(String title, double totalAmount, Category category, Frequency frequency, Date startDate) {
+
+    public Budget(String title, double totalAmount,
+                  Category category, Frequency frequency, Date startDate) {
         this.title = title;
         this.totalAmount = totalAmount;
         this.category = category;
