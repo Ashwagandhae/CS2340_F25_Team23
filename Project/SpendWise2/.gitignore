@@ -34,3 +34,10 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Compiled Java class files
+*.class
+
+# Build directories
+bin/
+out/
