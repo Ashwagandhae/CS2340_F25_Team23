@@ -2,6 +2,8 @@ package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.ViewModel;
 
-public class BudgetsViewModel extends ViewModel {
+import com.example.sprintproject.repository.FirestoreRepository;
 
+public class BudgetsViewModel extends ViewModel {
+    private final FirestoreRepository repo =  FirestoreRepository.getInstance();
 }
