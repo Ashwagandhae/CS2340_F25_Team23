@@ -9,12 +9,16 @@ import android.widget.Button;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.adapter.ExpenseLogAdapter;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
 public class ExpenseLogView extends Fragment {
     private ExpenseLogViewModel viewModel;
+    private ExpenseLogAdapter adapter;
 
     public ExpenseLogView() {
     }
@@ -35,7 +39,15 @@ public class ExpenseLogView extends Fragment {
 
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+        RecyclerView rv = view.findViewById(R.id.expenseLogRecycler);
+        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new ExpenseLogAdapter();
+        rv.setAdapter(adapter);
+
+        viewModel = new ViewModelProvider(this).get(ExpenseLogViewModel.class);
+        viewModel.expenses().observe(getViewLifecycleOwner(), items -> {
+            adapter.submitList(items); // boom, UI tự cập nhật
+        });
     }
 
 }

@@ -2,17 +2,20 @@ package com.example.sprintproject.views;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.repository.FirestoreRepository;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class ScreensView extends AppCompatActivity {
-
+    private FirebaseAuth.AuthStateListener authListener;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,5 +54,14 @@ public class ScreensView extends AppCompatActivity {
 
             return true;
         });
+
+        authListener = firebaseAuth -> {
+            FirebaseUser user = firebaseAuth.getCurrentUser();
+            if (user != null) {
+                FirestoreRepository.getInstance().seedIfEmpty()
+                        .addOnFailureListener(e -> Log.e("Seed", "seed failed", e));
+            }
+        };
+        FirebaseAuth.getInstance().addAuthStateListener(authListener);
     }
 }
