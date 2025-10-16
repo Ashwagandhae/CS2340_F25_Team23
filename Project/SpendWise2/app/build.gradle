@@ -6,6 +6,7 @@ plugins {
 
 checkstyle {
     configFile = rootProject.file("config/checkstyle/cs2340_checks.xml")
+    ignoreFailures = false
 }
 
 // Task for main source set
@@ -33,6 +34,7 @@ task checkstyleTest(type: Checkstyle) {
         html.required.set(true)
     }
 }
+
 
 // Optional aggregate task
 task checkstyleAll {
