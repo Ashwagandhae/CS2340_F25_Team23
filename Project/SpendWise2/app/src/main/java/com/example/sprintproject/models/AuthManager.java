@@ -5,7 +5,7 @@ import com.google.firebase.database.FirebaseDatabase;
 
 public class AuthManager {
 
-    private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
+          private final FirebaseAuth mAuth = FirebaseAuth.getInstance();
     private final FirebaseDatabase database = FirebaseDatabase.getInstance();
 
     public void createUser(String email, String password, AuthCallback callback) {
