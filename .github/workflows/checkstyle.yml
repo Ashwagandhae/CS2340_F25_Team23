@@ -1,10 +1,11 @@
 name: Checkstyle
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
-      - '**/*.java'
-      - 'config/checkstyle/**'
+      - "**/*.java"
+      - "config/checkstyle/**"
 
 jobs:
   checkstyle:
@@ -20,4 +21,7 @@ jobs:
           java-version: 17
 
       - name: Run Gradle Checkstyle
-        run: ./gradlew :app:checkstyleAll --no-daemon
+        run: |
+          cd Project/SpendWise2
+          chmod +x gradlew
+          ./gradlew :app:checkstyleAll --no-daemon
