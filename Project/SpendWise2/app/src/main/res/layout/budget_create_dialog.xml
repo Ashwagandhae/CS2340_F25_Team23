@@ -10,24 +10,20 @@
 
     <Spinner
         android:id="@+id/category"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/FormFieldStyle"
         android:entries="@array/categories"
-        android:hint="Category"/>
+        android:hint="Category" />
 
     <Spinner
         android:id="@+id/frequency"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:entries="@array/frequencies" />
+        style="@style/FormFieldStyle"
+        android:entries="@array/frequencies"/>
 
     <EditText
         android:id="@+id/startdate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/FormFieldStyle"
         android:hint="Start Date"
-        android:inputType="date"
-    />
+        android:inputType="date"/>
 
     <android.widget.Button
         android:id="@+id/save"

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
+import com.example.sprintproject.views.FormDialog;
 
 public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
@@ -24,10 +25,10 @@ public class BudgetsView extends Fragment {
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
-        Button plusButton = view.findViewById(R.id.addBudgetButton);
-        plusButton.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), BudgetFormActivity.class);
-            startActivity(intent);
+        Button createBudgetButton = view.findViewById(R.id.addBudgetButton);
+        createBudgetButton.setOnClickListener(v -> {
+            FormDialog budgetCreateForm = new FormDialog();
+            budgetCreateForm.show(getParentFragmentManager(), "budgetCreateForm");
         });
         return view;
     }
