@@ -43,12 +43,8 @@ public class BudgetsView extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Observe budgets with progress
-        viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), budgets -> {
-            // Sort newest first (assuming Budget has creation date)
-            budgets.sort(
-                (b1, b2) -> b2.getBudget().getStartDate().compareTo(b1.getBudget().getStartDate()));
-            adapter.setBudgets(budgets);
-        });
+        // Sort newest first (assuming Budget has creation date)
+        viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), adapter::setBudgets);
 
         return view;
     }
