@@ -10,11 +10,9 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
-
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.CreateAccountViewModel;
@@ -48,32 +46,32 @@ public class CreateAccountView extends AppCompatActivity {
 
         viewModel.getAccountStatus().observe(this, status -> {
             switch (status) {
-                case "EmailEmpty":
-                    emailInput.setError("Please Enter Email!");
-                    emailInput.requestFocus();
-                    break;
-                case "PasswordInvalid":
-                    passwordInput.setError("Please Enter Password with at least 6 characters!");
-                    passwordInput.requestFocus();
-                    break;
-                case "Success":
-                    Toast.makeText(this, "Account Creation Successful", Toast.LENGTH_LONG).show();
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                        Intent intent = new Intent(this, ScreensView.class);
-                        startActivity(intent);
-                        finish();
-                    }, 1000); // 1000 ms = 1 second delay
-                    break;
-                case "DatabaseError":
+            case "EmailEmpty":
+                emailInput.setError("Please Enter Email!");
+                emailInput.requestFocus();
+                break;
+            case "PasswordInvalid":
+                passwordInput.setError("Please Enter Password with at least 6 characters!");
+                passwordInput.requestFocus();
+                break;
+            case "Success":
+                Toast.makeText(this, "Account Creation Successful", Toast.LENGTH_LONG).show();
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    Intent intent = new Intent(this, ScreensView.class);
+                    startActivity(intent);
+                    finish();
+                }, 1000); // 1000 ms = 1 second delay
+                break;
+            case "DatabaseError":
+                Toast.makeText(this, "Account Creation Failed", Toast.LENGTH_LONG).show();
+                break;
+            default:
+                if (status.startsWith("AuthError:")) {
+                    String errorMsg = status.substring("AuthError:".length());
                     Toast.makeText(this, "Account Creation Failed", Toast.LENGTH_LONG).show();
-                    break;
-                default:
-                    if (status.startsWith("AuthError:")) {
-                        String errorMsg = status.substring("AuthError:".length());
-                        Toast.makeText(this, "Account Creation Failed", Toast.LENGTH_LONG).show();
-                        Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show();
-                    }
-                    break;
+                    Toast.makeText(this, errorMsg, Toast.LENGTH_SHORT).show();
+                }
+                break;
             }
         });
 
