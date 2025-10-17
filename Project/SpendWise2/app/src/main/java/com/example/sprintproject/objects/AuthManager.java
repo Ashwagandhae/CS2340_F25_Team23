@@ -1,4 +1,4 @@
-package com.example.sprintproject.models;
+package com.example.sprintproject.objects;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;

@@ -3,7 +3,7 @@ package com.example.sprintproject.viewmodels;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.models.Budget;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetsModel;
 
 import java.util.List;

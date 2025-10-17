@@ -1,4 +1,4 @@
-package com.example.sprintproject.models;
+package com.example.sprintproject.objects;
 
 
 import android.util.Log;
