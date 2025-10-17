@@ -1,6 +1,5 @@
 package com.example.sprintproject.views;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +11,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
-import com.example.sprintproject.views.FormDialog;
 
 public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
@@ -22,7 +20,7 @@ public class BudgetsView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
         Button createBudgetButton = view.findViewById(R.id.addBudgetButton);
@@ -30,6 +28,19 @@ public class BudgetsView extends Fragment {
             BudgetFormDialog budgetCreateForm = new BudgetFormDialog();
             budgetCreateForm.show(getParentFragmentManager(), "budgetCreateForm");
         });
+        view.setOnClickListener(v -> {
+            String budgetId = "4Y4LKvNm05HpdRECNW3U"; // TODO: get real id of listed budget
+            viewModel.getBudgetWithProgress(budgetId)
+                .observe(getViewLifecycleOwner(), budgetWithProgress -> {
+                    if (budgetWithProgress != null) {
+                        BudgetDetailsDialog detailsDialog =
+                            new BudgetDetailsDialog(budgetWithProgress);
+                        detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
+                    }
+                });
+        });
+
+
         return view;
     }
 
