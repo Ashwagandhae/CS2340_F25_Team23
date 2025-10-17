@@ -1,6 +1,8 @@
 package com.example.sprintproject.models;
 
 
+import com.example.sprintproject.objects.Budget;
+
 import java.util.Date;
 
 public class Expense {
