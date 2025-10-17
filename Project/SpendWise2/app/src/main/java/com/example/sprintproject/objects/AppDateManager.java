@@ -1,8 +1,9 @@
-package com.example.sprintproject.models;
+package com.example.sprintproject.objects;
 
 
 import android.util.Log;
 
+import java.util.Calendar;
 import java.util.Date;
 
 public class AppDateManager {
@@ -22,7 +23,6 @@ public class AppDateManager {
         }
         return instance;
     }
-
     public Date getSelectedDate() {
         return currentDate == null ? new Date() : currentDate;
     }
