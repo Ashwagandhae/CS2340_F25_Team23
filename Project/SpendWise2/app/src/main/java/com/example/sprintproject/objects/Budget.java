@@ -7,18 +7,20 @@ public class Budget {
     private double totalAmount;
     private Category category;
     private Frequency frequency;
-    private String startDate;
+    private Date startDate;
+    private Date createdAt;
 
     public Budget() {
-    } // Needed for Firestore
+    }
 
     public Budget(String title, double totalAmount,
-                  String categoryStr, String frequencyStr, String startDate) {
+                  String categoryStr, String frequencyStr, Date startDate) {
         this.title = title;
         this.totalAmount = totalAmount;
         this.category = Category.fromString(categoryStr);
         this.frequency = Frequency.fromString(frequencyStr);
         this.startDate = startDate;
+        this.createdAt = new Date();
     }
 
 
@@ -55,13 +57,18 @@ public class Budget {
         this.frequency = frequency;
     }
 
-    public String getStartDate() {
+    public Date getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(String startDate) {
+    public void setStartDate(Date startDate) {
         this.startDate = startDate;
     }
+
+    public Date getCreatedAt() { return createdAt; }
+
+    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
+
 
     public enum Category {
         FOOD("Food"),

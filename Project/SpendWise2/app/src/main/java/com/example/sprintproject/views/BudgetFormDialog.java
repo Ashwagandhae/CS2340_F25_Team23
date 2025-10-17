@@ -1,18 +1,28 @@
 package com.example.sprintproject.views;
 
+import android.icu.text.SimpleDateFormat;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.Spinner;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.views.FormDialog;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
+
 import androidx.lifecycle.ViewModelProvider;
+
+import java.util.Date;
+import java.util.Locale;
 
 public class BudgetFormDialog extends FormDialog {
 
     private EditText nameInput, amountInput, startDateInput;
     private Spinner categoryInput, frequencyInput;
+
+    private Date calculatedStartDate; // Store the actual Date object
 
     @Override
     protected int getLayoutResourceId() {
@@ -31,15 +41,31 @@ public class BudgetFormDialog extends FormDialog {
         categoryInput = view.findViewById(R.id.category);
         frequencyInput = view.findViewById(R.id.frequency);
         startDateInput = view.findViewById(R.id.startDate);
+
+        frequencyInput.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String freqStr = frequencyInput.getSelectedItem().toString();
+                Budget.Frequency freqEnum = Budget.Frequency.fromString(freqStr);
+
+                calculatedStartDate = AppDateManager.getInstance().getBudgetStartDate(freqEnum);
+                String formattedDate = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calculatedStartDate);
+                startDateInput.setText(formattedDate);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
     }
 
     @Override
     protected boolean validateInputs() {
-        return !nameInput.getText().toString().trim().isEmpty()
+        boolean result = !nameInput.getText().toString().trim().isEmpty()
                 && !amountInput.getText().toString().trim().isEmpty()
                 && !categoryInput.getSelectedItem().toString().isEmpty()
                 && !frequencyInput.getSelectedItem().toString().isEmpty()
-                && !startDateInput.getText().toString().trim().isEmpty();
+                && calculatedStartDate != null;
+        return result && (Integer.parseInt(amountInput.getText().toString()) >= 0);
     }
 
     @Override
@@ -48,11 +74,9 @@ public class BudgetFormDialog extends FormDialog {
         double amount = Double.parseDouble(amountInput.getText().toString().trim());
         String category = categoryInput.getSelectedItem().toString();
         String frequency = frequencyInput.getSelectedItem().toString();
-        String startDate = startDateInput.getText().toString().trim();
-
 
         BudgetsViewModel viewModel = new ViewModelProvider(requireActivity()).get(BudgetsViewModel.class);
-        viewModel.addBudget(name, amount, category, frequency, startDate);
-
+        Budget budget = new Budget(name, amount, category, frequency, calculatedStartDate);
+        viewModel.addBudget(budget);
     }
 }

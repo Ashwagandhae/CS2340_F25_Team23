@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetsModel;
 
+import java.util.Date;
 import java.util.List;
 
 public class BudgetsViewModel extends ViewModel {
@@ -21,8 +22,8 @@ public class BudgetsViewModel extends ViewModel {
         return budgets;
     }
 
-    public LiveData<Boolean> addBudget(String name, double amount, String category,
-                                       String frequency, String startDate) {
-        return repository.addBudget(name, amount, category, frequency, startDate);
+    // Preferred method: pass a fully constructed Budget object
+    public LiveData<Boolean> addBudget(Budget budget) {
+        return repository.addBudget(budget);
     }
 }
