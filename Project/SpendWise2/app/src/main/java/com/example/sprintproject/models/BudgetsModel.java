@@ -180,5 +180,18 @@ public class BudgetsModel {
             });
     }
 
+    public LiveData<Boolean> deleteBudget(String budgetId) {
+        MutableLiveData<Boolean> result = new MutableLiveData<>();
+
+        db.collection("users")
+                .document(userId)
+                .collection("budgets")
+                .document(budgetId)
+                .delete()
+                .addOnSuccessListener(aVoid -> result.setValue(true))
+                .addOnFailureListener(e -> result.setValue(false));
+
+        return result;
+    }
 
 }

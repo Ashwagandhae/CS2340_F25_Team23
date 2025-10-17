@@ -41,4 +41,8 @@ public class BudgetsViewModel extends ViewModel {
         return budgetsWithProgress;
     }
 
+    public LiveData<Boolean> deleteBudget(String budgetId) {
+        return repository.deleteBudget(budgetId);
+    }
+
 }
