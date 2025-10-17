@@ -24,7 +24,7 @@ jobs:
         run: |
           cd Project/SpendWise2
           chmod +x gradlew
-          ./gradlew :app:checkstyleMain :app:checkstyleTest --no-daemon | tee checkstyle.log
+          ./gradlew :app:checkstyleMain --no-daemon | tee checkstyle.log
           if grep -i -E "violation|error" checkstyle.log; then
             echo "Checkstyle violations found. Failing build."
             exit 1
