@@ -8,6 +8,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -80,11 +81,53 @@ public class BudgetsModel {
                             }
                         }
 
-                        result.setValue(new BudgetWithProgress(budget, totalSpent));
+                        result.setValue(new BudgetWithProgress(budgetId, budget, totalSpent));
                     })
                     .addOnFailureListener(e -> result.setValue(null));
             })
             .addOnFailureListener(e -> result.setValue(null));
+
+        return result;
+    }
+
+    public LiveData<List<BudgetWithProgress>> getBudgetsWithProgress() {
+        MutableLiveData<List<BudgetWithProgress>> result = new MutableLiveData<>();
+
+        db.collection("users")
+            .document(userId)
+            .collection("budgets")
+            .orderBy("startDate") // or "creationDate"
+            .addSnapshotListener((snapshot, e) -> {
+                if (e != null || snapshot == null) {
+                    result.setValue(null);
+                    return;
+                }
+
+                List<BudgetWithProgress> list = new ArrayList<>();
+                for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                    String budgetId = doc.getId();
+                    Budget budget = doc.toObject(Budget.class);
+
+                    db.collection("users")
+                        .document(userId)
+                        .collection("expenses")
+                        .whereEqualTo("budgetRef", budgetId)
+                        .get()
+                        .addOnSuccessListener(expenseDocs -> {
+                            double totalSpent = 0.0;
+                            for (DocumentSnapshot expenseDoc : expenseDocs.getDocuments()) {
+                                Double amount = expenseDoc.getDouble("amount");
+                                if (amount != null) {
+                                    totalSpent += amount;
+                                }
+                            }
+
+                            list.add(new BudgetWithProgress(budgetId, budget, totalSpent));
+                            // Update LiveData after each budget processed
+                            result.setValue(new ArrayList<>(list));
+                        });
+                }
+            });
 
         return result;
     }

@@ -8,9 +8,13 @@ import android.widget.Button;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
+
+import java.util.List;
 
 public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
@@ -19,30 +23,36 @@ public class BudgetsView extends Fragment {
     }
 
     @Override
-    public View onCreateView(
-        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
+
         Button createBudgetButton = view.findViewById(R.id.addBudgetButton);
         createBudgetButton.setOnClickListener(v -> {
             FormDialog budgetCreateForm = new FormDialog();
             budgetCreateForm.show(getParentFragmentManager(), "budgetCreateForm");
         });
-        view.setOnClickListener(v -> {
-            String budgetId = "4Y4LKvNm05HpdRECNW3U"; // TODO: get real id of listed budget
-            viewModel.getBudgetWithProgress(budgetId)
-                .observe(getViewLifecycleOwner(), budgetWithProgress -> {
-                    if (budgetWithProgress != null) {
-                        BudgetDetailsDialog detailsDialog =
-                            new BudgetDetailsDialog(budgetWithProgress);
-                        detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
-                    }
-                });
-        });
 
+        RecyclerView recyclerView = view.findViewById(R.id.budgetsRecyclerView);
+        BudgetsAdapter adapter = new BudgetsAdapter(List.of(), budget -> {
+            BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
+            detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
+        });
+        recyclerView.setAdapter(adapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        // Observe budgets with progress
+        viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), budgets -> {
+            // Sort newest first (assuming Budget has creation date)
+            budgets.sort(
+                (b1, b2) -> b2.getBudget().getStartDate().compareTo(b1.getBudget().getStartDate()));
+            adapter.setBudgets(budgets);
+        });
 
         return view;
     }
+
 
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {

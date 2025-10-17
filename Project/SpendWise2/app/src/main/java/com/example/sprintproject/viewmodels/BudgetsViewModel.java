@@ -31,4 +31,8 @@ public class BudgetsViewModel extends ViewModel {
         return repository.getBudgetWithProgress(budgetId);
     }
 
+    public LiveData<List<BudgetWithProgress>> getBudgetsWithProgress() {
+        return repository.getBudgetsWithProgress();
+    }
+
 }
