@@ -29,4 +29,3 @@ jobs:
             echo "Checkstyle violations found. Failing build."
             exit 1
           fi
-          |
