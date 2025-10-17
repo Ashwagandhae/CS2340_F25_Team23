@@ -97,25 +97,26 @@ public class BudgetsModel {
         return result;
     }
 
-    public LiveData<List<BudgetWithProgress>> getBudgetsWithProgress() {
-        MutableLiveData<List<BudgetWithProgress>> result = new MutableLiveData<>();
-
+    public void observeBudgetsWithProgress(MutableLiveData<List<BudgetWithProgress>> result) {
         db.collection("users")
                 .document(userId)
                 .collection("budgets")
-                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
-                .get()
-                .addOnSuccessListener(budgetSnapshot -> {
-                    List<BudgetWithProgress> finalList = new ArrayList<>();
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .addSnapshotListener((budgetSnapshot, e) -> {
+                    if (e != null || budgetSnapshot == null) {
+                        result.setValue(null);
+                        return;
+                    }
+
                     List<DocumentSnapshot> budgetDocs = budgetSnapshot.getDocuments();
 
-                    // Fetch all expenses once
                     db.collection("users")
                             .document(userId)
                             .collection("expenses")
                             .get()
                             .addOnSuccessListener(expenseSnapshot -> {
                                 List<DocumentSnapshot> expenseDocs = expenseSnapshot.getDocuments();
+                                List<BudgetWithProgress> finalList = new ArrayList<>();
 
                                 for (DocumentSnapshot budgetDoc : budgetDocs) {
                                     String budgetId = budgetDoc.getId();
@@ -138,8 +139,6 @@ public class BudgetsModel {
                                 result.setValue(finalList);
                             });
                 });
-
-        return result;
     }
 
     public void createSampleBudgetsIfEmpty() {

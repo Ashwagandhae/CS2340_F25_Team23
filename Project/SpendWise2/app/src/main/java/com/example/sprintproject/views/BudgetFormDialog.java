@@ -13,6 +13,7 @@ import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.views.FormDialog;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.Date;
@@ -95,6 +96,12 @@ public class BudgetFormDialog extends FormDialog {
 
         BudgetsViewModel viewModel = new ViewModelProvider(requireActivity()).get(BudgetsViewModel.class);
         Budget budget = new Budget(name, amount, category, frequency, calculatedStartDate);
-        viewModel.addBudget(budget);
+        viewModel.addBudget(budget).observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                dismiss();
+            } else {
+                Toast.makeText(requireContext(), "Failed to save budget", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
