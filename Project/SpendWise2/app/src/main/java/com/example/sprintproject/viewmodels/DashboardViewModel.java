@@ -1,7 +1,7 @@
 package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.ViewModel;
-import com.example.sprintproject.models.AppDateManager;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.Date;
 

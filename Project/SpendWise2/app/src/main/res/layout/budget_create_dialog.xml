@@ -20,10 +20,13 @@
         android:entries="@array/frequencies"/>
 
     <EditText
-        android:id="@+id/startdate"
+        android:id="@+id/startDate"
         style="@style/FormFieldStyle"
-        android:hint="Start Date"
-        android:inputType="date"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:enabled="false"
+        android:focusable="false"
+        android:hint="Start Date (auto-filled)" />
 
     <android.widget.Button
         android:id="@+id/save"

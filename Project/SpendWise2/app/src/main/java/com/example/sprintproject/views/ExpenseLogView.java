@@ -24,13 +24,7 @@ public class ExpenseLogView extends Fragment {
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.expense_log_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(ExpenseLogViewModel.class);
-        Button plusButton = view.findViewById(R.id.addExpenseButton);
-        plusButton.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), ExpenseFormActivity.class);
-            startActivity(intent);
-        });
-        return view;
-
+        return null;
     }
 
     @Override
