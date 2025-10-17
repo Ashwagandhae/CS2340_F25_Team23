@@ -1,3 +1,14 @@
 <resources>
-    <string name="app_name">SprintProject</string>
+    <string name="app_name">SpendWise</string>
+    <string-array name="categories">
+        <item>Food</item>
+        <item>Transportation</item>
+        <item>Entertainment</item>
+    </string-array>
+
+    <string-array name="frequencies">
+        <item>Weekly</item>
+        <item>Monthly</item>
+    </string-array>
+
 </resources>
