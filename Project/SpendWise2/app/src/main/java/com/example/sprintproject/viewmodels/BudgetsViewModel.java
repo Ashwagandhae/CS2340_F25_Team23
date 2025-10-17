@@ -21,7 +21,8 @@ public class BudgetsViewModel extends ViewModel {
         return budgets;
     }
 
-    public LiveData<Boolean> addBudget(Budget budget) {
-        return repository.addBudget(budget);
+    public LiveData<Boolean> addBudget(String name, double amount, String category,
+                                       String frequency, String startDate) {
+        return repository.addBudget(name, amount, category, frequency, startDate);
     }
 }

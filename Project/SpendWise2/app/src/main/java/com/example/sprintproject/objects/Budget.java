@@ -7,19 +7,20 @@ public class Budget {
     private double totalAmount;
     private Category category;
     private Frequency frequency;
-    private Date startDate;
+    private String startDate;
 
     public Budget() {
     } // Needed for Firestore
 
     public Budget(String title, double totalAmount,
-                  Category category, Frequency frequency, Date startDate) {
+                  String categoryStr, String frequencyStr, String startDate) {
         this.title = title;
         this.totalAmount = totalAmount;
-        this.category = category;
-        this.frequency = frequency;
+        this.category = Category.fromString(categoryStr);
+        this.frequency = Frequency.fromString(frequencyStr);
         this.startDate = startDate;
     }
+
 
     // Getters and setters
     public String getTitle() {
@@ -54,24 +55,64 @@ public class Budget {
         this.frequency = frequency;
     }
 
-    public Date getStartDate() {
+    public String getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(Date startDate) {
+    public void setStartDate(String startDate) {
         this.startDate = startDate;
     }
 
     public enum Category {
-        FOOD,
-        TRANSPORTATION,
-        ENTERTAINMENT,
-        UTILITIES,
-        OTHER
+        FOOD("Food"),
+        TRANSPORTATION("Transportation"),
+        ENTERTAINMENT("Entertainment"),
+        UTILITIES("Utilities"),
+        OTHER("Other");
+
+        private final String label;
+
+        Category(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+
+        public static Category fromString(String input) {
+            for (Category c : Category.values()) {
+                if (c.label.equalsIgnoreCase(input)) {
+                    return c;
+                }
+            }
+            return OTHER;
+        }
     }
 
     public enum Frequency {
-        WEEKLY,
-        MONTHLY
+        WEEKLY("Weekly"),
+        MONTHLY("Monthly");
+
+        private final String label;
+
+        Frequency(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+
+        public static Frequency fromString(String input) {
+            for (Frequency f : Frequency.values()) {
+                if (f.label.equalsIgnoreCase(input)) {
+                    return f;
+                }
+            }
+            return MONTHLY;
+        }
     }
 }

@@ -7,12 +7,14 @@ import com.example.sprintproject.objects.Budget;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.List;
 
 public class BudgetsModel {
     private final FirebaseFirestore db;
     private final String userId;
+    private final AppDateManager date;
 
     public BudgetsModel() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -21,6 +23,7 @@ public class BudgetsModel {
         }
         this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
+        this.date = AppDateManager.getInstance();
     }
 
     public LiveData<List<Budget>> getBudgets() {
@@ -41,13 +44,15 @@ public class BudgetsModel {
         return budgetsLiveData;
     }
 
-    public LiveData<Boolean> addBudget(Budget budget) {
+    public LiveData<Boolean> addBudget(String name, double amount, String category,
+                                       String frequency, String startDate) {
+        Budget newBudget = new Budget(name, amount, category, frequency, startDate);
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
         db.collection("users")
             .document(userId)
             .collection("budgets")
-            .add(budget)
+            .add(newBudget)
             .addOnSuccessListener(docRef -> result.setValue(true))
             .addOnFailureListener(e -> result.setValue(false));
 

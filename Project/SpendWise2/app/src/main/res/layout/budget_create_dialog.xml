@@ -20,7 +20,7 @@
         android:entries="@array/frequencies"/>
 
     <EditText
-        android:id="@+id/startdate"
+        android:id="@+id/startDate"
         style="@style/FormFieldStyle"
         android:hint="Start Date"
         android:inputType="date"/>
