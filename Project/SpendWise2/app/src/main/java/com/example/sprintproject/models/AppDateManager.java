@@ -22,7 +22,6 @@ public class AppDateManager {
         }
         return instance;
     }
-
     public Date getSelectedDate() {
         return currentDate == null ? new Date() : currentDate;
     }

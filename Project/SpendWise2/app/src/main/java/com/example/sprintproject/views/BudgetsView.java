@@ -14,7 +14,7 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 import com.example.sprintproject.views.FormDialog;
 
-public class BudgetsView extends Fragment {
+public class            BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
 
     public BudgetsView() {
