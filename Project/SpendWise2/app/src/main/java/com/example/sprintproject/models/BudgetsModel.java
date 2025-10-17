@@ -3,13 +3,14 @@ package com.example.sprintproject.models;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.example.sprintproject.objects.AppDateManager;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -32,17 +33,17 @@ public class BudgetsModel {
         MutableLiveData<List<Budget>> budgetsLiveData = new MutableLiveData<>();
 
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
-                .addSnapshotListener((snapshot, e) -> {
-                    if (e != null || snapshot == null) {
-                        budgetsLiveData.setValue(null);
-                        return;
-                    }
-                    List<Budget> budgets = snapshot.toObjects(Budget.class);
-                    budgetsLiveData.setValue(budgets);
-                });
+            .document(userId)
+            .collection("budgets")
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .addSnapshotListener((snapshot, e) -> {
+                if (e != null || snapshot == null) {
+                    budgetsLiveData.setValue(null);
+                    return;
+                }
+                List<Budget> budgets = snapshot.toObjects(Budget.class);
+                budgetsLiveData.setValue(budgets);
+            });
 
         return budgetsLiveData;
     }
@@ -52,11 +53,11 @@ public class BudgetsModel {
 
         // Add createdAt timestamp for sorting and tracking
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .add(budget)
-                .addOnSuccessListener(docRef -> result.setValue(true))
-                .addOnFailureListener(e -> result.setValue(false));
+            .document(userId)
+            .collection("budgets")
+            .add(budget)
+            .addOnSuccessListener(docRef -> result.setValue(true))
+            .addOnFailureListener(e -> result.setValue(false));
 
         return result;
     }
@@ -86,11 +87,53 @@ public class BudgetsModel {
                             }
                         }
 
-                        result.setValue(new BudgetWithProgress(budget, totalSpent));
+                        result.setValue(new BudgetWithProgress(budgetId, budget, totalSpent));
                     })
                     .addOnFailureListener(e -> result.setValue(null));
             })
             .addOnFailureListener(e -> result.setValue(null));
+
+        return result;
+    }
+
+    public LiveData<List<BudgetWithProgress>> getBudgetsWithProgress() {
+        MutableLiveData<List<BudgetWithProgress>> result = new MutableLiveData<>();
+
+        db.collection("users")
+            .document(userId)
+            .collection("budgets")
+            .orderBy("startDate") // or "creationDate"
+            .addSnapshotListener((snapshot, e) -> {
+                if (e != null || snapshot == null) {
+                    result.setValue(null);
+                    return;
+                }
+
+                List<BudgetWithProgress> list = new ArrayList<>();
+                for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                    String budgetId = doc.getId();
+                    Budget budget = doc.toObject(Budget.class);
+
+                    db.collection("users")
+                        .document(userId)
+                        .collection("expenses")
+                        .whereEqualTo("budgetRef", budgetId)
+                        .get()
+                        .addOnSuccessListener(expenseDocs -> {
+                            double totalSpent = 0.0;
+                            for (DocumentSnapshot expenseDoc : expenseDocs.getDocuments()) {
+                                Double amount = expenseDoc.getDouble("amount");
+                                if (amount != null) {
+                                    totalSpent += amount;
+                                }
+                            }
+
+                            list.add(new BudgetWithProgress(budgetId, budget, totalSpent));
+                            // Update LiveData after each budget processed
+                            result.setValue(new ArrayList<>(list));
+                        });
+                }
+            });
 
         return result;
     }
@@ -108,16 +151,16 @@ public class BudgetsModel {
                     Budget groceries = new Budget(
                         "Groceries",
                         300.0,
-                        Budget.Category.FOOD,
-                        Budget.Frequency.MONTHLY,
+                        Budget.Category.FOOD.toString(),
+                        Budget.Frequency.MONTHLY.toString(),
                         today
                     );
 
                     Budget entertainment = new Budget(
                         "Entertainment",
                         150.0,
-                        Budget.Category.ENTERTAINMENT,
-                        Budget.Frequency.MONTHLY,
+                        Budget.Category.ENTERTAINMENT.toString(),
+                        Budget.Frequency.MONTHLY.toString(),
                         today
                     );
 
