@@ -10,7 +10,7 @@ public class Budget {
     private Date startDate;
 
     public Budget() {
-    } // Needed for Firestore
+    }
 
     public Budget(String title, double totalAmount,
                   Category category, Frequency frequency, Date startDate) {
@@ -74,4 +74,5 @@ public class Budget {
         WEEKLY,
         MONTHLY
     }
+
 }

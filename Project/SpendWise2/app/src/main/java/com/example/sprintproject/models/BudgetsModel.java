@@ -5,8 +5,10 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.Date;
 import java.util.List;
 
 public class BudgetsModel {
@@ -52,4 +54,79 @@ public class BudgetsModel {
 
         return result;
     }
+
+    public LiveData<BudgetWithProgress> getBudgetWithProgress(String budgetId) {
+        MutableLiveData<BudgetWithProgress> result = new MutableLiveData<>();
+
+        db.collection("users").document(userId)
+            .collection("budgets").document(budgetId).get()
+            .addOnSuccessListener(budgetDoc -> {
+                Budget budget = budgetDoc.toObject(Budget.class);
+                if (budget == null) {
+                    result.setValue(null);
+                    return;
+                }
+
+                db.collection("users").document(userId)
+                    .collection("expenses")
+                    .whereEqualTo("budgetRef", budgetId)
+                    .get()
+                    .addOnSuccessListener(expenseSnap -> {
+                        double totalSpent = 0.0;
+                        for (DocumentSnapshot doc : expenseSnap.getDocuments()) {
+                            Double amount = doc.getDouble("amount");
+                            if (amount != null) {
+                                totalSpent += amount;
+                            }
+                        }
+
+                        result.setValue(new BudgetWithProgress(budget, totalSpent));
+                    })
+                    .addOnFailureListener(e -> result.setValue(null));
+            })
+            .addOnFailureListener(e -> result.setValue(null));
+
+        return result;
+    }
+
+    public void createSampleBudgetsIfEmpty() {
+        db.collection("users")
+            .document(userId)
+            .collection("budgets")
+            .get()
+            .addOnSuccessListener(snapshot -> {
+                if (snapshot.isEmpty()) {
+                    // Use AppDateManager for the start date
+                    Date today = AppDateManager.getInstance().getSelectedDate();
+
+                    Budget groceries = new Budget(
+                        "Groceries",
+                        300.0,
+                        Budget.Category.FOOD,
+                        Budget.Frequency.MONTHLY,
+                        today
+                    );
+
+                    Budget entertainment = new Budget(
+                        "Entertainment",
+                        150.0,
+                        Budget.Category.ENTERTAINMENT,
+                        Budget.Frequency.MONTHLY,
+                        today
+                    );
+
+                    db.collection("users")
+                        .document(userId)
+                        .collection("budgets")
+                        .add(groceries);
+
+                    db.collection("users")
+                        .document(userId)
+                        .collection("budgets")
+                        .add(entertainment);
+                }
+            });
+    }
+
+
 }
