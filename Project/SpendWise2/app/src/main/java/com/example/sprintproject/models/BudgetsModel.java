@@ -108,16 +108,16 @@ public class BudgetsModel {
                     Budget groceries = new Budget(
                         "Groceries",
                         300.0,
-                        Budget.Category.FOOD,
-                        Budget.Frequency.MONTHLY,
+                        Budget.Category.FOOD.toString(),
+                        Budget.Frequency.MONTHLY.toString(),
                         today
                     );
 
                     Budget entertainment = new Budget(
                         "Entertainment",
                         150.0,
-                        Budget.Category.ENTERTAINMENT,
-                        Budget.Frequency.MONTHLY,
+                        Budget.Category.ENTERTAINMENT.toString(),
+                        Budget.Frequency.MONTHLY.toString(),
                         today
                     );
 

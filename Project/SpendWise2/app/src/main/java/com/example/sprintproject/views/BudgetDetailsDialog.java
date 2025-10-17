@@ -11,7 +11,7 @@ import android.widget.TextView;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Budget;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetWithProgress;
 
 import java.text.SimpleDateFormat;
