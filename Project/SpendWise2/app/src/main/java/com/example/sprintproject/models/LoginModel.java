@@ -31,7 +31,6 @@ public class LoginModel {
 
                 if (task.isSuccessful()) {
                     userMutableLiveData.postValue(mAuth.getCurrentUser());
-
                 } else {
                     loginFailedLiveData.postValue(true);
                 }
