@@ -1,0 +1,14 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <EditText
+        android:id="@+id/name"
+        style="@style/FormFieldStyle"
+        android:hint="Name" />
+
+    <EditText
+        android:id="@+id/totalAmount"
+        style="@style/FormFieldStyle"
+        android:hint="Amount" />
+
+
+
+</merge>

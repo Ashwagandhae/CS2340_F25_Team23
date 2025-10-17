@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/colorSurface">
+
+    <include  layout="@layout/base_form_layout" />
+
+    <Spinner
+        android:id="@+id/category"
+        style="@style/FormFieldStyle"
+        android:entries="@array/categories"
+        android:hint="Category" />
+
+    <Spinner
+        android:id="@+id/frequency"
+        style="@style/FormFieldStyle"
+        android:entries="@array/frequencies"/>
+
+    <EditText
+        android:id="@+id/startdate"
+        style="@style/FormFieldStyle"
+        android:hint="Start Date"
+        android:inputType="date"/>
+
+    <android.widget.Button
+        android:id="@+id/save"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Save"
+        android:textColor="@color/colorTextPrimary"
+        android:background="@drawable/rounded_square_button"
+
+        />
+
+
+
+
+</LinearLayout>
