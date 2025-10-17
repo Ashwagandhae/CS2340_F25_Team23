@@ -30,7 +30,7 @@ public class BudgetsView extends Fragment {
 
         Button createBudgetButton = view.findViewById(R.id.addBudgetButton);
         createBudgetButton.setOnClickListener(v -> {
-            FormDialog budgetCreateForm = new FormDialog();
+            BudgetFormDialog budgetCreateForm = new BudgetFormDialog();
             budgetCreateForm.show(getParentFragmentManager(), "budgetCreateForm");
         });
 

@@ -3,10 +3,11 @@ package com.example.sprintproject.viewmodels;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.models.Budget;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.models.BudgetsModel;
 
+import java.util.Date;
 import java.util.List;
 
 public class BudgetsViewModel extends ViewModel {
@@ -23,6 +24,7 @@ public class BudgetsViewModel extends ViewModel {
         return budgets;
     }
 
+    // Preferred method: pass a fully constructed Budget object
     public LiveData<Boolean> addBudget(Budget budget) {
         return repository.addBudget(budget);
     }
