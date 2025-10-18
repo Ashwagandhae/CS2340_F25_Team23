@@ -17,7 +17,7 @@
     <EditText
         android:id="@+id/expensedate"
         style="@style/FormFieldStyle"
-        android:hint="Start Date"
+        android:hint="Date"
         android:inputType="date" />
 
     <EditText

@@ -39,13 +39,11 @@ public class ScreensView extends AppCompatActivity {
             } else {
                 selectedFragment = null;
             }
-
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
                     .replace(R.id.nav_host_fragment, selectedFragment)
                     .commit();
             }
-
             return true;
         });
     }
