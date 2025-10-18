@@ -26,7 +26,8 @@ public class AuthManager {
                                     }
                                 });
                     } else {
-                        String error = task.getException() != null ? task.getException().getMessage()
+                        String error = task.getException() != null
+                                ? task.getException().getMessage()
                                 : "Unknown error";
                         callback.onFailure(error);
                     }

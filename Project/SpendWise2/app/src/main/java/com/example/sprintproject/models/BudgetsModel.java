@@ -133,7 +133,8 @@ public class BudgetsModel {
                                         }
                                     }
 
-                                    finalList.add(new BudgetWithProgress(budgetId, budget, totalSpent));
+                                    finalList.add(
+                                            new BudgetWithProgress(budgetId, budget, totalSpent));
                                 }
 
                                 result.setValue(finalList);
