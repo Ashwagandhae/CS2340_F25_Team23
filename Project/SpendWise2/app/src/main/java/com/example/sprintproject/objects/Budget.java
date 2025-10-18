@@ -10,7 +10,7 @@ public class Budget {
     private Date startDate;
     private Date createdAt;
 
-    private double spentToDate;
+    private double calculatedSpentToDate;
     private double remaining;
 
     public Budget() {
@@ -72,12 +72,12 @@ public class Budget {
         return createdAt;
     }
 
-    public double getSpentToDate() {
-        return spentToDate;
+    public double getCalculatedSpentToDate() {
+        return calculatedSpentToDate;
     }
 
-    public void setSpentToDate(double spentToDate) {
-        this.spentToDate = spentToDate;
+    public void setCalculatedSpentToDate(double spentToDate) {
+        this.calculatedSpentToDate = spentToDate;
     }
 
     public double getRemaining() {
@@ -104,11 +104,24 @@ public class Budget {
         this.createdAt = createdAt;
     }
 
+    public boolean isActive() {
+        long millisBetween = AppDateManager.getInstance()
+                .getSelectedDate().getTime() - this.startDate.getTime();
+
+        if (this.frequency == Frequency.WEEKLY) {
+            return millisBetween < 7L * 24 * 60 * 60 * 1000;
+        } else if (this.frequency == Frequency.MONTHLY) {
+            return millisBetween < 30L * 24 * 60 * 60 * 1000;
+        } else {
+            return false;
+        }
+    }
+
     public void twoOfThree(double totalAmount, double spentToDate, double remaining) {
         if (totalAmount < 0 && !(spentToDate < 0 || remaining < 0)) {
             this.setTotalAmount(calcTotalAmount(spentToDate, remaining));
         } else if (spentToDate < 0 && !(totalAmount < 0 || remaining < 0)) {
-            this.setSpentToDate(calcSpentToDate(totalAmount, remaining));
+            this.setCalculatedSpentToDate(calcSpentToDate(totalAmount, remaining));
         } else if (remaining < 0 && !(totalAmount < 0 || spentToDate < 0)) {
             this.setRemaining(calcRemaining(totalAmount, spentToDate));
         }
