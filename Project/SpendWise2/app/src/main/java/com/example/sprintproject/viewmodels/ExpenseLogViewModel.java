@@ -1,24 +1,29 @@
 package com.example.sprintproject.viewmodels;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+
+import com.example.sprintproject.models.Expense;
 import com.example.sprintproject.models.ExpenseLogModel;
 
-import java.util.Date;
+import java.util.List;
 
 public class ExpenseLogViewModel extends ViewModel {
-    private ExpenseLogModel model = ExpenseLogModel.getInstance();
+    private final LiveData<List<Expense>> expense;
+    private final ExpenseLogModel expenseLogModel;
+
     public ExpenseLogViewModel() {
+        expenseLogModel = ExpenseLogModel.getInstance();
+        expense = expenseLogModel.getExpense();
     }
 
-    public void addExpense(Expense expense) {
-        model.addExpense(expense, new ExpenseLogModel.ResultCallback() {
-            @Override public void onSuccess() {
-                // optional: post a LiveData event/snackbar message, etc.
-            }
-            @Override public void onError(Exception e) {
-                // optional: expose error to the view via LiveData
-            }
-        });
+    public LiveData<Boolean> addExpense(Expense expense) {
+        return expenseLogModel.addExpense(expense);
+    }
+
+    public LiveData<List<Expense>> getExpense() {
+        return expense;
     }
 
 }

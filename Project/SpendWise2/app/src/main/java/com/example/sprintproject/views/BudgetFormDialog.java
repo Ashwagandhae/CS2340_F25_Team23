@@ -33,7 +33,7 @@ public class BudgetFormDialog extends FormDialog {
 
     @Override
     protected int getSaveButtonId() {
-        return R.id.save;
+        return R.id.Create;
     }
 
     @Override

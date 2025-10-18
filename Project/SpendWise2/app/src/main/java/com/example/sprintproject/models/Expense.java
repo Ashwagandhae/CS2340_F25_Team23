@@ -2,6 +2,7 @@ package com.example.sprintproject.models;
 
 
 import com.example.sprintproject.objects.Budget;
+import com.google.firebase.firestore.ServerTimestamp;
 
 import java.util.Date;
 
@@ -9,15 +10,16 @@ public class Expense {
 
     private String name;
     private double amount;
-    private Budget.Category category;
+    private String category;
     private String note;
     private Date date;
     private String budgetRef;
+    private Date createdAt;
 
     public Expense() {
+        // Default constructor required for Firestore
     }
-
-    public Expense(String name, double amount, Budget.Category category,
+    public Expense(String name, double amount, String category,
                    String note, Date date, String budgetRef) {
         this.name = name;
         this.amount = amount;
@@ -25,6 +27,7 @@ public class Expense {
         this.note = note;
         this.date = date;
         this.budgetRef = budgetRef;
+
     }
 
     public String getName() {
@@ -43,11 +46,11 @@ public class Expense {
         this.amount = amount;
     }
 
-    public Budget.Category getCategory() {
+    public String getCategory() {
         return category;
     }
 
-    public void setCategory(Budget.Category category) {
+    public void setCategory(String category) {
         this.category = category;
     }
 
@@ -73,5 +76,14 @@ public class Expense {
 
     public void setBudgetRef(String budgetRef) {
         this.budgetRef = budgetRef;
+    }
+
+     // Firestore will automatically set this value on the server.
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
     }
 }
