@@ -15,7 +15,7 @@ public class AuthManager {
                         User user = new User(email, password);
                         String uid = mAuth.getCurrentUser().getUid();
 
-                        database.collection("Users")
+                        database.collection("users")
                                 .document(uid)
                                 .set(user)
                                 .addOnCompleteListener(dbTask -> {

@@ -12,10 +12,11 @@ import java.util.List;
 public class ExpenseLogModel {
 
     private final String userId;
-    private FirebaseFirestore db = FirebaseFirestore.getInstance();
+    private final FirebaseFirestore db;
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private static ExpenseLogModel instance;
 
-    public ExpenseLogModel() {
+    private ExpenseLogModel() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             throw new IllegalStateException("No user logged in");
@@ -23,9 +24,17 @@ public class ExpenseLogModel {
         this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
     }
-    public interface ResultCallback {
-        void onSuccess();
-        void onError(Exception e);
+    public static synchronized ExpenseLogModel getInstance() {
+        // Re-create instance if user logs out or changes
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (instance == null) {
+            instance = new ExpenseLogModel();
+        } else if (currentUser == null && instance.userId != null) {
+            instance = new ExpenseLogModel(); // User logged out
+        } else if (currentUser != null && !currentUser.getUid().equals(instance.userId)) {
+            instance = new ExpenseLogModel(); // Different user logged in
+        }
+        return instance;
     }
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> expensesLiveData = new MutableLiveData<>();
@@ -34,13 +43,13 @@ public class ExpenseLogModel {
             .collection("expense")
             .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener((snapshot, e) -> {
-            if (e != null || snapshot == null) {
-                expensesLiveData.setValue(null);
+                if (e != null || snapshot == null) {
+                    expensesLiveData.setValue(null);
                         return;
-                    }
-                    List<Budget> budgets = snapshot.toObjects(Budget.class);
-                    expensesLiveData.setValue(expense);
-              });
+                }
+                    List<Expense> expenses = snapshot.toObjects(Expense.class);
+                    expensesLiveData.setValue(expenses);
+            });
         return expensesLiveData;
     }
 
@@ -48,7 +57,7 @@ public class ExpenseLogModel {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
         db.collection("users")
                 .document(userId)
-                .collection("budgets")
+                .collection("expense")
                 .add(expense)
                 .addOnSuccessListener(docRef -> result.setValue(true))
                 .addOnFailureListener(e -> result.setValue(false));
