@@ -16,6 +16,11 @@ import java.util.List;
 
 public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetViewHolder> {
 
+    public interface OnBudgetClickListener {
+        void onBudgetClick(BudgetWithProgress budget);
+        void onBudgetDelete(String budgetId);
+    }
+
     private final OnBudgetClickListener listener;
     private List<BudgetWithProgress> budgets;
 
@@ -33,7 +38,7 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
     @Override
     public BudgetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-            .inflate(R.layout.item_budget, parent, false);
+                .inflate(R.layout.item_budget, parent, false);
         return new BudgetViewHolder(view);
     }
 
@@ -43,7 +48,6 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
         holder.title.setText(budget.getBudget().getTitle());
         holder.amount.setText(String.format("$%.2f", budget.getBudget().getTotalAmount()));
 
-        // Status indicator logic
         double fraction = budget.getProgressFraction();
         if (fraction >= 1.0) {
             holder.status.setBackgroundColor(Color.GREEN);
@@ -54,6 +58,7 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
         }
 
         holder.itemView.setOnClickListener(v -> listener.onBudgetClick(budget));
+        holder.removeButton.setOnClickListener(v -> listener.onBudgetDelete(budget.getId()));
     }
 
     @Override
@@ -61,19 +66,17 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
         return budgets != null ? budgets.size() : 0;
     }
 
-    public interface OnBudgetClickListener {
-        void onBudgetClick(BudgetWithProgress budget);
-    }
-
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
         TextView title, amount;
         View status;
+        View removeButton;
 
         public BudgetViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.budgetTitle);
             amount = itemView.findViewById(R.id.budgetAmount);
             status = itemView.findViewById(R.id.statusIndicator);
+            removeButton = itemView.findViewById(R.id.removeBudgetButton);
         }
     }
 }
