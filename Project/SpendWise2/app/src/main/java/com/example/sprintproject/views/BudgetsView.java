@@ -18,7 +18,7 @@ import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 import java.util.List;
 
-public class BudgetsView extends Fragment {
+public class            BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
 
     public BudgetsView() {

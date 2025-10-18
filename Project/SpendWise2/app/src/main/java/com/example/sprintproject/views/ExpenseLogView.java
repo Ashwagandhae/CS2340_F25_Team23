@@ -26,10 +26,3 @@ public class ExpenseLogView extends Fragment {
         viewModel = new ViewModelProvider(this).get(ExpenseLogViewModel.class);
         return null;
     }
-
-    @Override
-    public void onViewCreated(View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-    }
-
-}

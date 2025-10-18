@@ -34,11 +34,6 @@
         android:layout_height="wrap_content"
         android:text="Save"
         android:textColor="@color/colorTextPrimary"
-        android:background="@drawable/rounded_square_button"
-
-        />
-
-
-
+        android:background="@drawable/rounded_square_button" />
 
 </LinearLayout>
