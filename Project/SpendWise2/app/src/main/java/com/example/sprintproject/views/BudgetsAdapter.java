@@ -15,12 +15,6 @@ import com.example.sprintproject.models.BudgetWithProgress;
 import java.util.List;
 
 public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetViewHolder> {
-
-    public interface OnBudgetClickListener {
-        void onBudgetClick(BudgetWithProgress budget);
-        void onBudgetDelete(String budgetId);
-    }
-
     private final OnBudgetClickListener listener;
     private List<BudgetWithProgress> budgets;
 
@@ -67,9 +61,10 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
     }
 
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
-        TextView title, amount;
-        View status;
-        View removeButton;
+        private TextView title;
+        private TextView amount;
+        private View status;
+        private View removeButton;
 
         public BudgetViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -78,5 +73,10 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
             status = itemView.findViewById(R.id.statusIndicator);
             removeButton = itemView.findViewById(R.id.removeBudgetButton);
         }
+    }
+
+    public interface OnBudgetClickListener {
+        void onBudgetClick(BudgetWithProgress budget);
+        void onBudgetDelete(String budgetId);
     }
 }
