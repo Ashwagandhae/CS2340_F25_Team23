@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/colorSurface">
+
+    <include  layout="@layout/base_form_layout" />
+
+    <Spinner
+        android:id="@+id/category"
+        style="@style/FormFieldStyle"
+        android:entries="@array/categories"
+        android:hint="Category" />
+
+    <EditText
+        android:id="@+id/expensedate"
+        style="@style/FormFieldStyle"
+        android:hint="Start Date"
+        android:inputType="date" />
+
+    <EditText
+        android:id="@+id/noteEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:inputType="text"
+        android:hint="Note"
+        android:textColorHint="#F5F5F5"
+        android:textColor="@color/colorTextPrimary"/>
+
+    <android.widget.Button
+        android:id="@+id/saveExpense"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_square_button"
+        android:text="Save"
+        android:textColor="@color/colorTextPrimary" />
+
+</LinearLayout>

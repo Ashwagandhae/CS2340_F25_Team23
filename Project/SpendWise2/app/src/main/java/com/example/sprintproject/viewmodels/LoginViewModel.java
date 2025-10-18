@@ -15,12 +15,10 @@ public class LoginViewModel extends ViewModel {
 
 
     public LoginViewModel() {
-        //super((Closeable) application);
         loginModel = new LoginModel();
         userMutableLiveData = loginModel.getUserMutableLiveData();
         loginFailedLiveData = loginModel.getLoginFailedLiveData();
     }
-
     public void login(String email, String password) {
         loginModel.userlogin(email, password);
     }
