@@ -24,6 +24,7 @@ public class ExpenseLogModel {
         this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
     }
+
     public static synchronized ExpenseLogModel getInstance() {
         // Re-create instance if user logs out or changes
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -36,6 +37,7 @@ public class ExpenseLogModel {
         }
         return instance;
     }
+
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> expensesLiveData = new MutableLiveData<>();
         db.collection("users")
@@ -45,10 +47,10 @@ public class ExpenseLogModel {
             .addSnapshotListener((snapshot, e) -> {
                 if (e != null || snapshot == null) {
                     expensesLiveData.setValue(null);
-                        return;
+                    return;
                 }
-                    List<Expense> expenses = snapshot.toObjects(Expense.class);
-                    expensesLiveData.setValue(expenses);
+                List<Expense> expenses = snapshot.toObjects(Expense.class);
+                expensesLiveData.setValue(expenses);
             });
         return expensesLiveData;
     }
@@ -56,12 +58,37 @@ public class ExpenseLogModel {
     public LiveData<Boolean> addExpense(Expense expense) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
         db.collection("users")
-                .document(userId)
-                .collection("expense")
-                .add(expense)
-                .addOnSuccessListener(docRef -> result.setValue(true))
-                .addOnFailureListener(e -> result.setValue(false));
+            .document(userId)
+            .collection("expense")
+            .add(expense)
+            .addOnSuccessListener(docRef -> result.setValue(true))
+            .addOnFailureListener(e -> result.setValue(false));
         return result;
     }
+
+    public LiveData<String> findBudgetRefForExpense(Expense expense) {
+        MutableLiveData<String> result = new MutableLiveData<>();
+
+        db.collection("users")
+            .document(userId)
+            .collection("budgets")
+            .whereEqualTo("category", expense.getCategory()) // match category
+            .orderBy("createdAt",
+                com.google.firebase.firestore.Query.Direction.ASCENDING) // oldest first
+            .limit(1)
+            .get()
+            .addOnSuccessListener(snapshot -> {
+                if (!snapshot.isEmpty()) {
+                    String budgetId = snapshot.getDocuments().get(0).getId();
+                    result.setValue(budgetId);
+                } else {
+                    result.setValue(null); // no matching budget
+                }
+            })
+            .addOnFailureListener(e -> result.setValue(null));
+
+        return result;
+    }
+
 
 }

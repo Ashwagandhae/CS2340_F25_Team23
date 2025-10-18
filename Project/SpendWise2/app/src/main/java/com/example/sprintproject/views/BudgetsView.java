@@ -18,7 +18,7 @@ import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 import java.util.List;
 
-public class            BudgetsView extends Fragment {
+public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
 
     public BudgetsView() {
@@ -38,25 +38,26 @@ public class            BudgetsView extends Fragment {
 
         RecyclerView recyclerView = view.findViewById(R.id.budgetsRecyclerView);
         BudgetsAdapter adapter = new BudgetsAdapter(
-                List.of(),
-                new BudgetsAdapter.OnBudgetClickListener() {
-                    @Override
-                    public void onBudgetClick(BudgetWithProgress budget) {
-                        BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
-                        detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
-                    }
-
-                    @Override
-                    public void onBudgetDelete(String budgetId) {
-                        viewModel.deleteBudget(budgetId).observe(getViewLifecycleOwner(), success -> {
-                            if (Boolean.TRUE.equals(success)) {
-                                // If using snapshot listener, no need to manually refresh
-                            } else {
-                                Toast.makeText(getContext(), "Failed to delete budget", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
+            List.of(),
+            new BudgetsAdapter.OnBudgetClickListener() {
+                @Override
+                public void onBudgetClick(BudgetWithProgress budget) {
+                    BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
+                    detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
                 }
+
+                @Override
+                public void onBudgetDelete(String budgetId) {
+                    viewModel.deleteBudget(budgetId).observe(getViewLifecycleOwner(), success -> {
+                        if (Boolean.TRUE.equals(success)) {
+                            // If using snapshot listener, no need to manually refresh
+                        } else {
+                            Toast.makeText(getContext(), "Failed to delete budget",
+                                Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }
         );
 
 
@@ -75,7 +76,6 @@ public class            BudgetsView extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
     }
-
 
 
 }
