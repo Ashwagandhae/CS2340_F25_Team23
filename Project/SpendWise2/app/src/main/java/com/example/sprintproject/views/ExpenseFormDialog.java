@@ -109,31 +109,46 @@ public class ExpenseFormDialog extends FormDialog {
         String notes = notesEditText.getText().toString().trim();
 
         double amount = Double.parseDouble(amountS);
-        // Budget.Category category = Budget.Category.valueOf(Category);
+
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
         ExpenseLogViewModel viewModel =
             new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
 
-        viewModel.findBudgetRefForExpense(expense).observe(getViewLifecycleOwner(), budgetRef -> {
-            if (budgetRef == null) {
-                Toast.makeText(requireContext(),
-                    "No matching budget found for category " + expense.getCategory(),
-                    Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            expense.setBudgetRef(budgetRef);
-            viewModel.addExpense(expense).observe(getViewLifecycleOwner(), success -> {
-                if (Boolean.TRUE.equals(success)) {
-                    Toast.makeText(requireContext(), "Expense saved", Toast.LENGTH_SHORT).show();
-                    dismiss();
-                } else {
-                    Toast.makeText(requireContext(), "Failed to save expense", Toast.LENGTH_SHORT)
-                        .show();
+        viewModel.findBudgetRefForExpense(expense)
+            .observe(this, budgetRef -> {  // <-- fragment itself as LifecycleOwner
+                if (!isAdded()) {
+                    return;     // still check if fragment is attached
                 }
+
+                if (budgetRef == null) {
+                    Toast.makeText(getContext(),
+                        "No matching active budget found for category " + expense.getCategory(),
+                        Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                expense.setBudgetRef(budgetRef);
+
+                viewModel.addExpense(expense)
+                    .observe(this, success -> {  // <-- use fragment itself again
+                        if (!isAdded()) {
+                            return;
+                        }
+
+                        if (Boolean.TRUE.equals(success)) {
+                            Toast.makeText(getContext(), "Expense saved", Toast.LENGTH_SHORT)
+                                .show();
+                            dismiss();
+                        } else {
+                            Toast.makeText(getContext(), "Failed to save expense",
+                                    Toast.LENGTH_SHORT)
+                                .show();
+                        }
+                    });
             });
-        });
 
     }
+
+
 }
 

@@ -3,8 +3,10 @@ package com.example.sprintproject.models;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.sprintproject.objects.Budget;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
@@ -42,7 +44,7 @@ public class ExpenseLogModel {
         MutableLiveData<List<Expense>> expensesLiveData = new MutableLiveData<>();
         db.collection("users")
             .document(userId)
-            .collection("expense")
+            .collection("expenses")
             .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener((snapshot, e) -> {
                 if (e != null || snapshot == null) {
@@ -59,7 +61,7 @@ public class ExpenseLogModel {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
         db.collection("users")
             .document(userId)
-            .collection("expense")
+            .collection("expenses")
             .add(expense)
             .addOnSuccessListener(docRef -> result.setValue(true))
             .addOnFailureListener(e -> result.setValue(false));
@@ -72,17 +74,22 @@ public class ExpenseLogModel {
         db.collection("users")
             .document(userId)
             .collection("budgets")
-            .whereEqualTo("category", expense.getCategory()) // match category
-            .orderBy("createdAt",
-                com.google.firebase.firestore.Query.Direction.ASCENDING) // oldest first
-            .limit(1)
+            .whereEqualTo("category", expense.getCategory())
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.ASCENDING)
             .get()
             .addOnSuccessListener(snapshot -> {
                 if (!snapshot.isEmpty()) {
-                    String budgetId = snapshot.getDocuments().get(0).getId();
-                    result.setValue(budgetId);
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        Budget budget = doc.toObject(Budget.class);
+                        if (budget != null && budget.isActive()) {
+                            result.setValue(doc.getId());
+                            return;
+                        }
+                    }
+
+                    result.setValue(null);
                 } else {
-                    result.setValue(null); // no matching budget
+                    result.setValue(null);
                 }
             })
             .addOnFailureListener(e -> result.setValue(null));

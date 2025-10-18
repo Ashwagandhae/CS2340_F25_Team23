@@ -32,19 +32,22 @@ public abstract class FormDialog extends DialogFragment {
         saveButton.setOnClickListener(v -> {
             if (validateInputs()) {
                 onSave();
-                dismiss();
             } else {
                 Toast.makeText(requireContext(),
-                        "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                    "Please fill in all fields", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     // Abstract methods for subclasses to implement
     protected abstract int getLayoutResourceId();
+
     protected abstract int getSaveButtonId();
+
     protected abstract void bindViews(View view);
+
     protected abstract boolean validateInputs();
+
     protected abstract void onSave();
 
 }
