@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 import java.util.List;
@@ -35,20 +37,35 @@ public class            BudgetsView extends Fragment {
         });
 
         RecyclerView recyclerView = view.findViewById(R.id.budgetsRecyclerView);
-        BudgetsAdapter adapter = new BudgetsAdapter(List.of(), budget -> {
-            BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
-            detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
-        });
+        BudgetsAdapter adapter = new BudgetsAdapter(
+                List.of(),
+                new BudgetsAdapter.OnBudgetClickListener() {
+                    @Override
+                    public void onBudgetClick(BudgetWithProgress budget) {
+                        BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
+                        detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
+                    }
+
+                    @Override
+                    public void onBudgetDelete(String budgetId) {
+                        viewModel.deleteBudget(budgetId).observe(getViewLifecycleOwner(), success -> {
+                            if (Boolean.TRUE.equals(success)) {
+                                // If using snapshot listener, no need to manually refresh
+                            } else {
+                                Toast.makeText(getContext(), "Failed to delete budget", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                }
+        );
+
+
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // Observe budgets with progress
-        viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), budgets -> {
-            // Sort newest first (assuming Budget has creation date)
-            budgets.sort(
-                (b1, b2) -> b2.getBudget().getStartDate().compareTo(b1.getBudget().getStartDate()));
-            adapter.setBudgets(budgets);
-        });
+        // Sort newest first (assuming Budget has creation date)
+        viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), adapter::setBudgets);
 
         return view;
     }
@@ -58,5 +75,7 @@ public class            BudgetsView extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
     }
+
+
 
 }

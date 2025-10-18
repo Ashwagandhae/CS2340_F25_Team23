@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.objects.AppDateManager;
@@ -12,6 +13,7 @@ import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.views.FormDialog;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.Date;
@@ -60,13 +62,30 @@ public class BudgetFormDialog extends FormDialog {
 
     @Override
     protected boolean validateInputs() {
-        boolean result = !nameInput.getText().toString().trim().isEmpty()
-                && !amountInput.getText().toString().trim().isEmpty()
+        String amountStr = amountInput.getText().toString().trim();
+        boolean isFilled = !nameInput.getText().toString().trim().isEmpty()
+                && !amountStr.isEmpty()
                 && !categoryInput.getSelectedItem().toString().isEmpty()
                 && !frequencyInput.getSelectedItem().toString().isEmpty()
                 && calculatedStartDate != null;
-        return result && (Integer.parseInt(amountInput.getText().toString()) >= 0);
+
+        boolean isPositive = false;
+        try {
+            double amount = Double.parseDouble(amountStr);
+            isPositive = amount > 0;
+        } catch (NumberFormatException e) {
+            isPositive = false;
+        }
+
+        if (!isFilled) {
+            Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
+        } else if (!isPositive) {
+            Toast.makeText(requireContext(), "Budget amount must be a positive number", Toast.LENGTH_SHORT).show();
+        }
+
+        return isFilled && isPositive;
     }
+
 
     @Override
     protected void onSave() {
@@ -77,6 +96,12 @@ public class BudgetFormDialog extends FormDialog {
 
         BudgetsViewModel viewModel = new ViewModelProvider(requireActivity()).get(BudgetsViewModel.class);
         Budget budget = new Budget(name, amount, category, frequency, calculatedStartDate);
-        viewModel.addBudget(budget);
+        viewModel.addBudget(budget).observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                dismiss();
+            } else {
+                Toast.makeText(requireContext(), "Failed to save budget", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

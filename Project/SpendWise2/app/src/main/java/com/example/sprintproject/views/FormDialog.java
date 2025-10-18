@@ -32,7 +32,6 @@ public abstract class FormDialog extends DialogFragment {
         saveButton.setOnClickListener(v -> {
             if (validateInputs()) {
                 onSave();
-                dismiss();
             } else {
                 Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
             }
@@ -45,4 +44,5 @@ public abstract class FormDialog extends DialogFragment {
     protected abstract void bindViews(View view);
     protected abstract boolean validateInputs();
     protected abstract void onSave();
+
 }
