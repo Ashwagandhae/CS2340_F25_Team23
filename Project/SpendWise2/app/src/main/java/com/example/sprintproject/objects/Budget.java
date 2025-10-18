@@ -37,7 +37,7 @@ public class Budget {
     }
 
     public double getTotalAmount() {
-        return spentToDate + remaining;
+        return totalAmount;
     }
 
     public void setTotalAmount(double totalAmount) {
@@ -72,16 +72,46 @@ public class Budget {
         return createdAt;
     }
 
-    private double getRemaining() {
+    public double getSpentToDate() {
+        return spentToDate;
+    }
+
+    public void setSpentToDate(double spentToDate) {
+        this.spentToDate = spentToDate;
+    }
+
+    public double getRemaining() {
+        return remaining;
+    }
+
+    public void setRemaining(double remaining) {
+        this.remaining = remaining;
+    }
+
+    private double calcRemaining(double totalAmount, double spentToDate) {
         return totalAmount - spentToDate;
     }
 
-    private double getSpentToDate() {
+    private double calcSpentToDate(double totalAmount, double remaining) {
         return totalAmount - remaining;
+    }
+
+    private double calcTotalAmount(double spentToDate, double remaining) {
+        return spentToDate + remaining;
     }
 
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public void twoOfThree(double totalAmount, double spentToDate, double remaining) {
+        if (totalAmount < 0 && !(spentToDate < 0 || remaining < 0)) {
+            this.setTotalAmount(calcTotalAmount(spentToDate, remaining));
+        } else if (spentToDate < 0 && !(totalAmount < 0 || remaining < 0)) {
+            this.setSpentToDate(calcSpentToDate(totalAmount, remaining));
+        } else if (remaining < 0 && !(totalAmount < 0 || spentToDate < 0)) {
+            this.setRemaining(calcRemaining(totalAmount, spentToDate));
+        }
     }
 
 
