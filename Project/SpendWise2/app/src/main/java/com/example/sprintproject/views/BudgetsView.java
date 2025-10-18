@@ -48,13 +48,15 @@ public class BudgetsView extends Fragment {
 
                     @Override
                     public void onBudgetDelete(String budgetId) {
-                        viewModel.deleteBudget(budgetId).observe(getViewLifecycleOwner(), success -> {
-                            if (Boolean.TRUE.equals(success)) {
-                                // If using snapshot listener, no need to manually refresh
-                            } else {
-                                Toast.makeText(getContext(), "Failed to delete budget", Toast.LENGTH_SHORT).show();
-                            }
-                        });
+                        viewModel.deleteBudget(budgetId)
+                                .observe(getViewLifecycleOwner(), success -> {
+                                    if (Boolean.FALSE.equals(success)) {
+                                        Toast.makeText(getContext(),
+                                                "Failed to delete budget",
+                                                Toast.LENGTH_SHORT).show();
+
+                                    }
+                                });
                     }
                 }
         );

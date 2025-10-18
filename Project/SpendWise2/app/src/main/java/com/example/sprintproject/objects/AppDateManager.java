@@ -7,7 +7,7 @@ import java.util.Calendar;
 import java.util.Date;
 
 public class AppDateManager {
-    private volatile static AppDateManager instance;
+    private static volatile AppDateManager instance;
     private Date currentDate;
 
     private AppDateManager() {

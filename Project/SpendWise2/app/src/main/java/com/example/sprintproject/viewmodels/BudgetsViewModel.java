@@ -8,13 +8,13 @@ import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.models.BudgetsModel;
 
-import java.util.Date;
 import java.util.List;
 
 public class BudgetsViewModel extends ViewModel {
     private final BudgetsModel repository;
     private final LiveData<List<Budget>> budgets;
-    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress = new MutableLiveData<>();
+    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress =
+            new MutableLiveData<>();
 
     public BudgetsViewModel() {
         repository = new BudgetsModel();

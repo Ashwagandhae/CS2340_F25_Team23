@@ -10,6 +10,9 @@ public class Budget {
     private Date startDate;
     private Date createdAt;
 
+    private double spentToDate;
+    private double remaining;
+
     public Budget() {
     }
 
@@ -34,7 +37,7 @@ public class Budget {
     }
 
     public double getTotalAmount() {
-        return totalAmount;
+        return spentToDate + remaining;
     }
 
     public void setTotalAmount(double totalAmount) {
@@ -65,9 +68,21 @@ public class Budget {
         this.startDate = startDate;
     }
 
-    public Date getCreatedAt() { return createdAt; }
+    public Date getCreatedAt() {
+        return createdAt;
+    }
 
-    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
+    private double getRemaining() {
+        return totalAmount - spentToDate;
+    }
+
+    private double getSpentToDate() {
+        return totalAmount - remaining;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
 
 
     public enum Category {

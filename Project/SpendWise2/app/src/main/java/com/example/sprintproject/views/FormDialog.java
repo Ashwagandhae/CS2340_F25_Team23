@@ -33,7 +33,8 @@ public abstract class FormDialog extends DialogFragment {
             if (validateInputs()) {
                 onSave();
             } else {
-                Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(),
+                        "Please fill in all fields", Toast.LENGTH_SHORT).show();
             }
         });
     }
