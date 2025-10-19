@@ -58,6 +58,11 @@ public class            BudgetsView extends Fragment {
                                     }
                                 });
                     }
+                    @Override
+                    public void onTwoOfThreeClick(BudgetWithProgress budget) {
+                        TwoOfThreeDialog dialog = new TwoOfThreeDialog(budget);
+                        dialog.show(getParentFragmentManager(), "twoOfThreeDialog");
+                    }
                 }
         );
 
@@ -76,6 +81,10 @@ public class            BudgetsView extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+    }
+
+    public BudgetsViewModel getViewModel() {
+        return viewModel;
     }
 
 

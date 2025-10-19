@@ -5,16 +5,16 @@ import com.example.sprintproject.objects.Budget;
 public class BudgetWithProgress {
     private final String id;
     private final Budget budget;
-    private final double totalSpent;
+    private double totalSpent;
     private final double remaining;
-    private final double progressFraction;
+    private double progressFraction;
 
     public BudgetWithProgress(String id, Budget budget, double totalSpent) {
         this.id = id;
         this.budget = budget;
         this.totalSpent = totalSpent;
         this.remaining = Math.max(0, budget.getTotalAmount() - totalSpent);
-        this.progressFraction = Math.min(1.0, totalSpent / budget.getTotalAmount());
+        progressFraction = 0.0;
     }
 
     public String getId() {
@@ -26,6 +26,8 @@ public class BudgetWithProgress {
     }
 
     public double getTotalSpent() {
+        totalSpent = (budget.getTotalAmount() < 0)
+                ? totalSpent : budget.getCalculatedSpentToDate() ;
         return totalSpent;
     }
 
@@ -34,6 +36,9 @@ public class BudgetWithProgress {
     }
 
     public double getProgressFraction() {
+        double spent = getTotalSpent();
+        double total = budget.getTotalAmount();
+        this.progressFraction = total > 0 ? Math.min(1.0, spent / total) : 0;
         return progressFraction;
     }
 
