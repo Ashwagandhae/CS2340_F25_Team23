@@ -11,10 +11,10 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
 import java.util.Date;
-import java.util.Locale;
 
 public class ExpenseFormDialog extends FormDialog {
     private EditText nameEditText;
@@ -46,9 +46,9 @@ public class ExpenseFormDialog extends FormDialog {
 
         // Adapter for Spinner from enum Budget.Category
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
-                requireContext(),
-                android.R.layout.simple_spinner_item,
-                Budget.Category.values()
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            Budget.Category.values()
         );
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(catAdapter);
@@ -115,14 +115,14 @@ public class ExpenseFormDialog extends FormDialog {
         String name = nameEditText.getText().toString().trim();
         String amountS = amountEditText.getText().toString().trim();
         Budget.Category category = (Budget.Category) categorySpinner.getSelectedItem();
-        String notes   = notesEditText.getText().toString().trim();
+        String notes = notesEditText.getText().toString().trim();
 
         double amount = Double.parseDouble(amountS);
 
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
         ExpenseLogViewModel viewModel =
-                new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
-        
+            new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
+
         viewModel.addExpense(expense);
         Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }

@@ -26,8 +26,5 @@ public class ExpenseLogViewModel extends ViewModel {
         return expense;
     }
 
-    public LiveData<String> findBudgetRefForExpense(Expense expense) {
-        return expenseLogModel.findBudgetRefForExpense(expense);
-    }
 
 }
