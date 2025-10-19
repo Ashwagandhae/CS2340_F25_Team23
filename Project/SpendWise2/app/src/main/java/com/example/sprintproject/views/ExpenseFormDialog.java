@@ -43,7 +43,7 @@ public class ExpenseFormDialog extends FormDialog {
         notesEditText     = view.findViewById(R.id.noteEditText);
         dateEditText     = view.findViewById(R.id.expensedate);
 
-        // Adapter cho Spinner từ enum Budget.Category
+        // Adapter for Spinner from enum Budget.Category
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -119,8 +119,7 @@ public class ExpenseFormDialog extends FormDialog {
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
         ExpenseLogViewModel viewModel =
                 new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
-
-        // Define this method in your VM (or adapt to your VM’s actual method).
+        
         viewModel.addExpense(expense);
         Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }
