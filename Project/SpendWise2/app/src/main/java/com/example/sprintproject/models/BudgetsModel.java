@@ -99,48 +99,53 @@ public class BudgetsModel {
 
     public void observeBudgetsWithProgress(MutableLiveData<List<BudgetWithProgress>> result) {
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .addSnapshotListener((budgetSnapshot, e) -> {
-                    if (e != null || budgetSnapshot == null) {
-                        result.setValue(null);
-                        return;
-                    }
+            .document(userId)
+            .collection("budgets")
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .addSnapshotListener((budgetSnapshot, e) -> {
+                if (e != null || budgetSnapshot == null) {
+                    result.setValue(null);
+                    return;
+                }
 
-                    List<DocumentSnapshot> budgetDocs = budgetSnapshot.getDocuments();
+                List<DocumentSnapshot> budgetDocs = budgetSnapshot.getDocuments();
 
-                    db.collection("users")
-                            .document(userId)
-                            .collection("expenses")
-                            .get()
-                            .addOnSuccessListener(expenseSnapshot -> {
-                                List<DocumentSnapshot> expenseDocs = expenseSnapshot.getDocuments();
-                                List<BudgetWithProgress> finalList = new ArrayList<>();
+                // Listen to expenses
+                db.collection("users")
+                    .document(userId)
+                    .collection("expenses")
+                    .addSnapshotListener((expenseSnapshot, ex) -> {
+                        if (ex != null || expenseSnapshot == null) {
+                            result.setValue(null);
+                            return;
+                        }
 
-                                for (DocumentSnapshot budgetDoc : budgetDocs) {
-                                    String budgetId = budgetDoc.getId();
-                                    Budget budget = budgetDoc.toObject(Budget.class);
+                        List<DocumentSnapshot> expenseDocs = expenseSnapshot.getDocuments();
+                        List<BudgetWithProgress> finalList = new ArrayList<>();
 
-                                    double totalSpent = 0.0;
-                                    for (DocumentSnapshot expenseDoc : expenseDocs) {
-                                        String ref = expenseDoc.getString("budgetRef");
-                                        if (budgetId.equals(ref)) {
-                                            Double amount = expenseDoc.getDouble("amount");
-                                            if (amount != null) {
-                                                totalSpent += amount;
-                                            }
-                                        }
+                        for (DocumentSnapshot budgetDoc : budgetDocs) {
+                            String budgetId = budgetDoc.getId();
+                            Budget budget = budgetDoc.toObject(Budget.class);
+
+                            double totalSpent = 0.0;
+                            for (DocumentSnapshot expenseDoc : expenseDocs) {
+                                String ref = expenseDoc.getString("budgetRef");
+                                if (budgetId.equals(ref)) {
+                                    Double amount = expenseDoc.getDouble("amount");
+                                    if (amount != null) {
+                                        totalSpent += amount;
                                     }
-
-                                    finalList.add(
-                                            new BudgetWithProgress(budgetId, budget, totalSpent));
                                 }
+                            }
 
-                                result.setValue(finalList);
-                            });
-                });
+                            finalList.add(new BudgetWithProgress(budgetId, budget, totalSpent));
+                        }
+
+                        result.setValue(finalList);
+                    });
+            });
     }
+
 
     public void createSampleBudgetsIfEmpty() {
         db.collection("users")
@@ -185,12 +190,12 @@ public class BudgetsModel {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
         db.collection("users")
-                .document(userId)
-                .collection("budgets")
-                .document(budgetId)
-                .delete()
-                .addOnSuccessListener(aVoid -> result.setValue(true))
-                .addOnFailureListener(e -> result.setValue(false));
+            .document(userId)
+            .collection("budgets")
+            .document(budgetId)
+            .delete()
+            .addOnSuccessListener(aVoid -> result.setValue(true))
+            .addOnFailureListener(e -> result.setValue(false));
 
         return result;
     }
