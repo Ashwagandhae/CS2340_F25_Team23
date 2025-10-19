@@ -15,6 +15,7 @@ public class ExpenseLogViewModel extends ViewModel {
     public ExpenseLogViewModel() {
         expenseLogModel = ExpenseLogModel.getInstance();
         expense = expenseLogModel.getExpense();
+        expenseLogModel.seedIfEmpty();
     }
 
     public LiveData<Boolean> addExpense(Expense expense) {

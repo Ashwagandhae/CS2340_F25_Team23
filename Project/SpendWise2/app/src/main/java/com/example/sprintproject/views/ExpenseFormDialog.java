@@ -2,6 +2,7 @@ package com.example.sprintproject.views;
 
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -42,6 +43,15 @@ public class ExpenseFormDialog extends FormDialog {
         categorySpinner = view.findViewById(R.id.category);
         notesEditText = view.findViewById(R.id.noteEditText);
         dateEditText = view.findViewById(R.id.expensedate);
+
+        // Adapter for Spinner from enum Budget.Category
+        ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                Budget.Category.values()
+        );
+        catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(catAdapter);
 
         // 2) Show an initial date in the box (today to start)
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
@@ -104,49 +114,17 @@ public class ExpenseFormDialog extends FormDialog {
     protected void onSave() {
         String name = nameEditText.getText().toString().trim();
         String amountS = amountEditText.getText().toString().trim();
-        String category =
-            categorySpinner.getSelectedItem().toString().trim().toUpperCase(Locale.ROOT);
-        String notes = notesEditText.getText().toString().trim();
+        Budget.Category category = (Budget.Category) categorySpinner.getSelectedItem();
+        String notes   = notesEditText.getText().toString().trim();
 
         double amount = Double.parseDouble(amountS);
 
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
         ExpenseLogViewModel viewModel =
-            new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
-
-        viewModel.findBudgetRefForExpense(expense)
-            .observe(this, budgetRef -> {  // <-- fragment itself as LifecycleOwner
-                if (!isAdded()) {
-                    return;     // still check if fragment is attached
-                }
-
-                if (budgetRef == null) {
-                    Toast.makeText(getContext(),
-                        "No matching active budget found for category " + expense.getCategory(),
-                        Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                expense.setBudgetRef(budgetRef);
-
-                viewModel.addExpense(expense)
-                    .observe(this, success -> {  // <-- use fragment itself again
-                        if (!isAdded()) {
-                            return;
-                        }
-
-                        if (Boolean.TRUE.equals(success)) {
-                            Toast.makeText(getContext(), "Expense saved", Toast.LENGTH_SHORT)
-                                .show();
-                            dismiss();
-                        } else {
-                            Toast.makeText(getContext(), "Failed to save expense",
-                                    Toast.LENGTH_SHORT)
-                                .show();
-                        }
-                    });
-            });
-
+                new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
+        
+        viewModel.addExpense(expense);
+        Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }
 
 
