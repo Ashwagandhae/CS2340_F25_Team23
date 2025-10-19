@@ -3,7 +3,7 @@ package com.example.sprintproject.viewmodels;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-import com.example.sprintproject.models.AppDateManager;
+import com.example.sprintproject.objects.AppDateManager;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.Date;

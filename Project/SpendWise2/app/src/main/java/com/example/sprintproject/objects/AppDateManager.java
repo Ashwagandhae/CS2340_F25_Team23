@@ -8,7 +8,8 @@ import java.util.Date;
 
 public class AppDateManager {
     private static volatile AppDateManager instance;
-    private Date currentDate;
+    private static Date currentDate;
+    private static Date testOverrideDate = null;
 
     private AppDateManager() {
     }
@@ -24,6 +25,9 @@ public class AppDateManager {
         return instance;
     }
     public Date getSelectedDate() {
+        if (testOverrideDate != null) {
+            return testOverrideDate;
+        }
         return currentDate == null ? new Date() : currentDate;
     }
 
@@ -48,5 +52,13 @@ public class AppDateManager {
         }
 
         return cal.getTime();
+    }
+
+    public static void setTestOverrideDate(Date date) {
+        testOverrideDate = date;
+    }
+
+    public static void clearTestOverrideDate() {
+        testOverrideDate = null;
     }
 }

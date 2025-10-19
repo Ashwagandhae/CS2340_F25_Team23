@@ -169,7 +169,7 @@ public class BudgetsModel {
                         "Entertainment",
                         150.0,
                         Budget.Category.ENTERTAINMENT.toString(),
-                        Budget.Frequency.MONTHLY.toString(),
+                        Budget.Frequency.WEEKLY.toString(),
                         today
                     );
 

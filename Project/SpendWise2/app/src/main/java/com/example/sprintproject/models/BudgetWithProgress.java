@@ -26,8 +26,8 @@ public class BudgetWithProgress {
     }
 
     public double getTotalSpent() {
-        totalSpent = (budget.getTotalAmount() < 0)
-                ? totalSpent : budget.getCalculatedSpentToDate() ;
+        totalSpent = (budget.getCalculatedSpentToDate() < 0)
+                ? totalSpent : budget.getCalculatedSpentToDate();
         return totalSpent;
     }
 
