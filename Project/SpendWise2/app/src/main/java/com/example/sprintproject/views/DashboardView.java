@@ -17,6 +17,10 @@ import com.example.sprintproject.viewmodels.DashboardViewModel;
 import java.util.Calendar;
 import java.util.Date;
 
+import android.content.Intent;
+import android.widget.Button;
+
+
 public class DashboardView extends Fragment {
     private DashboardViewModel viewModel;
     private Calendar currentDate;
@@ -47,6 +51,25 @@ public class DashboardView extends Fragment {
 
         // Set up click listener for the calendar button
         calendarBtn.setOnClickListener(v -> showDatePicker());
+
+
+
+        // LOGOUT BUTTON
+        DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+        Button logOutButton = view.findViewById(R.id.logOutButton);
+
+        // Observe logout event
+        viewModel.getLogoutEvent().observe(getViewLifecycleOwner(), loggedOut -> {
+            if (Boolean.TRUE.equals(loggedOut)) {
+                Intent intent = new Intent(requireActivity(), LoginView.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                requireActivity().finish();
+            }
+        });
+
+        // Button click triggers logout in ViewModel
+        logOutButton.setOnClickListener(v -> viewModel.logout());
     }
 
     private void showDatePicker() {
