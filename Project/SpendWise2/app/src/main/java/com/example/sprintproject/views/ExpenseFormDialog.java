@@ -2,6 +2,7 @@ package com.example.sprintproject.views;
 
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
@@ -41,6 +42,15 @@ public class ExpenseFormDialog extends FormDialog {
         categorySpinner  = view.findViewById(R.id.category);
         notesEditText     = view.findViewById(R.id.noteEditText);
         dateEditText     = view.findViewById(R.id.expensedate);
+
+        // Adapter cho Spinner từ enum Budget.Category
+        ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                Budget.Category.values()
+        );
+        catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        categorySpinner.setAdapter(catAdapter);
 
         // 2) Show an initial date in the box (today to start)
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
@@ -101,7 +111,7 @@ public class ExpenseFormDialog extends FormDialog {
     protected void onSave() {
         String name    = nameEditText.getText().toString().trim();
         String amountS = amountEditText.getText().toString().trim();
-        String category = categorySpinner.getSelectedItem().toString().trim().toUpperCase(Locale.ROOT);
+        Budget.Category category = (Budget.Category) categorySpinner.getSelectedItem();
         String notes   = notesEditText.getText().toString().trim();
 
         double amount = Double.parseDouble(amountS);
