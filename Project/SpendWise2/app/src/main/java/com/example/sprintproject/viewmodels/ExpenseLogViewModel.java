@@ -1,7 +1,6 @@
 package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.Expense;
@@ -24,6 +23,10 @@ public class ExpenseLogViewModel extends ViewModel {
 
     public LiveData<List<Expense>> getExpense() {
         return expense;
+    }
+
+    public LiveData<String> findBudgetRefForExpense(Expense expense) {
+        return expenseLogModel.findBudgetRefForExpense(expense);
     }
 
 }
