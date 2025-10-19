@@ -18,8 +18,8 @@ public class ScreensView extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.nav_host_fragment, new DashboardView())
-                .commit();
+            .replace(R.id.nav_host_fragment, new DashboardView())
+            .commit();
 
         bottomNav.setOnItemSelectedListener(item -> {
 
@@ -39,13 +39,11 @@ public class ScreensView extends AppCompatActivity {
             } else {
                 selectedFragment = null;
             }
-
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, selectedFragment)
-                        .commit();
+                    .replace(R.id.nav_host_fragment, selectedFragment)
+                    .commit();
             }
-
             return true;
         });
     }

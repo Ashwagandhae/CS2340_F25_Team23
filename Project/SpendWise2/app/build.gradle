@@ -1,22 +1,59 @@
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
+    id 'checkstyle'
+}
+
+checkstyle {
+    configFile = rootProject.file("config/checkstyle/cs2340_checks.xml")
+    ignoreFailures = false
+}
+
+// Task for main source set
+task checkstyleMain(type: Checkstyle) {
+    group = "verification"
+    description = "Run Checkstyle on main Java code"
+    source 'src/main/java'
+    include '**/*.java'
+    classpath = files() // must be empty for Android modules
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+// Task for test source set
+task checkstyleTest(type: Checkstyle) {
+    group = "verification"
+    description = "Run Checkstyle on test Java code"
+    source 'src/test/java'
+    include '**/*.java'
+    classpath = files()
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+
+// Optional aggregate task
+task checkstyleAll {
+    group = "verification"
+    description = "Run Checkstyle on all Java code"
+    dependsOn checkstyleMain, checkstyleTest
 }
 
 android {
     namespace 'com.example.sprintproject'
     compileSdk 34
-
     defaultConfig {
         applicationId "com.example.sprintproject"
         minSdk 24
         targetSdk 34
         versionCode 1
         versionName "1.0"
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
-
     buildTypes {
         release {
             minifyEnabled false
@@ -30,15 +67,13 @@ android {
     buildFeatures {
         dataBinding true
     }
-
 }
-
 dependencies {
-
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'com.google.firebase:firebase-auth:24.0.1'
+    implementation 'com.google.firebase:firebase-firestore:24.9.0'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'

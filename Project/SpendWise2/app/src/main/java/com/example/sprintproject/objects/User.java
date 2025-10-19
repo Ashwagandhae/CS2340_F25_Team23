@@ -1,12 +1,13 @@
-package com.example.sprintproject.models;
+package com.example.sprintproject.objects;
 
 //Objects of type User are stored in the Firebase Realtime Database
 public class User {
     private String email;
 
-    public User () {}
+    public User() {
+    }
 
-    public User (String email, String password) {
+    public User(String email, String password) {
         this.email = email;
     }
 
