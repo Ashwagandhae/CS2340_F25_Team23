@@ -53,6 +53,8 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
 
         holder.itemView.setOnClickListener(v -> listener.onBudgetClick(budget));
         holder.removeButton.setOnClickListener(v -> listener.onBudgetDelete(budget.getId()));
+        holder.twoOfThreeButton.setOnClickListener(v -> listener.onTwoOfThreeClick(budget));
+
     }
 
     @Override
@@ -65,6 +67,7 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
         private TextView amount;
         private View status;
         private View removeButton;
+        private View twoOfThreeButton;
 
         public BudgetViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -72,11 +75,13 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
             amount = itemView.findViewById(R.id.budgetAmount);
             status = itemView.findViewById(R.id.statusIndicator);
             removeButton = itemView.findViewById(R.id.removeBudgetButton);
+            twoOfThreeButton = itemView.findViewById(R.id.twoOfThreeButton);
         }
     }
 
     public interface OnBudgetClickListener {
         void onBudgetClick(BudgetWithProgress budget);
         void onBudgetDelete(String budgetId);
+        void onTwoOfThreeClick(BudgetWithProgress budget);
     }
 }

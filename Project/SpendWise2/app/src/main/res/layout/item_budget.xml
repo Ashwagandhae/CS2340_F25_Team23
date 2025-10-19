@@ -1,7 +1,7 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="?attr/selectableItemBackground"
     android:orientation="horizontal"
     android:padding="12dp">
@@ -38,13 +38,26 @@
     </LinearLayout>
 
     <ImageButton
+        android:id="@+id/twoOfThreeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_calculate"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Calcuate Two of Three"
+        app:tint="@color/colorTextPrimary"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="12dp" />
+
+    <ImageButton
         android:id="@+id/removeBudgetButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Remove budget"
-        android:tint="@color/colorTextSecondary"
+        app:tint="@color/colorTextSecondary"
         android:layout_gravity="center_vertical"
         android:layout_marginStart="12dp" />
+
+
 </LinearLayout>
