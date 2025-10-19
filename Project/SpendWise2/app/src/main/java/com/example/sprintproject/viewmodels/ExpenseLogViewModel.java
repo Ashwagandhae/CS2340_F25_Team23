@@ -1,7 +1,6 @@
 package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.Expense;
@@ -16,6 +15,7 @@ public class ExpenseLogViewModel extends ViewModel {
     public ExpenseLogViewModel() {
         expenseLogModel = ExpenseLogModel.getInstance();
         expense = expenseLogModel.getExpense();
+        expenseLogModel.seedIfEmpty();
     }
 
     public LiveData<Boolean> addExpense(Expense expense) {
@@ -25,5 +25,6 @@ public class ExpenseLogViewModel extends ViewModel {
     public LiveData<List<Expense>> getExpense() {
         return expense;
     }
+
 
 }

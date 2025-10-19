@@ -1,25 +1,28 @@
 package com.example.sprintproject.models;
 
-
 import com.example.sprintproject.objects.Budget;
+import com.google.firebase.firestore.Exclude;
 import com.google.firebase.firestore.ServerTimestamp;
 
 import java.util.Date;
 
 public class Expense {
+    @Exclude
+    private String id;                 // docId Firestore
 
     private String name;
-    private double amount;
-    private String category;
+    private Double amount;
+    private Budget.Category category;  // Enum: FOOD, TRANSPORTATION, ...
     private String note;
     private Date date;
     private String budgetRef;
+
+    @ServerTimestamp
     private Date createdAt;
 
-    public Expense() {
-        // Default constructor required for Firestore
-    }
-    public Expense(String name, double amount, String category,
+    public Expense() {}
+
+    public Expense(String name, Double amount, Budget.Category category,
                    String note, Date date, String budgetRef) {
         this.name = name;
         this.amount = amount;
@@ -27,30 +30,26 @@ public class Expense {
         this.note = note;
         this.date = date;
         this.budgetRef = budgetRef;
-
     }
 
+    // getters/setters
+    @Exclude public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public Double getAmount() { return amount; }
+    public void setAmount(Double amount) { this.amount = amount; }
+    public Date getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
     public String getName() {
         return name;
     }
-
     public void setName(String name) {
         this.name = name;
     }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
-
-    public String getCategory() {
+    public Budget.Category getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(Budget.Category category) {
         this.category = category;
     }
 
@@ -76,14 +75,5 @@ public class Expense {
 
     public void setBudgetRef(String budgetRef) {
         this.budgetRef = budgetRef;
-    }
-
-     // Firestore will automatically set this value on the server.
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
     }
 }
