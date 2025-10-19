@@ -33,6 +33,7 @@ public class ExpenseLogModel {
         this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
     }
+
     public static synchronized ExpenseLogModel getInstance() {
         // Re-create instance if user logs out or changes
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();

@@ -11,7 +11,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.Expense;
-import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
 import java.util.Date;
@@ -31,17 +30,19 @@ public class ExpenseFormDialog extends FormDialog {
     protected int getLayoutResourceId() {
         return R.layout.activity_expense_form;
     }
+
     @Override
     protected int getSaveButtonId() {
         return R.id.saveExpense;
     }
+
     @Override
     protected void bindViews(View view) {
-        nameEditText     = view.findViewById(R.id.name);
-        amountEditText   = view.findViewById(R.id.totalAmount);
-        categorySpinner  = view.findViewById(R.id.category);
-        notesEditText     = view.findViewById(R.id.noteEditText);
-        dateEditText     = view.findViewById(R.id.expensedate);
+        nameEditText = view.findViewById(R.id.name);
+        amountEditText = view.findViewById(R.id.totalAmount);
+        categorySpinner = view.findViewById(R.id.category);
+        notesEditText = view.findViewById(R.id.noteEditText);
+        dateEditText = view.findViewById(R.id.expensedate);
 
         // Adapter for Spinner from enum Budget.Category
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
@@ -55,27 +56,25 @@ public class ExpenseFormDialog extends FormDialog {
         // 2) Show an initial date in the box (today to start)
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
 
-    //  dateEditText.setFocusable(false);
-    //  dateEditText.setClickable(true);
         dateEditText.setOnClickListener(v -> {
             com.google.android.material.datepicker.MaterialDatePicker<Long> picker =
-                    com.google.android.material.datepicker.MaterialDatePicker.Builder
-                            .datePicker()
-                            .setTitleText("Select expense date")
-                            .setSelection(chosenDate.getTime())  // start at whatever is in chosenDate
-                            .build();
+                com.google.android.material.datepicker.MaterialDatePicker.Builder
+                    .datePicker()
+                    .setTitleText("Select expense date")
+                    .setSelection(chosenDate.getTime())  // start at whatever is in chosenDate
+                    .build();
 
             picker.addOnPositiveButtonClickListener(selection -> {
                 Date picked = new Date(selection);
                 Date today = new Date();
                 if (picked.after(today)) {
-                    Toast.makeText(requireContext(), "Date cannot be in future", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Date cannot be in future", Toast.LENGTH_SHORT)
+                        .show();
                     return;
                 }
-                // Save the selected date into chosenDate
                 chosenDate = picked;
-                // Show it in the EditText so users can see it
-                dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
+                dateEditText.setText(
+                    android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
             });
             picker.show(getParentFragmentManager(), "expense_date_picker");
         });
@@ -84,20 +83,24 @@ public class ExpenseFormDialog extends FormDialog {
 
     @Override
     protected boolean validateInputs() {
-        if (TextUtils.isEmpty(nameEditText.getText()) || TextUtils.isEmpty(amountEditText.getEditableText())
-                || categorySpinner.getSelectedItemPosition() == 0) {
-            Toast.makeText(requireContext(), "Please fill all required fields", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(nameEditText.getText()) ||
+            TextUtils.isEmpty(amountEditText.getEditableText())
+        ) {
+            Toast.makeText(requireContext(), "Please fill all required fields", Toast.LENGTH_SHORT)
+                .show();
             return false;
         }
         try {
             double amount = Double.parseDouble(amountEditText.getText().toString());
             if (amount <= 0) {
-                Toast.makeText(requireContext(), "Amount must be greater than zero", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Amount must be greater than zero",
+                    Toast.LENGTH_SHORT).show();
                 return false;
             }
         } catch (NumberFormatException e) {
             // This catches cases where the user enters text like "abc" in the amount field.
-            Toast.makeText(requireContext(), "Please enter a valid amount", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please enter a valid amount", Toast.LENGTH_SHORT)
+                .show();
             return false;
         }
         if (chosenDate == null) {
@@ -109,13 +112,13 @@ public class ExpenseFormDialog extends FormDialog {
 
     @Override
     protected void onSave() {
-        String name    = nameEditText.getText().toString().trim();
+        String name = nameEditText.getText().toString().trim();
         String amountS = amountEditText.getText().toString().trim();
         Budget.Category category = (Budget.Category) categorySpinner.getSelectedItem();
         String notes   = notesEditText.getText().toString().trim();
 
         double amount = Double.parseDouble(amountS);
-        // Budget.Category category = Budget.Category.valueOf(Category);
+
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
         ExpenseLogViewModel viewModel =
                 new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
@@ -123,5 +126,7 @@ public class ExpenseFormDialog extends FormDialog {
         viewModel.addExpense(expense);
         Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }
+
+
 }
 
