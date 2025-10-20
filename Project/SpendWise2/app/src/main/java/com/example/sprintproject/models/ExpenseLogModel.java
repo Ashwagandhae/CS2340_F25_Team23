@@ -46,7 +46,7 @@ public class ExpenseLogModel {
     }
 
     private CollectionReference expensesRef() {
-        return db.collection("users").document(userId).collection("expense");
+        return db.collection("users").document(userId).collection("expenses");
     }
 
     // ---- Expenses ----
