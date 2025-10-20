@@ -47,16 +47,9 @@ public class DashboardView extends Fragment {
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Initialize ViewModel
         viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
-
-        // Initialize calendar with current date
         currentDate = Calendar.getInstance();
-
-        // Find the calendar button
         calendarBtn = view.findViewById(R.id.dateSelector);
-
-        // Set up click listener for the calendar button
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
         // Initialize views
@@ -71,11 +64,9 @@ public class DashboardView extends Fragment {
         // Load dashboard data
         viewModel.loadDashboardData();
 
-        // LOGOUT BUTTON
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
         Button logOutButton = view.findViewById(R.id.logOutButton);
 
-        // Observe logout event
         viewModel.getLogoutEvent().observe(getViewLifecycleOwner(), loggedOut -> {
             if (Boolean.TRUE.equals(loggedOut)) {
                 Intent intent = new Intent(requireActivity(), LoginView.class);
@@ -85,7 +76,6 @@ public class DashboardView extends Fragment {
             }
         });
 
-        // Button click triggers logout in ViewModel
         logOutButton.setOnClickListener(v -> viewModel.logout());
     }
 
@@ -153,31 +143,22 @@ public class DashboardView extends Fragment {
     }
 
     private void showDatePicker() {
-        // Get current date values
         int year = currentDate.get(Calendar.YEAR);
         int month = currentDate.get(Calendar.MONTH);
         int day = currentDate.get(Calendar.DAY_OF_MONTH);
 
-        // Create and show DatePickerDialog
         DatePickerDialog datePickerDialog = new DatePickerDialog(
                 requireContext(),
                 new DatePickerDialog.OnDateSetListener() {
                     @Override
                     public void onDateSet(DatePicker view, int selectedYear,
                                           int selectedMonth, int selectedDay) {
-                        // Update the calendar with selected date
                         currentDate.set(Calendar.YEAR, selectedYear);
                         currentDate.set(Calendar.MONTH, selectedMonth);
                         currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
 
-                        // Convert Calendar to Date and update AppDateManager
                         Date selectedDate = currentDate.getTime();
                         viewModel.setDate(selectedDate);
-
-                        // Optional: Show a toast or update UI to confirm selection
-                        // Toast.makeText(requireContext(),
-                        //     "Date selected: " + selectedDay + "/" + (selectedMonth + 1) + "/" + selectedYear,
-                        //     Toast.LENGTH_SHORT).show();
                     }
                 },
                 year,
@@ -185,8 +166,6 @@ public class DashboardView extends Fragment {
                 day
         );
 
-        // Optional: Set min/max dates if needed
-        // datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis());
 
         datePickerDialog.show();
     }

@@ -10,10 +10,8 @@ import android.widget.Toast;
 import com.example.sprintproject.R;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.views.FormDialog;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
-import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.Date;
@@ -21,10 +19,13 @@ import java.util.Locale;
 
 public class BudgetFormDialog extends FormDialog {
 
-    private EditText nameInput, amountInput, startDateInput;
-    private Spinner categoryInput, frequencyInput;
+    private EditText nameInput;
+    private EditText startDateInput;
+    private EditText amountInput;
+    private Spinner categoryInput;
+    private Spinner frequencyInput;
 
-    private Date calculatedStartDate; // Store the actual Date object
+    private Date calculatedStartDate;
 
     @Override
     protected int getLayoutResourceId() {
@@ -51,12 +52,13 @@ public class BudgetFormDialog extends FormDialog {
                 Budget.Frequency freqEnum = Budget.Frequency.fromString(freqStr);
 
                 calculatedStartDate = AppDateManager.getInstance().getBudgetStartDate(freqEnum);
-                String formattedDate = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calculatedStartDate);
+                String formattedDate = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                        .format(calculatedStartDate);
                 startDateInput.setText(formattedDate);
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) { }
         });
     }
 
@@ -78,9 +80,11 @@ public class BudgetFormDialog extends FormDialog {
         }
 
         if (!isFilled) {
-            Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please fill in all fields",
+                    Toast.LENGTH_SHORT).show();
         } else if (!isPositive) {
-            Toast.makeText(requireContext(), "Budget amount must be a positive number", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Budget amount must be a positive number",
+                    Toast.LENGTH_SHORT).show();
         }
 
         return isFilled && isPositive;
@@ -94,13 +98,15 @@ public class BudgetFormDialog extends FormDialog {
         String category = categoryInput.getSelectedItem().toString();
         String frequency = frequencyInput.getSelectedItem().toString();
 
-        BudgetsViewModel viewModel = new ViewModelProvider(requireActivity()).get(BudgetsViewModel.class);
+        BudgetsViewModel viewModel = new ViewModelProvider(requireActivity())
+                .get(BudgetsViewModel.class);
         Budget budget = new Budget(name, amount, category, frequency, calculatedStartDate);
         viewModel.addBudget(budget).observe(this, success -> {
             if (Boolean.TRUE.equals(success)) {
                 dismiss();
             } else {
-                Toast.makeText(requireContext(), "Failed to save budget", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Failed to save budget",
+                        Toast.LENGTH_SHORT).show();
             }
         });
     }
