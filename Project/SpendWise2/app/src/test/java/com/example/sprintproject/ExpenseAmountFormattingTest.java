@@ -1,10 +1,18 @@
 package com.example.sprintproject;
 
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.Expense;
 
 import org.junit.Test;
-
+import java.util.Date;
 import java.util.Locale;
+import java.util.Optional;
 
 public class ExpenseAmountFormattingTest {
 
@@ -19,5 +27,19 @@ public class ExpenseAmountFormattingTest {
         assertEquals("$12.35", fmt(12.345));
         assertEquals("$12.34", fmt(12.344));
         assertEquals("$9999.99", fmt(9999.99));
+    }
+
+    @Test
+    public void testExpenseCreated() {
+        Date currentDate = new Date();
+        Expense expense = new Expense("Coffee", 5.0, Budget.Category.FOOD, "Morning coffee", currentDate, null);
+
+        assertNotNull("Expense should not be null", expense);
+        assertEquals("Current date should match", currentDate, expense.getDate());
+        assertEquals("Current name should match", "Coffee", expense.getName());
+        assertEquals("Current category should match", Budget.Category.FOOD, expense.getCategory());
+        assertEquals("Current amount should match", 5.0, expense.getAmount(), 1e-6);
+        assertEquals("Current note should match", "Morning coffee", expense.getNote());
+        assertEquals("Budget ref should match", null, expense.getBudgetRef());
     }
 }
