@@ -7,24 +7,31 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.DatePicker;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.text.NumberFormat;
+import java.util.Locale;
+import java.util.Map;
 
 import android.content.Intent;
 import android.widget.Button;
-
 
 public class DashboardView extends Fragment {
     private DashboardViewModel viewModel;
     private Calendar currentDate;
     private ImageButton calendarBtn;
+    private TextView totalBudgetText;
+    private TextView[] categorySpentTexts;
+    private TextView[] categoryRemainingTexts;
 
     public DashboardView() {
     }
@@ -52,7 +59,17 @@ public class DashboardView extends Fragment {
         // Set up click listener for the calendar button
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
+        // Initialize views
+        totalBudgetText = view.findViewById(R.id.totalBudgetText);
+        initializeCategoryViews(view);
 
+        // Observe dashboard data
+        viewModel.getTotalBudget().observe(getViewLifecycleOwner(), this::updateTotalBudget);
+        viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), this::updateSpentByCategory);
+        viewModel.getRemainingByCategory().observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+
+        // Load dashboard data
+        viewModel.loadDashboardData();
 
         // LOGOUT BUTTON
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
@@ -70,6 +87,69 @@ public class DashboardView extends Fragment {
 
         // Button click triggers logout in ViewModel
         logOutButton.setOnClickListener(v -> viewModel.logout());
+    }
+
+    private void initializeCategoryViews(View view) {
+        // Initialize arrays for category text views
+        // You'll need to add these TextViews to your layout XML
+        categorySpentTexts = new TextView[] {
+            view.findViewById(R.id.foodSpentText),
+            view.findViewById(R.id.transportationSpentText),
+            view.findViewById(R.id.entertainmentSpentText),
+            view.findViewById(R.id.utilitiesSpentText),
+            view.findViewById(R.id.otherSpentText)
+        };
+
+        categoryRemainingTexts = new TextView[] {
+            view.findViewById(R.id.foodRemainingText),
+            view.findViewById(R.id.transportationRemainingText),
+            view.findViewById(R.id.entertainmentRemainingText),
+            view.findViewById(R.id.utilitiesRemainingText),
+            view.findViewById(R.id.otherRemainingText)
+        };
+    }
+
+    private void updateTotalBudget(Double total) {
+        NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
+        totalBudgetText.setText(format.format(total));
+    }
+
+    private void updateSpentByCategory(Map<Budget.Category, Double> spentMap) {
+        Budget.Category[] categories = Budget.Category.values();
+        NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
+        
+        for (int i = 0; i < categories.length; i++) {
+            Double spent = spentMap.get(categories[i]);
+            if (spent != null && categorySpentTexts[i] != null) {
+                String spentText = "Spent: " + format.format(spent);
+                categorySpentTexts[i].setText(spentText);
+                
+                // Set color based on amount
+                if (spent > 0) {
+                    categorySpentTexts[i].setTextColor(getResources().getColor(R.color.colorExpense));
+                }
+            }
+        }
+    }
+
+    private void updateRemainingByCategory(Map<Budget.Category, Double> remainingMap) {
+        Budget.Category[] categories = Budget.Category.values();
+        NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
+        
+        for (int i = 0; i < categories.length; i++) {
+            Double remaining = remainingMap.get(categories[i]);
+            if (remaining != null && categoryRemainingTexts[i] != null) {
+                String remainingText = "Remaining: " + format.format(remaining);
+                categoryRemainingTexts[i].setText(remainingText);
+                
+                // Set color based on amount
+                if (remaining < 0) {
+                    categoryRemainingTexts[i].setTextColor(getResources().getColor(R.color.colorNegative));
+                } else {
+                    categoryRemainingTexts[i].setTextColor(getResources().getColor(R.color.colorPositive));
+                }
+            }
+        }
     }
 
     private void showDatePicker() {
