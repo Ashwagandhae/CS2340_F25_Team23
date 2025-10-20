@@ -1,12 +1,14 @@
 package com.example.sprintproject.views;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
+import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
@@ -16,14 +18,11 @@ import com.example.sprintproject.R;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
 
+import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.Date;
-import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Map;
-
-import android.content.Intent;
-import android.widget.Button;
 
 public class DashboardView extends Fragment {
     private DashboardViewModel viewModel;
@@ -38,7 +37,7 @@ public class DashboardView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.dashboard_fragment, container, false);
         return view;
     }
@@ -57,9 +56,12 @@ public class DashboardView extends Fragment {
         initializeCategoryViews(view);
 
         // Observe dashboard data
-        viewModel.getTotalBudget().observe(getViewLifecycleOwner(), this::updateTotalBudget);
-        viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), this::updateSpentByCategory);
-        viewModel.getRemainingByCategory().observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+        viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
+            this::updateTotalBudget);
+        viewModel.getSpentByCategory()
+            .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
+        viewModel.getRemainingByCategory()
+            .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
 
         // Load dashboard data
         viewModel.loadDashboardData();
@@ -107,16 +109,17 @@ public class DashboardView extends Fragment {
     private void updateSpentByCategory(Map<Budget.Category, Double> spentMap) {
         Budget.Category[] categories = Budget.Category.values();
         NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
-        
+
         for (int i = 0; i < categories.length; i++) {
             Double spent = spentMap.get(categories[i]);
             if (spent != null && categorySpentTexts[i] != null) {
                 String spentText = "Spent: " + format.format(spent);
                 categorySpentTexts[i].setText(spentText);
-                
+
                 // Set color based on amount
                 if (spent > 0) {
-                    categorySpentTexts[i].setTextColor(getResources().getColor(R.color.colorExpense));
+                    categorySpentTexts[i].setTextColor(
+                        getResources().getColor(R.color.colorExpense));
                 }
             }
         }
@@ -125,18 +128,20 @@ public class DashboardView extends Fragment {
     private void updateRemainingByCategory(Map<Budget.Category, Double> remainingMap) {
         Budget.Category[] categories = Budget.Category.values();
         NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
-        
+
         for (int i = 0; i < categories.length; i++) {
             Double remaining = remainingMap.get(categories[i]);
             if (remaining != null && categoryRemainingTexts[i] != null) {
                 String remainingText = "Remaining: " + format.format(remaining);
                 categoryRemainingTexts[i].setText(remainingText);
-                
+
                 // Set color based on amount
                 if (remaining < 0) {
-                    categoryRemainingTexts[i].setTextColor(getResources().getColor(R.color.colorNegative));
+                    categoryRemainingTexts[i].setTextColor(
+                        getResources().getColor(R.color.colorNegative));
                 } else {
-                    categoryRemainingTexts[i].setTextColor(getResources().getColor(R.color.colorPositive));
+                    categoryRemainingTexts[i].setTextColor(
+                        getResources().getColor(R.color.colorPositive));
                 }
             }
         }
@@ -148,22 +153,22 @@ public class DashboardView extends Fragment {
         int day = currentDate.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-                requireContext(),
-                new DatePickerDialog.OnDateSetListener() {
-                    @Override
-                    public void onDateSet(DatePicker view, int selectedYear,
-                                          int selectedMonth, int selectedDay) {
-                        currentDate.set(Calendar.YEAR, selectedYear);
-                        currentDate.set(Calendar.MONTH, selectedMonth);
-                        currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
+            requireContext(),
+            new DatePickerDialog.OnDateSetListener() {
+                @Override
+                public void onDateSet(DatePicker view, int selectedYear,
+                                      int selectedMonth, int selectedDay) {
+                    currentDate.set(Calendar.YEAR, selectedYear);
+                    currentDate.set(Calendar.MONTH, selectedMonth);
+                    currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
 
-                        Date selectedDate = currentDate.getTime();
-                        viewModel.setDate(selectedDate);
-                    }
-                },
-                year,
-                month,
-                day
+                    Date selectedDate = currentDate.getTime();
+                    viewModel.setDate(selectedDate);
+                }
+            },
+            year,
+            month,
+            day
         );
 
 
