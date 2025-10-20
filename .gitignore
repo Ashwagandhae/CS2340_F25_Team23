@@ -39,3 +39,5 @@ Project/SpendWise/.gradle/buildOutputCleanup/outputFiles.bin
 # Ignore Gradle binary files
 Project/SpendWise/.gradle/8.2/fileHashes/fileHashes.bin
 Project/SpendWise/.gradle/buildOutputCleanup/outputFiles.bin
+
+.DS_Store

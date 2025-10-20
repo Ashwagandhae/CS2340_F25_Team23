@@ -45,4 +45,8 @@ public class BudgetsViewModel extends ViewModel {
         return repository.deleteBudget(budgetId);
     }
 
+    public void refreshBudgets() {
+        repository.observeBudgetsWithProgress(budgetsWithProgress);
+    }
+
 }

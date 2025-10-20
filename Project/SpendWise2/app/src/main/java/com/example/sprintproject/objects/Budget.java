@@ -24,6 +24,7 @@ public class Budget {
         this.frequency = Frequency.fromString(frequencyStr);
         this.startDate = startDate;
         this.createdAt = new Date();
+        this.calculatedSpentToDate = -1.0;
     }
 
 
@@ -119,10 +120,16 @@ public class Budget {
 
     public void twoOfThree(double totalAmount, double spentToDate, double remaining) {
         if (totalAmount < 0 && !(spentToDate < 0 || remaining < 0)) {
+            this.setCalculatedSpentToDate(spentToDate);
+            this.setRemaining(remaining);
             this.setTotalAmount(calcTotalAmount(spentToDate, remaining));
         } else if (spentToDate < 0 && !(totalAmount < 0 || remaining < 0)) {
+            this.setTotalAmount(totalAmount);
+            this.setRemaining(remaining);
             this.setCalculatedSpentToDate(calcSpentToDate(totalAmount, remaining));
         } else if (remaining < 0 && !(totalAmount < 0 || spentToDate < 0)) {
+            this.setTotalAmount(totalAmount);
+            this.setCalculatedSpentToDate(spentToDate);
             this.setRemaining(calcRemaining(totalAmount, spentToDate));
         }
     }
