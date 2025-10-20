@@ -12,9 +12,8 @@ import com.example.sprintproject.models.Expense;
 import org.junit.Test;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Optional;
 
-public class ExpenseAmountFormattingTest {
+public class ExpenseCreateAndGetterSetterTest {
 
     private static String fmt(double amount) {
         return String.format(Locale.US, "$%.2f", amount);
@@ -41,5 +40,24 @@ public class ExpenseAmountFormattingTest {
         assertEquals("Current amount should match", 5.0, expense.getAmount(), 1e-6);
         assertEquals("Current note should match", "Morning coffee", expense.getNote());
         assertEquals("Budget ref should match", null, expense.getBudgetRef());
+    }
+
+    @Test
+    public void testExpenseSetters_thenGetters() {
+        Date d = new Date();
+        Expense e = new Expense();
+        e.setName("Groceries");
+        e.setAmount(120.75);
+        e.setCategory(Budget.Category.FOOD);
+        e.setNote("Weekly shopping");
+        e.setDate(d);
+        e.setBudgetRef("BUDGET_123");
+
+        assertEquals("Groceries", e.getName());
+        assertEquals(120.75, e.getAmount(), 1e-6);
+        assertEquals(Budget.Category.FOOD, e.getCategory());
+        assertEquals("Weekly shopping", e.getNote());
+        assertEquals(d, e.getDate());
+        assertEquals("BUDGET_123", e.getBudgetRef());
     }
 }
