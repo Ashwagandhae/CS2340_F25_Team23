@@ -83,8 +83,8 @@ public class ExpenseFormDialog extends FormDialog {
 
     @Override
     protected boolean validateInputs() {
-        if (TextUtils.isEmpty(nameEditText.getText()) ||
-            TextUtils.isEmpty(amountEditText.getEditableText())
+        if (TextUtils.isEmpty(nameEditText.getText())
+                || TextUtils.isEmpty(amountEditText.getEditableText())
         ) {
             Toast.makeText(requireContext(), "Please fill all required fields", Toast.LENGTH_SHORT)
                 .show();

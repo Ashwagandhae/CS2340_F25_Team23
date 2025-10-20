@@ -20,7 +20,7 @@ public class Expense {
     @ServerTimestamp
     private Date createdAt;
 
-    public Expense() {}
+    public Expense() { }
 
     public Expense(String name, Double amount, Budget.Category category,
                    String note, Date date, String budgetRef) {
@@ -33,12 +33,24 @@ public class Expense {
     }
 
     // getters/setters
-    @Exclude public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-    public Double getAmount() { return amount; }
-    public void setAmount(Double amount) { this.amount = amount; }
-    public Date getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
+    @Exclude public String getId() {
+        return id;
+    }
+    public void setId(String id) {
+        this.id = id;
+    }
+    public Double getAmount() {
+        return amount;
+    }
+    public void setAmount(Double amount) {
+        this.amount = amount;
+    }
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
     public String getName() {
         return name;
     }

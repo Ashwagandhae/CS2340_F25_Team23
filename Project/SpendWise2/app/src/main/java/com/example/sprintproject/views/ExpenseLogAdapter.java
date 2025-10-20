@@ -44,14 +44,6 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         h.tvAmount.setText(String.format(Locale.US, "$%.2f", amt));
     }
 
-    static class VH extends RecyclerView.ViewHolder {
-        TextView tvTitle, tvAmount;
-        VH(@NonNull View itemView) {
-            super(itemView);
-            tvTitle  = itemView.findViewById(R.id.tvTitle);
-            tvAmount = itemView.findViewById(R.id.tvAmount);
-        }
-    }
 
     private static final DiffUtil.ItemCallback<Expense> DIFF =
             new DiffUtil.ItemCallback<Expense>() {
@@ -67,4 +59,30 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
                             && Objects.equals(a.getDate(), b.getDate());
                 }
             };
+
+    static class VH extends RecyclerView.ViewHolder {
+        private TextView tvTitle;
+        private TextView tvAmount;
+        VH(@NonNull View itemView) {
+            super(itemView);
+            tvTitle  = itemView.findViewById(R.id.tvTitle);
+            tvAmount = itemView.findViewById(R.id.tvAmount);
+        }
+
+        public TextView getTvTitle() {
+            return tvTitle;
+        }
+
+        public TextView getTvAmount() {
+            return tvAmount;
+        }
+
+        public void setTvAmount(TextView tvAmount) {
+            this.tvAmount = tvAmount;
+        }
+
+        public void setTvTitle(TextView tvTitle) {
+            this.tvTitle = tvTitle;
+        }
+    }
 }

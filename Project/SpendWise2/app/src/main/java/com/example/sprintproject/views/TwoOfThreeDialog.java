@@ -99,7 +99,9 @@ public class TwoOfThreeDialog extends DialogFragment {
                         dismiss();
                     })
                     .addOnFailureListener(e -> {
-                        Toast.makeText(getContext(), "Failed to update budget", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Failed to update budget",
+                                Toast.LENGTH_SHORT).show();
+
                     });
         });
 
