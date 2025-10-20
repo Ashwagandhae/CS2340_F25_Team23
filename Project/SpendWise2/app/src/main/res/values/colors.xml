@@ -10,8 +10,8 @@
 
     <color name="colorAccent">#4DA8DA</color>
 
-    <color name="colorTextPrimary">#212121</color>
-    <color name="colorTextSecondary">#757575</color>
+    <color name="colorTextPrimary">#F5F5F5</color>
+    <color name="colorTextSecondary">#B0B3B8</color>
 
     <color name="colorLandingTextBackgroundStart">#006425</color>
     <color name="colorLandingTextBackgroundQuit">#7e0000</color>
