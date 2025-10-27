@@ -8,6 +8,7 @@ import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.example.sprintproject.objects.FirebaseProvider;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -20,7 +21,8 @@ import java.util.List;
 public class ExpenseLogModel {
     private final String userId;
     private final FirebaseFirestore db;
-    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final FirebaseAuth auth;
+    private final FirebaseProvider firebaseProvider;
     private static ExpenseLogModel instance;
 
     private ExpenseLogModel() {
@@ -28,7 +30,10 @@ public class ExpenseLogModel {
         if (currentUser == null) {
             throw new IllegalStateException("No user logged in");
         }
-        this.db = FirebaseFirestore.getInstance();
+        // Use centralized provider so dependencies can be injected later
+        this.firebaseProvider = new FirebaseProvider();
+        this.db = firebaseProvider.getFirestore();
+        this.auth = firebaseProvider.getAuth();
         this.userId = currentUser.getUid();
     }
 
