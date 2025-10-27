@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public final class Project {
+public final class Project implements TaskManageable, TeamManageable, ProjectDetails {
     private final UUID id;
     private String name;
     private String description;

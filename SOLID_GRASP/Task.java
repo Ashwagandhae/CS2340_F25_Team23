@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-public abstract class Task {
+public abstract class Task implements TaskOperations {
     private final UUID id;
     private String title;
     private String description;
