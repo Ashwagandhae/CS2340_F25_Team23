@@ -2,13 +2,14 @@ package com.example.sprintproject.models;
 
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.example.sprintproject.objects.FirebaseProvider;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -21,8 +22,7 @@ import java.util.List;
 public class ExpenseLogModel {
     private final String userId;
     private final FirebaseFirestore db;
-    private final FirebaseAuth auth;
-    private final FirebaseProvider firebaseProvider;
+    private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private static ExpenseLogModel instance;
 
     private ExpenseLogModel() {
@@ -30,10 +30,7 @@ public class ExpenseLogModel {
         if (currentUser == null) {
             throw new IllegalStateException("No user logged in");
         }
-        // Use centralized provider so dependencies can be injected later
-        this.firebaseProvider = new FirebaseProvider();
-        this.db = firebaseProvider.getFirestore();
-        this.auth = firebaseProvider.getAuth();
+        this.db = FirebaseFirestore.getInstance();
         this.userId = currentUser.getUid();
     }
 
@@ -51,7 +48,7 @@ public class ExpenseLogModel {
     }
 
     private CollectionReference expensesRef() {
-        return db.collection("users").document(userId).collection("expenses");
+        return db.collection("users").document(userId).collection("expense");
     }
 
     // ---- Expenses ----
@@ -60,15 +57,13 @@ public class ExpenseLogModel {
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
                 .addSnapshotListener((snap, err) -> {
                     if (err != null || snap == null) {
-                        live.setValue(Collections.emptyList());
-                        return;
+                        live.setValue(Collections.emptyList()); return;
                     }
                     List<Expense> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         Expense e = d.toObject(Expense.class);
                         if (e != null) {
-                            e.setId(d.getId());
-                            items.add(e);
+                            e.setId(d.getId()); items.add(e);
                         }
                     }
                     live.setValue(items);
@@ -114,4 +109,3 @@ public class ExpenseLogModel {
                 });
     }
 }
-
