@@ -1,7 +1,9 @@
 package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.Group;
@@ -19,6 +21,8 @@ public class SavingsCirclesViewModel extends ViewModel {
 
     private LiveData<List<Invitation>> invitations;
     private LiveData<List<com.example.sprintproject.models.Group>> userGroups;
+    private MediatorLiveData<List<com.example.sprintproject.models.Group>> sortedUserGroups = new MediatorLiveData<>();
+    private GroupSortStrategy sortStrategy;
     private MutableLiveData<Boolean> createResult = new MutableLiveData<>();
     private MutableLiveData<Boolean> sendInviteResult = new MutableLiveData<>();
     private MutableLiveData<Boolean> acceptResult = new MutableLiveData<>();
@@ -29,10 +33,40 @@ public class SavingsCirclesViewModel extends ViewModel {
         this.model = new SavingsCirclesModel();
         this.invitations = model.observeInvitationsForCurrentUser();
         this.userGroups = model.observeUserGroups();
+
+        // default strategy: sort by createdAt (newest first)
+        this.sortStrategy = new SortByCreatedAtStrategy();
+
+        // apply sorting whenever the underlying groups list changes
+        sortedUserGroups.addSource(userGroups, new Observer<List<com.example.sprintproject.models.Group>>() {
+            @Override
+            public void onChanged(List<com.example.sprintproject.models.Group> groups) {
+                if (sortStrategy != null) {
+                    sortedUserGroups.setValue(sortStrategy.sort(groups));
+                } else {
+                    sortedUserGroups.setValue(groups);
+                }
+            }
+        });
     }
 
     public LiveData<List<com.example.sprintproject.models.Group>> getUserGroups() {
-        return userGroups;
+        return sortedUserGroups;
+    }
+
+    /**
+     * Replace the group sort strategy at runtime. Passing null will remove sorting.
+     */
+    public void setGroupSortStrategy(GroupSortStrategy strategy) {
+        this.sortStrategy = strategy;
+        // re-evaluate the most recent source value
+        List<com.example.sprintproject.models.Group> current = userGroups instanceof LiveData ? userGroups.getValue()
+                : null;
+        if (strategy != null) {
+            sortedUserGroups.setValue(strategy.sort(current));
+        } else {
+            sortedUserGroups.setValue(current);
+        }
     }
 
     public LiveData<com.example.sprintproject.models.Group> getGroupDetails(String groupId) {
