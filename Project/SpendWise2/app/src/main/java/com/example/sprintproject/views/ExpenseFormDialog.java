@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
@@ -79,7 +80,7 @@ public class ExpenseFormDialog extends FormDialog {
             groupAdapter.add("No group");
             availableGroups.clear();
             if (groups != null) {
-                Date now = new Date();
+                Date now = AppDateManager.getInstance().getSelectedDate();
                 for (com.example.sprintproject.models.Group g : groups) {
                     // Only include groups that are currently in their active window.
                     Date created = g.getCreatedAt();

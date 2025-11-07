@@ -156,12 +156,41 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             android.widget.TextView tGoal = view.findViewById(R.id.text_goal_amount);
             android.widget.TextView tFreq = view.findViewById(R.id.text_frequency);
             android.widget.TextView tNotes = view.findViewById(R.id.text_notes);
+            android.widget.TextView tStart = view.findViewById(R.id.text_start_date);
+            android.widget.TextView tEnd = view.findViewById(R.id.text_end_date);
 
             tTitle.setText(g.getGroupName());
             tChallenge.setText(g.getChallengeTitle() != null ? g.getChallengeTitle() : "");
             tGoal.setText(String.format("Goal: %.2f", g.getGoalAmount()));
             tFreq.setText(g.getFrequency() != null ? g.getFrequency() : "");
             tNotes.setText(g.getNotes() != null ? g.getNotes() : "");
+
+            // Compute and show the group's active window (start = createdAt, end =
+            // createdAt + window)
+            java.util.Date created = g.getCreatedAt();
+            if (created != null) {
+                long createdMs = created.getTime();
+                long windowDays = 30; // default monthly
+                String freq = g.getFrequency();
+                if (freq != null && freq.equalsIgnoreCase("WEEKLY")) {
+                    windowDays = 7;
+                } else if (freq != null && freq.equalsIgnoreCase("MONTHLY")) {
+                    windowDays = 30;
+                }
+                java.util.Date startDate = created;
+                java.util.Date endDate = new java.util.Date(createdMs + windowDays * 24L * 60L * 60L * 1000L);
+                CharSequence sStart = android.text.format.DateFormat.format("yyyy-MM-dd", startDate);
+                CharSequence sEnd = android.text.format.DateFormat.format("yyyy-MM-dd", endDate);
+                if (tStart != null)
+                    tStart.setText(String.format("Start: %s", sStart));
+                if (tEnd != null)
+                    tEnd.setText(String.format("End: %s", sEnd));
+            } else {
+                if (tStart != null)
+                    tStart.setText("");
+                if (tEnd != null)
+                    tEnd.setText("");
+            }
 
             // supply goal amount to member adapter so it can display "count | goal"
             try {
