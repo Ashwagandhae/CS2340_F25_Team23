@@ -38,13 +38,7 @@ public class Order {
     }
 
     public void sendConfirmationEmail() {
-        String message = "Thank you for your order, " + customerName + "!\n\n" +
-                "Your order details:\n";
-        for (Item item : items) {
-            message += item.getName() + " - " + item.getPrice() + "\n";
-        }
-        message += "Total: " + calculateTotalPrice();
-        EmailSender.sendEmail(customerEmail, "Order Confirmation", message);
+        EmailSender.sendEmail(customerEmail, customerName, "Order Confirmation", items, calculateTotalPrice());
     }
 
     public void addItem(Item item) { items.add(item); }
