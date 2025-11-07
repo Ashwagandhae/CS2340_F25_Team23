@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.Group;
+import com.example.sprintproject.models.GroupFactory;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 
 public class CreateGroupActivity extends AppCompatActivity {
@@ -93,7 +94,8 @@ public class CreateGroupActivity extends AppCompatActivity {
             return;
         }
 
-        Group group = new Group(name, title, goal, frequency.toUpperCase(), notes);
+        GroupFactory gf = new GroupFactory();
+        Group group = gf.create(name, title, goal, frequency.toUpperCase(), notes);
         viewModel.createGroup(group);
     }
 }

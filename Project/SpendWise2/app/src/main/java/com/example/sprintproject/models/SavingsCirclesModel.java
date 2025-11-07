@@ -39,7 +39,6 @@ public class SavingsCirclesModel {
         }
 
         group.setCreatorEmail(currentUser.getEmail());
-        group.setCreatedAt(new Date());
 
         db.collection("groups")
                 .add(group)

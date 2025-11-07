@@ -24,6 +24,7 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
     // map userId -> contribution sum (amount)
     private final Map<String, Double> contributions = new HashMap<>();
     private double goalAmount = 0.0;
+    private String ownerEmail = null;
 
     public void setMembers(List<Membership> m) {
         members.clear();
@@ -41,6 +42,11 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
 
     public void setGoalAmount(double goal) {
         this.goalAmount = goal;
+        notifyDataSetChanged();
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
         notifyDataSetChanged();
     }
 
@@ -77,6 +83,15 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
             holder.contrib
                     .setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.colorTextSecondary));
         }
+
+        // Show owner dot if this member matches the group's creator email
+        if (holder.ownerDot != null) {
+            if (ownerEmail != null && mem.getEmail() != null && ownerEmail.equalsIgnoreCase(mem.getEmail())) {
+                holder.ownerDot.setVisibility(View.VISIBLE);
+            } else {
+                holder.ownerDot.setVisibility(View.GONE);
+            }
+        }
     }
 
     @Override
@@ -86,12 +101,14 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
 
     static class VH extends RecyclerView.ViewHolder {
         TextView email, dates, contrib;
+        View ownerDot;
 
         VH(@NonNull View itemView) {
             super(itemView);
             email = itemView.findViewById(R.id.text_member_email);
             dates = itemView.findViewById(R.id.text_member_dates);
             contrib = itemView.findViewById(R.id.text_member_contrib);
+            ownerDot = itemView.findViewById(R.id.view_owner_dot);
         }
     }
 }

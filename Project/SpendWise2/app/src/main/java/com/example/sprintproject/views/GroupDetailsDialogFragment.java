@@ -4,27 +4,27 @@ import android.app.Dialog;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
-import android.util.Patterns;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
-import com.google.firebase.auth.FirebaseAuth;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.sprintproject.R;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.example.sprintproject.models.Group;
 import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.models.Group;
 import com.example.sprintproject.models.Membership;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
@@ -44,9 +44,8 @@ public class GroupDetailsDialogFragment extends DialogFragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
-        View v = inflater.inflate(R.layout.dialog_group_details, container, false);
-        return v;
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.dialog_group_details, container, false);
     }
 
     @Override
@@ -55,8 +54,9 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         viewModel = new ViewModelProvider(this).get(SavingsCirclesViewModel.class);
 
         String gid = getArguments() != null ? getArguments().getString(ARG_GROUP_ID) : null;
-        if (gid == null)
+        if (gid == null) {
             return;
+        }
 
         androidx.recyclerview.widget.RecyclerView rv = view.findViewById(R.id.recycler_members);
         MemberAdapter memberAdapter = new MemberAdapter();
@@ -65,51 +65,77 @@ public class GroupDetailsDialogFragment extends DialogFragment {
 
         final java.util.Map<String, Double> contribMap = new java.util.HashMap<>();
 
-        viewModel.getGroupMembers(gid).observe(getViewLifecycleOwner(), (List<Membership> members) -> {
-            memberAdapter.setMembers(members);
-
-            contribMap.clear();
-            if (members == null || members.isEmpty()) {
-                memberAdapter.setContributions(contribMap);
-                return;
-            }
-            FirebaseFirestore db = FirebaseFirestore.getInstance();
-            final int[] pending = new int[] { members.size() };
-            for (Membership m : members) {
-                String uid = m.getUserId();
-                if (uid == null) {
-                    pending[0]--;
-                    continue;
+        // Observe memberships and ensure the creator is included for display
+        viewModel.getGroupMembers(gid)
+            .observe(getViewLifecycleOwner(), (List<Membership> members) -> {
+                final java.util.List<Membership> displayMembers = new java.util.ArrayList<>();
+                if (members != null) {
+                    displayMembers.addAll(members);
                 }
-                db.collection("users").document(uid).collection("expenses")
-                        .whereEqualTo("groupRef", gid)
-                        .get()
-                        .addOnSuccessListener(snap -> {
-                            double sum = 0.0;
-                            if (snap != null) {
-                                for (com.google.firebase.firestore.DocumentSnapshot ds : snap.getDocuments()) {
-                                    Expense e = ds.toObject(Expense.class);
-                                    if (e != null && e.getAmount() != null) {
-                                        sum += e.getAmount();
-                                    }
+
+                FirebaseFirestore db = FirebaseFirestore.getInstance();
+                db.collection("groups").document(gid).get()
+                    .addOnSuccessListener(groupDoc -> {
+                        Group group = groupDoc.toObject(Group.class);
+                        String creatorEmail = group != null ? group.getCreatorEmail() : null;
+
+                        if (creatorEmail != null) {
+                            boolean found = false;
+                            for (Membership mm : displayMembers) {
+                                if (creatorEmail.equals(mm.getEmail())) {
+                                    found = true;
+                                    break;
                                 }
                             }
-                            contribMap.put(uid, sum);
-                            pending[0]--;
-                            if (pending[0] == 0) {
-                                memberAdapter.setContributions(contribMap);
+                            if (!found) {
+                                db.collection("users").whereEqualTo("email", creatorEmail).get()
+                                    .addOnSuccessListener(qs -> {
+                                        String creatorUid = null;
+                                        if (qs != null && !qs.isEmpty()) {
+                                            creatorUid = qs.getDocuments().get(0).getId();
+                                        }
+                                        Membership creatorMem = new Membership();
+                                        creatorMem.setEmail(creatorEmail);
+                                        creatorMem.setUserId(creatorUid);
+                                        if (group != null) {
+                                            creatorMem.setStartDate(group.getCreatedAt());
+                                        }
+                                        displayMembers.add(0, creatorMem);
+                                        memberAdapter.setMembers(displayMembers);
+                                        computeContributionsForMembers(displayMembers, contribMap,
+                                            memberAdapter, gid);
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Membership creatorMem = new Membership();
+                                        creatorMem.setEmail(creatorEmail);
+                                        creatorMem.setUserId(null);
+                                        if (group != null) {
+                                            creatorMem.setStartDate(group.getCreatedAt());
+                                        }
+                                        displayMembers.add(0, creatorMem);
+                                        memberAdapter.setMembers(displayMembers);
+                                        computeContributionsForMembers(displayMembers, contribMap,
+                                            memberAdapter, gid);
+                                    });
+                            } else {
+                                memberAdapter.setMembers(displayMembers);
+                                computeContributionsForMembers(displayMembers, contribMap,
+                                    memberAdapter, gid);
                             }
-                        })
-                        .addOnFailureListener(e -> {
-                            contribMap.put(uid, 0.0);
-                            pending[0]--;
-                            if (pending[0] == 0) {
-                                memberAdapter.setContributions(contribMap);
-                            }
-                        });
-            }
-        });
+                        } else {
+                            memberAdapter.setMembers(displayMembers);
+                            computeContributionsForMembers(displayMembers, contribMap,
+                                memberAdapter, gid);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        memberAdapter.setMembers(displayMembers);
+                        computeContributionsForMembers(displayMembers, contribMap, memberAdapter,
+                            gid);
+                    });
+            });
 
+        // Invite/delete UI wiring (creator-only controls are shown later in group details observer)
         EditText inputEmail = view.findViewById(R.id.input_invite_email);
         Button btnInvite = view.findViewById(R.id.button_send_invite);
         Button btnDelete = view.findViewById(R.id.button_delete_group);
@@ -119,19 +145,22 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         btnDelete.setVisibility(View.GONE);
 
         viewModel.getSendInviteResult().observe(getViewLifecycleOwner(), success -> {
-            if (success == null)
+            if (success == null) {
                 return;
+            }
             if (success) {
                 Toast.makeText(getContext(), "Invitation sent", Toast.LENGTH_SHORT).show();
                 inputEmail.setText("");
             } else {
-                Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT)
+                    .show();
             }
         });
 
         viewModel.getDeleteResult().observe(getViewLifecycleOwner(), success -> {
-            if (success == null)
+            if (success == null) {
                 return;
+            }
             if (success) {
                 Toast.makeText(getContext(), "Group deleted", Toast.LENGTH_SHORT).show();
                 dismiss();
@@ -141,8 +170,9 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         });
 
         viewModel.getGroupDetails(gid).observe(getViewLifecycleOwner(), (Group g) -> {
-            if (g == null)
+            if (g == null) {
                 return;
+            }
             android.widget.TextView tTitle = view.findViewById(R.id.text_group_title);
             android.widget.TextView tChallenge = view.findViewById(R.id.text_challenge_title);
             android.widget.TextView tGoal = view.findViewById(R.id.text_goal_amount);
@@ -168,18 +198,24 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     windowDays = 30;
                 }
                 java.util.Date startDate = created;
-                java.util.Date endDate = new java.util.Date(createdMs + windowDays * 24L * 60L * 60L * 1000L);
-                CharSequence sStart = android.text.format.DateFormat.format("yyyy-MM-dd", startDate);
+                java.util.Date endDate =
+                    new java.util.Date(createdMs + windowDays * 24L * 60L * 60L * 1000L);
+                CharSequence sStart =
+                    android.text.format.DateFormat.format("yyyy-MM-dd", startDate);
                 CharSequence sEnd = android.text.format.DateFormat.format("yyyy-MM-dd", endDate);
-                if (tStart != null)
+                if (tStart != null) {
                     tStart.setText(String.format("Start: %s", sStart));
-                if (tEnd != null)
+                }
+                if (tEnd != null) {
                     tEnd.setText(String.format("End: %s", sEnd));
+                }
             } else {
-                if (tStart != null)
+                if (tStart != null) {
                     tStart.setText("");
-                if (tEnd != null)
+                }
+                if (tEnd != null) {
                     tEnd.setText("");
+                }
             }
 
             try {
@@ -187,9 +223,16 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             } catch (Exception ignored) {
             }
 
+            // tell adapter who the group owner is so it can mark the owner row
+            try {
+                memberAdapter.setOwnerEmail(g.getCreatorEmail());
+            } catch (Exception ignored) {
+            }
+
+
             String currentEmail = FirebaseAuth.getInstance().getCurrentUser() != null
-                    ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
-                    : null;
+                ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
+                : null;
             EditText input = view.findViewById(R.id.input_invite_email);
             Button inviteBtn = view.findViewById(R.id.button_send_invite);
             Button deleteBtn = view.findViewById(R.id.button_delete_group);
@@ -198,27 +241,75 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 inviteBtn.setVisibility(View.VISIBLE);
 
                 deleteBtn.setVisibility(View.VISIBLE);
-                deleteBtn.setOnClickListener(v2 -> {
-
-                    viewModel.deleteGroup(gid);
-                });
+                deleteBtn.setOnClickListener(v2 -> viewModel.deleteGroup(gid));
 
                 inviteBtn.setOnClickListener(v -> {
                     String email = input.getText() != null ? input.getText().toString().trim() : "";
                     if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                        Toast.makeText(getContext(), "Enter a valid email", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Enter a valid email", Toast.LENGTH_SHORT)
+                            .show();
                         return;
                     }
-
                     viewModel.sendInvitation(gid, email);
                 });
             } else {
                 input.setVisibility(View.GONE);
                 inviteBtn.setVisibility(View.GONE);
-
                 view.findViewById(R.id.button_delete_group).setVisibility(View.GONE);
             }
         });
+
+    }
+
+    // compute contribution sums for a list of members and set results on adapter
+    private void computeContributionsForMembers(java.util.List<Membership> members,
+                                                java.util.Map<String, Double> contribMap,
+                                                MemberAdapter memberAdapter,
+                                                String gid) {
+        contribMap.clear();
+        if (members == null || members.isEmpty()) {
+            memberAdapter.setContributions(contribMap);
+            return;
+        }
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        final int[] pending = new int[] {members.size()};
+        for (Membership m : members) {
+            String uid = m.getUserId();
+            if (uid == null) {
+                contribMap.put(uid, 0.0);
+                pending[0]--;
+                if (pending[0] == 0) {
+                    memberAdapter.setContributions(contribMap);
+                }
+                continue;
+            }
+            db.collection("users").document(uid).collection("expenses")
+                .whereEqualTo("groupRef", gid)
+                .get()
+                .addOnSuccessListener(snap -> {
+                    double sum = 0.0;
+                    if (snap != null) {
+                        for (com.google.firebase.firestore.DocumentSnapshot ds : snap.getDocuments()) {
+                            Expense e = ds.toObject(Expense.class);
+                            if (e != null && e.getAmount() != null) {
+                                sum += e.getAmount();
+                            }
+                        }
+                    }
+                    contribMap.put(uid, sum);
+                    pending[0]--;
+                    if (pending[0] == 0) {
+                        memberAdapter.setContributions(contribMap);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    contribMap.put(uid, 0.0);
+                    pending[0]--;
+                    if (pending[0] == 0) {
+                        memberAdapter.setContributions(contribMap);
+                    }
+                });
+        }
     }
 
     @NonNull
@@ -235,15 +326,13 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         super.onStart();
         Dialog dialog = getDialog();
         if (dialog != null && dialog.getWindow() != null) {
-
             DisplayMetrics dm = new DisplayMetrics();
             if (getActivity() != null) {
                 getActivity().getWindowManager().getDefaultDisplay().getMetrics(dm);
                 int width = (int) (dm.widthPixels * 0.90);
                 dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-
-                dialog.getWindow()
-                        .setBackgroundDrawable(new ColorDrawable(getResources().getColor(R.color.colorBackground)));
+                dialog.getWindow().setBackgroundDrawable(
+                    new ColorDrawable(getResources().getColor(R.color.colorBackground)));
             }
         }
     }

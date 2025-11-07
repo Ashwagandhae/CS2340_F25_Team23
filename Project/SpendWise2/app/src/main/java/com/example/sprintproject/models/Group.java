@@ -29,13 +29,12 @@ public class Group {
     }
 
     public Group(String groupName, String challengeTitle, double goalAmount, String frequency,
-                 String notes) {
+            String notes) {
         this.groupName = groupName;
         this.challengeTitle = challengeTitle;
         this.goalAmount = goalAmount;
         this.frequency = frequency;
         this.notes = notes;
-        this.createdAt = AppDateManager.getInstance().getSelectedDate();
     }
 
     public String getGroupName() {
