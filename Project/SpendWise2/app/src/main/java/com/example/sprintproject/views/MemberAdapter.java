@@ -15,41 +15,48 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.ViewHolder> {
+public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
+    private final List<Membership> members = new ArrayList<>();
 
-    private final List<Membership> items = new ArrayList<>();
-
-    public void setItems(List<Membership> newItems) {
-        items.clear();
-        if (newItems != null) items.addAll(newItems);
+    public void setMembers(List<Membership> m) {
+        members.clear();
+        if (m != null)
+            members.addAll(m);
         notifyDataSetChanged();
     }
 
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_member, parent, false);
-        return new ViewHolder(v);
+        return new VH(v);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Membership m = items.get(position);
-        holder.email.setText(m.getEmail());
-        if (m.getStartDate() != null) {
-            holder.start.setText(DateFormat.getDateInstance().format(m.getStartDate()));
-        } else holder.start.setText("");
+    public void onBindViewHolder(@NonNull VH holder, int position) {
+        Membership mem = members.get(position);
+        holder.email.setText(mem.getEmail() != null ? mem.getEmail() : "(no email)");
+        DateFormat df = DateFormat.getDateInstance();
+        String dates = "";
+        if (mem.getStartDate() != null)
+            dates += "Start: " + df.format(mem.getStartDate());
+        if (mem.getEndDate() != null)
+            dates += " — End: " + df.format(mem.getEndDate());
+        holder.dates.setText(dates);
     }
 
     @Override
-    public int getItemCount() { return items.size(); }
+    public int getItemCount() {
+        return members.size();
+    }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView email, start;
-        ViewHolder(@NonNull View itemView) {
+    static class VH extends RecyclerView.ViewHolder {
+        TextView email, dates;
+
+        VH(@NonNull View itemView) {
             super(itemView);
             email = itemView.findViewById(R.id.text_member_email);
-            start = itemView.findViewById(R.id.text_member_start);
+            dates = itemView.findViewById(R.id.text_member_dates);
         }
     }
 }

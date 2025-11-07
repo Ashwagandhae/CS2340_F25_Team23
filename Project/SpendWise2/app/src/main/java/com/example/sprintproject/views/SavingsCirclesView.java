@@ -42,15 +42,42 @@ public class SavingsCirclesView extends Fragment {
             rv.setAdapter(adapter);
             rv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
 
+            adapter.setOnItemClickListener(group -> {
+                // open dialog
+                String gid = group.getId();
+                if (gid != null) {
+                    GroupDetailsDialogFragment dialog = GroupDetailsDialogFragment.newInstance(gid);
+                    dialog.show(getParentFragmentManager(), "group_details");
+                }
+            });
+
             viewModel.getUserGroups().observe(getViewLifecycleOwner(), groups -> {
                 adapter.setGroups(groups);
             });
+        }
 
-            adapter.setOnItemClickListener(group -> {
-                if (group == null || group.getId() == null) return;
-                android.content.Intent i = new android.content.Intent(getContext(), GroupDetailsActivity.class);
-                i.putExtra(GroupDetailsActivity.EXTRA_GROUP_ID, group.getId());
-                startActivity(i);
+        // Invitations list
+        androidx.recyclerview.widget.RecyclerView invRv = view.findViewById(R.id.invitations_recycler_view);
+        if (invRv != null) {
+            final InvitationAdapter invAdapter = new InvitationAdapter();
+            invRv.setAdapter(invAdapter);
+            invRv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
+
+            invAdapter.setListener(new InvitationAdapter.Listener() {
+                @Override
+                public void onAccept(com.example.sprintproject.models.Invitation invitation) {
+                    // call ViewModel to accept (requires groupId and invitation id)
+                    viewModel.acceptInvitation(invitation.getGroupId(), invitation.getId());
+                }
+
+                @Override
+                public void onDecline(com.example.sprintproject.models.Invitation invitation) {
+                    viewModel.declineInvitation(invitation.getGroupId(), invitation.getId());
+                }
+            });
+
+            viewModel.getInvitations().observe(getViewLifecycleOwner(), invitations -> {
+                invAdapter.setInvitations(invitations);
             });
         }
     }

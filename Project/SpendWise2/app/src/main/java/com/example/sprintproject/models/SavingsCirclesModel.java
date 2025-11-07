@@ -33,7 +33,6 @@ public class SavingsCirclesModel {
     public LiveData<Boolean> createGroup(Group group) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
-        // Ensure valid inputs are provided by caller; double-check minimal validation
         if (group == null || group.getGroupName() == null || group.getGroupName().isEmpty()) {
             result.setValue(false);
             return result;
@@ -47,7 +46,6 @@ public class SavingsCirclesModel {
                 .addOnSuccessListener(docRef -> {
                     String groupId = docRef.getId();
 
-                    // Add a reference under the creator's user document for quick listing
                     db.collection("users")
                             .document(currentUser.getUid())
                             .collection("groups")
@@ -69,7 +67,6 @@ public class SavingsCirclesModel {
             return result;
         }
 
-        // Find invitee UID by email in users collection
         db.collection("users")
                 .whereEqualTo("email", inviteeEmail)
                 .get()
@@ -88,7 +85,6 @@ public class SavingsCirclesModel {
                     invitation.setStatus(Invitation.Status.PENDING.name());
                     invitation.setSentAt(new Date());
 
-                    // Add to group invitations subcollection
                     db.collection("groups")
                             .document(groupId)
                             .collection("invitations")
@@ -96,7 +92,6 @@ public class SavingsCirclesModel {
                             .addOnSuccessListener(invRef -> {
                                 String invId = invRef.getId();
 
-                                // Also add to user's invitations for easy listening
                                 db.collection("users")
                                         .document(inviteeUid)
                                         .collection("invitations")
@@ -124,7 +119,18 @@ public class SavingsCirclesModel {
                         return;
                     }
 
-                    List<Invitation> list = snapshot.toObjects(Invitation.class);
+                    List<com.google.firebase.firestore.DocumentSnapshot> docs = snapshot.getDocuments();
+                    List<Invitation> list = new ArrayList<>();
+                    for (com.google.firebase.firestore.DocumentSnapshot d : docs) {
+                        Invitation inv = d.toObject(Invitation.class);
+                        if (inv != null) {
+                            // Only show pending invitations to the user
+                            if (Invitation.Status.PENDING.name().equals(inv.getStatus())) {
+                                inv.setId(d.getId());
+                                list.add(inv);
+                            }
+                        }
+                    }
                     result.setValue(list);
                 });
 
@@ -154,15 +160,7 @@ public class SavingsCirclesModel {
                     final int[] pending = new int[] { 0 };
 
                     for (DocumentSnapshot d : docs) {
-                        Group g = d.toObject(Group.class);
-                        if (g != null) {
-                            // ensure id is set to the doc id
-                            g.setId(d.getId());
-                            groups.add(g);
-                            continue;
-                        }
 
-                        // If user-level doc doesn't contain full Group, fetch from groups collection
                         pending[0]++;
                         String gid = d.getId();
                         db.collection("groups").document(gid).get()
@@ -193,6 +191,54 @@ public class SavingsCirclesModel {
         return result;
     }
 
+    /**
+     * Observe a single group's document for real-time changes.
+     */
+    public LiveData<Group> observeGroupDetails(String groupId) {
+        MutableLiveData<Group> result = new MutableLiveData<>();
+        if (groupId == null) {
+            result.setValue(null);
+            return result;
+        }
+
+        db.collection("groups").document(groupId)
+                .addSnapshotListener((snapshot, e) -> {
+                    if (e != null || snapshot == null || !snapshot.exists()) {
+                        result.setValue(null);
+                        return;
+                    }
+                    Group g = snapshot.toObject(Group.class);
+                    if (g != null)
+                        g.setId(snapshot.getId());
+                    result.setValue(g);
+                });
+
+        return result;
+    }
+
+    /**
+     * Observe memberships under a group in real-time.
+     */
+    public LiveData<List<Membership>> observeGroupMembers(String groupId) {
+        MutableLiveData<List<Membership>> result = new MutableLiveData<>();
+        if (groupId == null) {
+            result.setValue(null);
+            return result;
+        }
+
+        db.collection("groups").document(groupId).collection("memberships")
+                .addSnapshotListener((snapshot, e) -> {
+                    if (e != null || snapshot == null) {
+                        result.setValue(null);
+                        return;
+                    }
+                    List<Membership> members = snapshot.toObjects(Membership.class);
+                    result.setValue(members);
+                });
+
+        return result;
+    }
+
     public LiveData<Boolean> acceptInvitation(String groupId, String invitationId) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
@@ -213,38 +259,41 @@ public class SavingsCirclesModel {
                 return;
             }
 
-            // Mark accepted
             inv.setStatus(Invitation.Status.ACCEPTED.name());
             inv.setRespondedAt(new Date());
 
-            // write updated status in both places
             groupInvRef.set(inv)
-                    .addOnSuccessListener(aVoid -> userInvRef.set(inv)
-                            .addOnSuccessListener(aVoid2 -> {
-                                // Add membership under the group
-                                Membership member = new Membership();
-                                member.setUserId(currentUser.getUid());
-                                member.setEmail(currentUser.getEmail());
-                                member.setStartDate(new Date());
+                    .addOnSuccessListener(aVoid -> {
+                        // remove user's invitation doc so it disappears from their list
+                        userInvRef.delete()
+                                .addOnSuccessListener(aVoid2 -> {
+                                    Membership member = new Membership();
+                                    member.setUserId(currentUser.getUid());
+                                    member.setEmail(currentUser.getEmail());
+                                    member.setStartDate(new Date());
 
-                                db.collection("groups")
-                                        .document(groupId)
-                                        .collection("memberships")
-                                        .document(currentUser.getUid())
-                                        .set(member)
-                                        .addOnSuccessListener(aVoid3 -> {
-                                            // Also add group reference under user's groups
-                                            db.collection("users")
-                                                    .document(currentUser.getUid())
-                                                    .collection("groups")
-                                                    .document(groupId)
-                                                    .set(new Object())
-                                                    .addOnSuccessListener(aVoid4 -> result.setValue(true))
-                                                    .addOnFailureListener(e -> result.setValue(false));
-                                        })
-                                        .addOnFailureListener(e -> result.setValue(false));
-                            })
-                            .addOnFailureListener(e -> result.setValue(false)))
+                                    db.collection("groups")
+                                            .document(groupId)
+                                            .collection("memberships")
+                                            .document(currentUser.getUid())
+                                            .set(member)
+                                            .addOnSuccessListener(aVoid3 -> {
+                                                db.collection("users")
+                                                        .document(currentUser.getUid())
+                                                        .collection("groups")
+                                                        .document(groupId)
+                                                        .set(new java.util.HashMap<String, Object>() {
+                                                            {
+                                                                put("joinedAt", new Date());
+                                                            }
+                                                        })
+                                                        .addOnSuccessListener(aVoid4 -> result.setValue(true))
+                                                        .addOnFailureListener(e -> result.setValue(false));
+                                            })
+                                            .addOnFailureListener(e -> result.setValue(false));
+                                })
+                                .addOnFailureListener(e -> result.setValue(false));
+                    })
                     .addOnFailureListener(e -> result.setValue(false));
 
         }).addOnFailureListener(e -> result.setValue(false));
@@ -276,9 +325,12 @@ public class SavingsCirclesModel {
             inv.setRespondedAt(new Date());
 
             groupInvRef.set(inv)
-                    .addOnSuccessListener(aVoid -> userInvRef.set(inv)
-                            .addOnSuccessListener(aVoid2 -> result.setValue(true))
-                            .addOnFailureListener(e -> result.setValue(false)))
+                    .addOnSuccessListener(aVoid -> {
+                        // remove the invitation from the user's collection so it disappears from UI
+                        userInvRef.delete()
+                                .addOnSuccessListener(aVoid2 -> result.setValue(true))
+                                .addOnFailureListener(e -> result.setValue(false));
+                    })
                     .addOnFailureListener(e -> result.setValue(false));
 
         }).addOnFailureListener(e -> result.setValue(false));
@@ -294,7 +346,6 @@ public class SavingsCirclesModel {
             return result;
         }
 
-        // Ensure only creator can delete
         db.collection("groups").document(groupId).get()
                 .addOnSuccessListener(doc -> {
                     Group group = doc.toObject(Group.class);
@@ -308,8 +359,6 @@ public class SavingsCirclesModel {
                         return;
                     }
 
-                    // Delete top-level group doc (subcollections will remain unless deleted
-                    // separately)
                     db.collection("groups").document(groupId).delete()
                             .addOnSuccessListener(aVoid -> result.setValue(true))
                             .addOnFailureListener(e -> result.setValue(false));

@@ -33,9 +33,6 @@
         <activity
             android:name=".views.CreateGroupActivity"
             android:exported="false" />
-        <activity
-            android:name=".views.GroupDetailsActivity"
-            android:exported="false" />
     </application>
 
 </manifest>

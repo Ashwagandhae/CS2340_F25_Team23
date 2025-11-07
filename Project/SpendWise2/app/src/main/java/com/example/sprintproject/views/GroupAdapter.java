@@ -16,18 +16,22 @@ import java.util.List;
 
 public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> {
 
-    public interface OnItemClickListener { void onItemClick(Group group); }
-
     private final List<Group> groups = new ArrayList<>();
     private OnItemClickListener listener;
-
-    public void setOnItemClickListener(OnItemClickListener l) { this.listener = l; }
 
     public void setGroups(List<Group> newGroups) {
         groups.clear();
         if (newGroups != null)
             groups.addAll(newGroups);
         notifyDataSetChanged();
+    }
+
+    public void setOnItemClickListener(OnItemClickListener l) {
+        this.listener = l;
+    }
+
+    public interface OnItemClickListener {
+        void onItemClick(Group group);
     }
 
     @NonNull
@@ -42,7 +46,8 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
         Group g = groups.get(position);
         holder.title.setText(g.getGroupName() != null ? g.getGroupName() : "(no title)");
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onItemClick(g);
+            if (listener != null)
+                listener.onItemClick(g);
         });
     }
 

@@ -35,6 +35,14 @@ public class SavingsCirclesViewModel extends ViewModel {
         return userGroups;
     }
 
+    public LiveData<com.example.sprintproject.models.Group> getGroupDetails(String groupId) {
+        return model.observeGroupDetails(groupId);
+    }
+
+    public LiveData<java.util.List<com.example.sprintproject.models.Membership>> getGroupMembers(String groupId) {
+        return model.observeGroupMembers(groupId);
+    }
+
     public LiveData<List<Invitation>> getInvitations() {
         return invitations;
     }

@@ -11,6 +11,7 @@ public class Invitation {
     }
 
     private String groupId;
+    private String id;
     private String inviterEmail;
     private String inviteeEmail;
     private String status;
@@ -18,6 +19,14 @@ public class Invitation {
     private Date respondedAt;
 
     public Invitation() {
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getGroupId() {

@@ -18,6 +18,14 @@ public class Group {
     public Group() {
     }
 
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
     public Group(String groupName, String challengeTitle, double goalAmount, String frequency, String notes) {
         this.groupName = groupName;
         this.challengeTitle = challengeTitle;
@@ -33,14 +41,6 @@ public class Group {
 
     public void setGroupName(String groupName) {
         this.groupName = groupName;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public String getCreatorEmail() {
