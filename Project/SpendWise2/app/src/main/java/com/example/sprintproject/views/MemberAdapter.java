@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import androidx.core.content.ContextCompat;
 
 public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
     private final List<Membership> members = new ArrayList<>();
@@ -68,6 +69,14 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
                 sum = c;
         }
         holder.contrib.setText(String.format(Locale.US, "%.2f | %.2f", sum, goalAmount));
+
+        // Color the contribution text green if member has reached or exceeded the goal
+        if (goalAmount > 0.0 && sum >= goalAmount) {
+            holder.contrib.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.colorSuccess));
+        } else {
+            holder.contrib
+                    .setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.colorTextSecondary));
+        }
     }
 
     @Override

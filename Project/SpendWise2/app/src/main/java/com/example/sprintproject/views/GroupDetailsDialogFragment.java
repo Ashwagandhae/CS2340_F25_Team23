@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.sprintproject.R;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.example.sprintproject.models.Group;
+import com.example.sprintproject.models.Expense;
 import com.example.sprintproject.models.Membership;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 
@@ -64,10 +65,9 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
 
         // We'll query each member's expenses (users/{uid}/expenses) where groupRef ==
-        // gid
-        // and compute a contribution count per member. Store in a map and provide to
-        // adapter.
-        final java.util.Map<String, Integer> contribMap = new java.util.HashMap<>();
+        // gid and compute a contribution sum (sum of amounts) per member. Store in a
+        // map and provide to adapter.
+        final java.util.Map<String, Double> contribMap = new java.util.HashMap<>();
 
         viewModel.getGroupMembers(gid).observe(getViewLifecycleOwner(), (List<Membership> members) -> {
             memberAdapter.setMembers(members);
@@ -89,15 +89,23 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                         .whereEqualTo("groupRef", gid)
                         .get()
                         .addOnSuccessListener(snap -> {
-                            int count = snap != null ? snap.size() : 0;
-                            contribMap.put(uid, count);
+                            double sum = 0.0;
+                            if (snap != null) {
+                                for (com.google.firebase.firestore.DocumentSnapshot ds : snap.getDocuments()) {
+                                    Expense e = ds.toObject(Expense.class);
+                                    if (e != null && e.getAmount() != null) {
+                                        sum += e.getAmount();
+                                    }
+                                }
+                            }
+                            contribMap.put(uid, sum);
                             pending[0]--;
                             if (pending[0] == 0) {
                                 memberAdapter.setContributions(contribMap);
                             }
                         })
                         .addOnFailureListener(e -> {
-                            contribMap.put(uid, 0);
+                            contribMap.put(uid, 0.0);
                             pending[0]--;
                             if (pending[0] == 0) {
                                 memberAdapter.setContributions(contribMap);
