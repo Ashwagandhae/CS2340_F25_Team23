@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.models.ExpenseLogModel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -25,9 +27,15 @@ public class DashboardViewModel extends ViewModel {
     private AppDateManager dateManager = AppDateManager.getInstance();
     private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
     private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>();
+    private ExpenseLogModel expenseLogModel;
+    private MutableLiveData<Map<String, Double>> pieData = new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Long, Double>> spendingByDay = new MutableLiveData<>(new HashMap<>());
 
     public DashboardViewModel() {
         db = FirebaseFirestore.getInstance();
+        expenseLogModel = ExpenseLogModel.getInstance();
+        //
+        expenseLogModel.getExpense().observeForever(this::processExpensesForCharts);
     }
 
     public void setDate(Date date) {
@@ -91,6 +99,53 @@ public class DashboardViewModel extends ViewModel {
         spentByCategory.setValue(spentMap);
         remainingByCategory.setValue(remainingMap);
         totalBudget.setValue(totalBudgetAmount);
+    }
+
+    private void processExpensesForCharts(List<Expense> expenses) {
+        if (expenses == null) {
+            pieData.setValue(new HashMap<>());
+            spendingByDay.setValue(new HashMap<>());
+            return;
+        }
+
+        Date selected = dateManager.getSelectedDate();
+        long endMillis = selected.getTime();
+        long startMillis = endMillis - (30L * 24 * 60 * 60 * 1000);
+
+        Map<String, Double> categorySums = new HashMap<>();
+        Map<Long, Double> daySums = new HashMap<>();
+
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+
+        for (Expense e : expenses) {
+            if (e == null || e.getDate() == null || e.getAmount() == null)
+                continue;
+            long t = e.getDate().getTime();
+            if (t < startMillis || t > endMillis)
+                continue;
+
+            String cat = e.getCategory() == null ? "Other" : e.getCategory().name();
+            categorySums.put(cat, categorySums.getOrDefault(cat, 0.0) + e.getAmount());
+
+            cal.setTimeInMillis(t);
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            cal.set(java.util.Calendar.MINUTE, 0);
+            cal.set(java.util.Calendar.SECOND, 0);
+            cal.set(java.util.Calendar.MILLISECOND, 0);
+            long dayKey = cal.getTimeInMillis();
+            daySums.put(dayKey, daySums.getOrDefault(dayKey, 0.0) + e.getAmount());
+        }
+
+        pieData.setValue(categorySums);
+        spendingByDay.setValue(daySums);
+    }
+
+    public LiveData<Map<String, Double>> getPieData() {
+        return pieData;
+    }
+
+    public LiveData<Map<Long, Double>> getSpendingByDay() {
+        return spendingByDay;
     }
 
     public LiveData<Map<Budget.Category, Double>> getSpentByCategory() {
