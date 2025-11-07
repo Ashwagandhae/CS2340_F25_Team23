@@ -359,8 +359,26 @@ public class SavingsCirclesModel {
                         return;
                     }
 
+                    // Delete the canonical group document, then remove the current user's
+                    // reference to this group in their `users/{uid}/groups/{groupId}` so
+                    // the UI observing that collection updates immediately.
                     db.collection("groups").document(groupId).delete()
-                            .addOnSuccessListener(aVoid -> result.setValue(true))
+                            .addOnSuccessListener(aVoid -> {
+                                // Attempt to remove the user's group reference. If this fails
+                                // we still consider the delete a success (group doc removed),
+                                // but removing the user doc helps the UI reflect the change
+                                // immediately.
+                                db.collection("users")
+                                        .document(currentUser.getUid())
+                                        .collection("groups")
+                                        .document(groupId)
+                                        .delete()
+                                        .addOnSuccessListener(aVoid2 -> result.setValue(true))
+                                        .addOnFailureListener(e -> {
+                                            // log/fallback: still mark overall operation success
+                                            result.setValue(true);
+                                        });
+                            })
                             .addOnFailureListener(e -> result.setValue(false));
                 })
                 .addOnFailureListener(e -> result.setValue(false));
