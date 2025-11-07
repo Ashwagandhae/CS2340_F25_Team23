@@ -69,10 +69,12 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         // Invite UI
         EditText inputEmail = view.findViewById(R.id.input_invite_email);
         Button btnInvite = view.findViewById(R.id.button_send_invite);
+        Button btnDelete = view.findViewById(R.id.button_delete_group);
 
-        // Hide invite controls by default until we verify creator
+        // Hide invite and delete controls by default until we verify creator
         inputEmail.setVisibility(View.GONE);
         btnInvite.setVisibility(View.GONE);
+        btnDelete.setVisibility(View.GONE);
 
         // Observe send result to provide user feedback
         viewModel.getSendInviteResult().observe(getViewLifecycleOwner(), success -> {
@@ -83,6 +85,18 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 inputEmail.setText("");
             } else {
                 Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Observe delete result to provide user feedback and close dialog on success
+        viewModel.getDeleteResult().observe(getViewLifecycleOwner(), success -> {
+            if (success == null)
+                return;
+            if (success) {
+                Toast.makeText(getContext(), "Group deleted", Toast.LENGTH_SHORT).show();
+                dismiss();
+            } else {
+                Toast.makeText(getContext(), "Failed to delete group", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -107,9 +121,17 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     : null;
             EditText input = view.findViewById(R.id.input_invite_email);
             Button inviteBtn = view.findViewById(R.id.button_send_invite);
+            Button deleteBtn = view.findViewById(R.id.button_delete_group);
             if (currentEmail != null && currentEmail.equals(g.getCreatorEmail())) {
                 input.setVisibility(View.VISIBLE);
                 inviteBtn.setVisibility(View.VISIBLE);
+
+                // Creator-only delete control
+                deleteBtn.setVisibility(View.VISIBLE);
+                deleteBtn.setOnClickListener(v2 -> {
+                    // Call viewmodel to delete the group for everyone
+                    viewModel.deleteGroup(gid);
+                });
 
                 inviteBtn.setOnClickListener(v -> {
                     String email = input.getText() != null ? input.getText().toString().trim() : "";
@@ -123,6 +145,8 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             } else {
                 input.setVisibility(View.GONE);
                 inviteBtn.setVisibility(View.GONE);
+                // hide delete for non-creators
+                view.findViewById(R.id.button_delete_group).setVisibility(View.GONE);
             }
         });
     }
