@@ -61,7 +61,12 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            title = itemView.findViewById(R.id.text_group_title);
+            // item_group.xml uses `budgetTitle` for the title text
+            title = itemView.findViewById(R.id.budgetTitle);
+            if (title == null) {
+                // fallback to old id if present
+                title = itemView.findViewById(R.id.text_group_title);
+            }
         }
     }
 }

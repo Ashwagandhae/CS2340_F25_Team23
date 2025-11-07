@@ -13,15 +13,33 @@ import com.example.sprintproject.models.Membership;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
     private final List<Membership> members = new ArrayList<>();
+    // map userId -> contribution sum (amount)
+    private final Map<String, Double> contributions = new HashMap<>();
+    private double goalAmount = 0.0;
 
     public void setMembers(List<Membership> m) {
         members.clear();
         if (m != null)
             members.addAll(m);
+        notifyDataSetChanged();
+    }
+
+    public void setContributions(Map<String, Double> contribs) {
+        contributions.clear();
+        if (contribs != null)
+            contributions.putAll(contribs);
+        notifyDataSetChanged();
+    }
+
+    public void setGoalAmount(double goal) {
+        this.goalAmount = goal;
         notifyDataSetChanged();
     }
 
@@ -43,6 +61,13 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
         if (mem.getEndDate() != null)
             dates += " — End: " + df.format(mem.getEndDate());
         holder.dates.setText(dates);
+        double sum = 0.0;
+        if (mem.getUserId() != null && contributions.containsKey(mem.getUserId())) {
+            Double c = contributions.get(mem.getUserId());
+            if (c != null)
+                sum = c;
+        }
+        holder.contrib.setText(String.format(Locale.US, "%.2f | %.2f", sum, goalAmount));
     }
 
     @Override
@@ -51,12 +76,13 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView email, dates;
+        TextView email, dates, contrib;
 
         VH(@NonNull View itemView) {
             super(itemView);
             email = itemView.findViewById(R.id.text_member_email);
             dates = itemView.findViewById(R.id.text_member_dates);
+            contrib = itemView.findViewById(R.id.text_member_contrib);
         }
     }
 }

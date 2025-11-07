@@ -48,7 +48,7 @@ public class ExpenseLogModel {
     }
 
     private CollectionReference expensesRef() {
-        return db.collection("users").document(userId).collection("expense");
+        return db.collection("users").document(userId).collection("expenses");
     }
 
     // ---- Expenses ----
@@ -57,13 +57,15 @@ public class ExpenseLogModel {
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
                 .addSnapshotListener((snap, err) -> {
                     if (err != null || snap == null) {
-                        live.setValue(Collections.emptyList()); return;
+                        live.setValue(Collections.emptyList());
+                        return;
                     }
                     List<Expense> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         Expense e = d.toObject(Expense.class);
                         if (e != null) {
-                            e.setId(d.getId()); items.add(e);
+                            e.setId(d.getId());
+                            items.add(e);
                         }
                     }
                     live.setValue(items);
@@ -92,8 +94,7 @@ public class ExpenseLogModel {
                                 Budget.Category.FOOD,
                                 "Food @ Tech Square",
                                 today,
-                                null
-                        );
+                                null);
 
                         Expense marta = new Expense(
                                 "MARTA",
@@ -101,8 +102,7 @@ public class ExpenseLogModel {
                                 Budget.Category.TRANSPORTATION,
                                 "Midtown → Campus",
                                 today,
-                                null
-                        );
+                                null);
                         expensesRef().add(lunch);
                         expensesRef().add(marta);
                     }

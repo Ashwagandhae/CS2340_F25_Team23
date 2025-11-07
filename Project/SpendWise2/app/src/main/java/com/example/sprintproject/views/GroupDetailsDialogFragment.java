@@ -20,6 +20,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.sprintproject.R;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.example.sprintproject.models.Group;
 import com.example.sprintproject.models.Membership;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
@@ -62,8 +63,47 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         rv.setAdapter(memberAdapter);
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        // We'll query each member's expenses (users/{uid}/expenses) where groupRef ==
+        // gid
+        // and compute a contribution count per member. Store in a map and provide to
+        // adapter.
+        final java.util.Map<String, Integer> contribMap = new java.util.HashMap<>();
+
         viewModel.getGroupMembers(gid).observe(getViewLifecycleOwner(), (List<Membership> members) -> {
             memberAdapter.setMembers(members);
+            // reset map
+            contribMap.clear();
+            if (members == null || members.isEmpty()) {
+                memberAdapter.setContributions(contribMap);
+                return;
+            }
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            final int[] pending = new int[] { members.size() };
+            for (Membership m : members) {
+                String uid = m.getUserId();
+                if (uid == null) {
+                    pending[0]--;
+                    continue;
+                }
+                db.collection("users").document(uid).collection("expenses")
+                        .whereEqualTo("groupRef", gid)
+                        .get()
+                        .addOnSuccessListener(snap -> {
+                            int count = snap != null ? snap.size() : 0;
+                            contribMap.put(uid, count);
+                            pending[0]--;
+                            if (pending[0] == 0) {
+                                memberAdapter.setContributions(contribMap);
+                            }
+                        })
+                        .addOnFailureListener(e -> {
+                            contribMap.put(uid, 0);
+                            pending[0]--;
+                            if (pending[0] == 0) {
+                                memberAdapter.setContributions(contribMap);
+                            }
+                        });
+            }
         });
 
         // Invite UI
@@ -114,6 +154,12 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             tGoal.setText(String.format("Goal: %.2f", g.getGoalAmount()));
             tFreq.setText(g.getFrequency() != null ? g.getFrequency() : "");
             tNotes.setText(g.getNotes() != null ? g.getNotes() : "");
+
+            // supply goal amount to member adapter so it can display "count | goal"
+            try {
+                memberAdapter.setGoalAmount(g.getGoalAmount());
+            } catch (Exception ignored) {
+            }
 
             // Show invite UI only if current user is the group's creator
             String currentEmail = FirebaseAuth.getInstance().getCurrentUser() != null
