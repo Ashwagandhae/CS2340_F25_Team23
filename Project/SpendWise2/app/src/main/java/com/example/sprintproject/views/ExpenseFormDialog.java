@@ -79,9 +79,28 @@ public class ExpenseFormDialog extends FormDialog {
             groupAdapter.add("No group");
             availableGroups.clear();
             if (groups != null) {
+                Date now = new Date();
                 for (com.example.sprintproject.models.Group g : groups) {
-                    groupAdapter.add(g.getGroupName() != null ? g.getGroupName() : g.getId());
-                    availableGroups.add(g);
+                    // Only include groups that are currently in their active window.
+                    Date created = g.getCreatedAt();
+                    if (created == null)
+                        continue;
+
+                    long createdMs = created.getTime();
+                    long windowDays = 30; // default to monthly if unspecified
+                    String freq = g.getFrequency();
+                    if (freq != null && freq.equalsIgnoreCase("WEEKLY")) {
+                        windowDays = 7;
+                    } else if (freq != null && freq.equalsIgnoreCase("MONTHLY")) {
+                        windowDays = 30;
+                    }
+
+                    long windowEndMs = createdMs + windowDays * 24L * 60L * 60L * 1000L;
+                    if (now.getTime() >= createdMs && now.getTime() <= windowEndMs) {
+                        groupAdapter.add(g.getGroupName() != null ? g.getGroupName() : g.getId());
+                        availableGroups.add(g);
+                    }
+                    // otherwise skip group (not in active window)
                 }
             }
             groupAdapter.notifyDataSetChanged();
