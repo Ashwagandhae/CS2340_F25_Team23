@@ -47,7 +47,6 @@ public class GroupsAdapter extends RecyclerView.Adapter<GroupsAdapter.GVH> {
             holder.status.setBackgroundColor(Color.RED);
         }
 
-        // groupDot is static in layout; no extra wiring needed here
     }
 
     @Override

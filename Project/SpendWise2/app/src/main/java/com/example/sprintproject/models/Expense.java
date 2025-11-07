@@ -8,11 +8,11 @@ import java.util.Date;
 
 public class Expense {
     @Exclude
-    private String id; // docId Firestore
+    private String id;
 
     private String name;
     private Double amount;
-    private Budget.Category category; // Enum: FOOD, TRANSPORTATION, ...
+    private Budget.Category category;
     private String note;
     private Date date;
     private String budgetRef;
@@ -34,7 +34,6 @@ public class Expense {
         this.budgetRef = budgetRef;
     }
 
-    // optional group reference (group id) linking this expense to a Savings Circle
     public String getGroupRef() {
         return groupRef;
     }
@@ -43,7 +42,6 @@ public class Expense {
         this.groupRef = groupRef;
     }
 
-    // getters/setters
     @Exclude
     public String getId() {
         return id;

@@ -18,15 +18,13 @@ import java.util.List;
 import java.util.Map;
 
 public class DashboardViewModel extends ViewModel {
-    private MutableLiveData<Map<Budget.Category, Double>> spentByCategory =
-        new MutableLiveData<>(new HashMap<>());
-    private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory =
-        new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Budget.Category, Double>> spentByCategory = new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory = new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Double> totalBudget = new MutableLiveData<>(0.0);
     private FirebaseFirestore db;
     private AppDateManager dateManager = AppDateManager.getInstance();
     private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
-    private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>(); // Add this line
+    private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>();
 
     public DashboardViewModel() {
         db = FirebaseFirestore.getInstance();
@@ -49,21 +47,20 @@ public class DashboardViewModel extends ViewModel {
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
         db.collection("users").document(userId).collection("budgets").get()
-            .addOnSuccessListener(snapshot -> {
-                budgetsWithProgress = new ArrayList<>();
-                for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                    Budget budget = doc.toObject(Budget.class);
-                    if (budget != null && budget.isActive()) {
-                        String budgetId = doc.getId();
-                        // Get the actual spent amount from the document
-                        double spent =
-                            doc.getDouble("spent") != null ? doc.getDouble("spent") : 0.0;
-                        BudgetWithProgress bwp = new BudgetWithProgress(budgetId, budget, spent);
-                        budgetsWithProgress.add(bwp);
+                .addOnSuccessListener(snapshot -> {
+                    budgetsWithProgress = new ArrayList<>();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        Budget budget = doc.toObject(Budget.class);
+                        if (budget != null && budget.isActive()) {
+                            String budgetId = doc.getId();
+
+                            double spent = doc.getDouble("spent") != null ? doc.getDouble("spent") : 0.0;
+                            BudgetWithProgress bwp = new BudgetWithProgress(budgetId, budget, spent);
+                            budgetsWithProgress.add(bwp);
+                        }
                     }
-                }
-                aggregateByCategory();
-            });
+                    aggregateByCategory();
+                });
     }
 
     private void aggregateByCategory() {
@@ -75,27 +72,22 @@ public class DashboardViewModel extends ViewModel {
         for (BudgetWithProgress bwp : budgetsWithProgress) {
             Budget.Category category = bwp.getBudget().getCategory();
             double totalAmount = bwp.getBudget().getTotalAmount();
-            // Fix: Make sure getTotalSpent returns the submitted amount (58)
+
             double spent = bwp.getTotalSpent();
 
-            // Update spent amounts with the actual spent amount
             spentMap.put(category,
-                spentMap.getOrDefault(category, 0.0) + spent);
+                    spentMap.getOrDefault(category, 0.0) + spent);
 
-            // Update budgeted amounts
             budgetedMap.put(category,
-                budgetedMap.getOrDefault(category, 0.0) + totalAmount);
+                    budgetedMap.getOrDefault(category, 0.0) + totalAmount);
 
-            // Calculate remaining as (total - spent)
             double remaining = totalAmount - spent;
             remainingMap.put(category,
-                remainingMap.getOrDefault(category, 0.0) + remaining);
+                    remainingMap.getOrDefault(category, 0.0) + remaining);
 
-            // Update total budget
             totalBudgetAmount += totalAmount;
         }
 
-        // Update LiveData objects with correct values
         spentByCategory.setValue(spentMap);
         remainingByCategory.setValue(remainingMap);
         totalBudget.setValue(totalBudgetAmount);

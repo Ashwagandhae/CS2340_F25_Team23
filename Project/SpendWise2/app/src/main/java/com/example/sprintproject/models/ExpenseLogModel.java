@@ -35,14 +35,14 @@ public class ExpenseLogModel {
     }
 
     public static synchronized ExpenseLogModel getInstance() {
-        // Re-create instance if user logs out or changes
+
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (instance == null) {
             instance = new ExpenseLogModel();
         } else if (currentUser == null && instance.userId != null) {
-            instance = new ExpenseLogModel(); // User logged out
+            instance = new ExpenseLogModel();
         } else if (currentUser != null && !currentUser.getUid().equals(instance.userId)) {
-            instance = new ExpenseLogModel(); // Different user logged in
+            instance = new ExpenseLogModel();
         }
         return instance;
     }
@@ -51,7 +51,6 @@ public class ExpenseLogModel {
         return db.collection("users").document(userId).collection("expenses");
     }
 
-    // ---- Expenses ----
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> live = new MutableLiveData<>();
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
@@ -81,7 +80,6 @@ public class ExpenseLogModel {
         return result;
     }
 
-    // Seed demo
     public void seedIfEmpty() {
         expensesRef()
                 .get()

@@ -124,7 +124,7 @@ public class SavingsCirclesModel {
                     for (com.google.firebase.firestore.DocumentSnapshot d : docs) {
                         Invitation inv = d.toObject(Invitation.class);
                         if (inv != null) {
-                            // Only show pending invitations to the user
+
                             if (Invitation.Status.PENDING.name().equals(inv.getStatus())) {
                                 inv.setId(d.getId());
                                 list.add(inv);
@@ -264,7 +264,7 @@ public class SavingsCirclesModel {
 
             groupInvRef.set(inv)
                     .addOnSuccessListener(aVoid -> {
-                        // remove user's invitation doc so it disappears from their list
+
                         userInvRef.delete()
                                 .addOnSuccessListener(aVoid2 -> {
                                     Membership member = new Membership();
@@ -326,7 +326,7 @@ public class SavingsCirclesModel {
 
             groupInvRef.set(inv)
                     .addOnSuccessListener(aVoid -> {
-                        // remove the invitation from the user's collection so it disappears from UI
+
                         userInvRef.delete()
                                 .addOnSuccessListener(aVoid2 -> result.setValue(true))
                                 .addOnFailureListener(e -> result.setValue(false));
@@ -359,15 +359,9 @@ public class SavingsCirclesModel {
                         return;
                     }
 
-                    // Delete the canonical group document, then remove the current user's
-                    // reference to this group in their `users/{uid}/groups/{groupId}` so
-                    // the UI observing that collection updates immediately.
                     db.collection("groups").document(groupId).delete()
                             .addOnSuccessListener(aVoid -> {
-                                // Attempt to remove the user's group reference. If this fails
-                                // we still consider the delete a success (group doc removed),
-                                // but removing the user doc helps the UI reflect the change
-                                // immediately.
+
                                 db.collection("users")
                                         .document(currentUser.getUid())
                                         .collection("groups")
@@ -375,7 +369,7 @@ public class SavingsCirclesModel {
                                         .delete()
                                         .addOnSuccessListener(aVoid2 -> result.setValue(true))
                                         .addOnFailureListener(e -> {
-                                            // log/fallback: still mark overall operation success
+
                                             result.setValue(true);
                                         });
                             })

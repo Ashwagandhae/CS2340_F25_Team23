@@ -38,8 +38,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v =
-            LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
         return new ViewHolder(v);
     }
 
@@ -47,7 +46,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Group g = groups.get(position);
         holder.title.setText(g.getGroupName() != null ? g.getGroupName() : "(no title)");
-        // display the group's goal amount so the item shows correct values
+
         if (holder.amount != null) {
             holder.amount.setText(String.format("Goal: %.2f", g.getGoalAmount()));
         }
@@ -69,11 +68,11 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            // item_group.xml uses `budgetTitle` for the title text
+
             title = itemView.findViewById(R.id.budgetTitle);
             amount = itemView.findViewById(R.id.budgetAmount);
             if (title == null) {
-                // fallback to old id if present
+
                 title = itemView.findViewById(R.id.text_group_title);
             }
         }

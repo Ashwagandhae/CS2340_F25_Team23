@@ -58,20 +58,16 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         if (gid == null)
             return;
 
-        // wire members recycler
         androidx.recyclerview.widget.RecyclerView rv = view.findViewById(R.id.recycler_members);
         MemberAdapter memberAdapter = new MemberAdapter();
         rv.setAdapter(memberAdapter);
         rv.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // We'll query each member's expenses (users/{uid}/expenses) where groupRef ==
-        // gid and compute a contribution sum (sum of amounts) per member. Store in a
-        // map and provide to adapter.
         final java.util.Map<String, Double> contribMap = new java.util.HashMap<>();
 
         viewModel.getGroupMembers(gid).observe(getViewLifecycleOwner(), (List<Membership> members) -> {
             memberAdapter.setMembers(members);
-            // reset map
+
             contribMap.clear();
             if (members == null || members.isEmpty()) {
                 memberAdapter.setContributions(contribMap);
@@ -114,17 +110,14 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             }
         });
 
-        // Invite UI
         EditText inputEmail = view.findViewById(R.id.input_invite_email);
         Button btnInvite = view.findViewById(R.id.button_send_invite);
         Button btnDelete = view.findViewById(R.id.button_delete_group);
 
-        // Hide invite and delete controls by default until we verify creator
         inputEmail.setVisibility(View.GONE);
         btnInvite.setVisibility(View.GONE);
         btnDelete.setVisibility(View.GONE);
 
-        // Observe send result to provide user feedback
         viewModel.getSendInviteResult().observe(getViewLifecycleOwner(), success -> {
             if (success == null)
                 return;
@@ -136,7 +129,6 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             }
         });
 
-        // Observe delete result to provide user feedback and close dialog on success
         viewModel.getDeleteResult().observe(getViewLifecycleOwner(), success -> {
             if (success == null)
                 return;
@@ -165,12 +157,10 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             tFreq.setText(g.getFrequency() != null ? g.getFrequency() : "");
             tNotes.setText(g.getNotes() != null ? g.getNotes() : "");
 
-            // Compute and show the group's active window (start = createdAt, end =
-            // createdAt + window)
             java.util.Date created = g.getCreatedAt();
             if (created != null) {
                 long createdMs = created.getTime();
-                long windowDays = 30; // default monthly
+                long windowDays = 30;
                 String freq = g.getFrequency();
                 if (freq != null && freq.equalsIgnoreCase("WEEKLY")) {
                     windowDays = 7;
@@ -192,13 +182,11 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     tEnd.setText("");
             }
 
-            // supply goal amount to member adapter so it can display "count | goal"
             try {
                 memberAdapter.setGoalAmount(g.getGoalAmount());
             } catch (Exception ignored) {
             }
 
-            // Show invite UI only if current user is the group's creator
             String currentEmail = FirebaseAuth.getInstance().getCurrentUser() != null
                     ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
                     : null;
@@ -209,10 +197,9 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 input.setVisibility(View.VISIBLE);
                 inviteBtn.setVisibility(View.VISIBLE);
 
-                // Creator-only delete control
                 deleteBtn.setVisibility(View.VISIBLE);
                 deleteBtn.setOnClickListener(v2 -> {
-                    // Call viewmodel to delete the group for everyone
+
                     viewModel.deleteGroup(gid);
                 });
 
@@ -222,13 +209,13 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                         Toast.makeText(getContext(), "Enter a valid email", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    // Call ViewModel to send invitation
+
                     viewModel.sendInvitation(gid, email);
                 });
             } else {
                 input.setVisibility(View.GONE);
                 inviteBtn.setVisibility(View.GONE);
-                // hide delete for non-creators
+
                 view.findViewById(R.id.button_delete_group).setVisibility(View.GONE);
             }
         });
@@ -248,14 +235,13 @@ public class GroupDetailsDialogFragment extends DialogFragment {
         super.onStart();
         Dialog dialog = getDialog();
         if (dialog != null && dialog.getWindow() != null) {
-            // Make dialog width 90% of screen width for a wider appearance
+
             DisplayMetrics dm = new DisplayMetrics();
             if (getActivity() != null) {
                 getActivity().getWindowManager().getDefaultDisplay().getMetrics(dm);
                 int width = (int) (dm.widthPixels * 0.90);
                 dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-                // Also set the window background to colorBackground to avoid default white
-                // edges
+
                 dialog.getWindow()
                         .setBackgroundDrawable(new ColorDrawable(getResources().getColor(R.color.colorBackground)));
             }

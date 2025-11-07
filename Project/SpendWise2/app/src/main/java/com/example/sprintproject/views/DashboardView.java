@@ -37,7 +37,7 @@ public class DashboardView extends Fragment {
 
     @Override
     public View onCreateView(
-        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.dashboard_fragment, container, false);
         return view;
     }
@@ -51,19 +51,16 @@ public class DashboardView extends Fragment {
         calendarBtn = view.findViewById(R.id.dateSelector);
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
-        // Initialize views
         totalBudgetText = view.findViewById(R.id.totalBudgetText);
         initializeCategoryViews(view);
 
-        // Observe dashboard data
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
-            this::updateTotalBudget);
+                this::updateTotalBudget);
         viewModel.getSpentByCategory()
-            .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
+                .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
         viewModel.getRemainingByCategory()
-            .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+                .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
 
-        // Load dashboard data
         viewModel.loadDashboardData();
 
         DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
@@ -82,22 +79,21 @@ public class DashboardView extends Fragment {
     }
 
     private void initializeCategoryViews(View view) {
-        // Initialize arrays for category text views
-        // You'll need to add these TextViews to your layout XML
+
         categorySpentTexts = new TextView[] {
-            view.findViewById(R.id.foodSpentText),
-            view.findViewById(R.id.transportationSpentText),
-            view.findViewById(R.id.entertainmentSpentText),
-            view.findViewById(R.id.utilitiesSpentText),
-            view.findViewById(R.id.otherSpentText)
+                view.findViewById(R.id.foodSpentText),
+                view.findViewById(R.id.transportationSpentText),
+                view.findViewById(R.id.entertainmentSpentText),
+                view.findViewById(R.id.utilitiesSpentText),
+                view.findViewById(R.id.otherSpentText)
         };
 
         categoryRemainingTexts = new TextView[] {
-            view.findViewById(R.id.foodRemainingText),
-            view.findViewById(R.id.transportationRemainingText),
-            view.findViewById(R.id.entertainmentRemainingText),
-            view.findViewById(R.id.utilitiesRemainingText),
-            view.findViewById(R.id.otherRemainingText)
+                view.findViewById(R.id.foodRemainingText),
+                view.findViewById(R.id.transportationRemainingText),
+                view.findViewById(R.id.entertainmentRemainingText),
+                view.findViewById(R.id.utilitiesRemainingText),
+                view.findViewById(R.id.otherRemainingText)
         };
     }
 
@@ -116,10 +112,9 @@ public class DashboardView extends Fragment {
                 String spentText = "Spent: " + format.format(spent);
                 categorySpentTexts[i].setText(spentText);
 
-                // Set color based on amount
                 if (spent > 0) {
                     categorySpentTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorExpense));
+                            getResources().getColor(R.color.colorExpense));
                 }
             }
         }
@@ -135,13 +130,12 @@ public class DashboardView extends Fragment {
                 String remainingText = "Remaining: " + format.format(remaining);
                 categoryRemainingTexts[i].setText(remainingText);
 
-                // Set color based on amount
                 if (remaining < 0) {
                     categoryRemainingTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorNegative));
+                            getResources().getColor(R.color.colorNegative));
                 } else {
                     categoryRemainingTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorPositive));
+                            getResources().getColor(R.color.colorPositive));
                 }
             }
         }
@@ -153,24 +147,22 @@ public class DashboardView extends Fragment {
         int day = currentDate.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-            requireContext(),
-            new DatePickerDialog.OnDateSetListener() {
-                @Override
-                public void onDateSet(DatePicker view, int selectedYear,
-                                      int selectedMonth, int selectedDay) {
-                    currentDate.set(Calendar.YEAR, selectedYear);
-                    currentDate.set(Calendar.MONTH, selectedMonth);
-                    currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
+                requireContext(),
+                new DatePickerDialog.OnDateSetListener() {
+                    @Override
+                    public void onDateSet(DatePicker view, int selectedYear,
+                            int selectedMonth, int selectedDay) {
+                        currentDate.set(Calendar.YEAR, selectedYear);
+                        currentDate.set(Calendar.MONTH, selectedMonth);
+                        currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
 
-                    Date selectedDate = currentDate.getTime();
-                    viewModel.setDate(selectedDate);
-                }
-            },
-            year,
-            month,
-            day
-        );
-
+                        Date selectedDate = currentDate.getTime();
+                        viewModel.setDate(selectedDate);
+                    }
+                },
+                year,
+                month,
+                day);
 
         datePickerDialog.show();
     }

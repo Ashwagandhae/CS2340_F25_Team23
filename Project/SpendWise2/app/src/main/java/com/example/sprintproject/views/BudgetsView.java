@@ -69,19 +69,13 @@ public class BudgetsView extends Fragment {
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // Observe budgets with progress
-        // Sort newest first (assuming Budget has creation date)
         viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), adapter::setBudgets);
 
-        // --- Groups section: reuse budget visual style but show groups ---
         androidx.recyclerview.widget.RecyclerView groupsRv = view.findViewById(R.id.groupsRecyclerView);
         GroupsAdapter groupsAdapter = new GroupsAdapter();
         groupsRv.setAdapter(groupsAdapter);
         groupsRv.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // We'll observe the user's groups and their expenses, then compute a simple
-        // progress metric: count of this user's expenses linked to the group versus
-        // the group's goalAmount (per sprint instruction).
         com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new ViewModelProvider(this)
                 .get(com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
         com.example.sprintproject.viewmodels.ExpenseLogViewModel expVm = new ViewModelProvider(requireActivity())

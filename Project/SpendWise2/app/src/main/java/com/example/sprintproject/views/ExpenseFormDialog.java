@@ -26,7 +26,6 @@ public class ExpenseFormDialog extends FormDialog {
     private EditText dateEditText;
     private Spinner groupSpinner;
 
-    // list of groups fetched for the spinner (index 0 = no group)
     private java.util.List<com.example.sprintproject.models.Group> availableGroups = new java.util.ArrayList<>();
 
     private Date chosenDate = new Date();
@@ -50,7 +49,6 @@ public class ExpenseFormDialog extends FormDialog {
         notesEditText = view.findViewById(R.id.noteEditText);
         dateEditText = view.findViewById(R.id.expensedate);
 
-        // Adapter for Spinner from enum Budget.Category
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -58,20 +56,15 @@ public class ExpenseFormDialog extends FormDialog {
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(catAdapter);
 
-        // 2) Show an initial date in the box (today to start)
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
 
-        // Setup group spinner with a default 'No group' option. We'll observe the
-        // SavingsCirclesViewModel to get the list of groups the user created or
-        // is a member of and display their titles.
         android.widget.ArrayAdapter<String> groupAdapter = new android.widget.ArrayAdapter<>(
                 requireContext(), android.R.layout.simple_spinner_item, new java.util.ArrayList<>());
         groupAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         groupSpinner.setAdapter(groupAdapter);
-        // seed default option
+
         groupAdapter.add("No group");
 
-        // Observe user's groups and populate spinner with group titles.
         com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new androidx.lifecycle.ViewModelProvider(
                 requireActivity()).get(
                         com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
@@ -82,13 +75,13 @@ public class ExpenseFormDialog extends FormDialog {
             if (groups != null) {
                 Date now = AppDateManager.getInstance().getSelectedDate();
                 for (com.example.sprintproject.models.Group g : groups) {
-                    // Only include groups that are currently in their active window.
+
                     Date created = g.getCreatedAt();
                     if (created == null)
                         continue;
 
                     long createdMs = created.getTime();
-                    long windowDays = 30; // default to monthly if unspecified
+                    long windowDays = 30;
                     String freq = g.getFrequency();
                     if (freq != null && freq.equalsIgnoreCase("WEEKLY")) {
                         windowDays = 7;
@@ -101,7 +94,7 @@ public class ExpenseFormDialog extends FormDialog {
                         groupAdapter.add(g.getGroupName() != null ? g.getGroupName() : g.getId());
                         availableGroups.add(g);
                     }
-                    // otherwise skip group (not in active window)
+
                 }
             }
             groupAdapter.notifyDataSetChanged();
@@ -111,7 +104,7 @@ public class ExpenseFormDialog extends FormDialog {
             com.google.android.material.datepicker.MaterialDatePicker<Long> picker = com.google.android.material.datepicker.MaterialDatePicker.Builder
                     .datePicker()
                     .setTitleText("Select expense date")
-                    .setSelection(chosenDate.getTime()) // start at whatever is in chosenDate
+                    .setSelection(chosenDate.getTime())
                     .build();
 
             picker.addOnPositiveButtonClickListener(selection -> {
@@ -147,7 +140,7 @@ public class ExpenseFormDialog extends FormDialog {
                 return false;
             }
         } catch (NumberFormatException e) {
-            // This catches cases where the user enters text like "abc" in the amount field.
+
             Toast.makeText(requireContext(), "Please enter a valid amount", Toast.LENGTH_SHORT)
                     .show();
             return false;
@@ -169,7 +162,7 @@ public class ExpenseFormDialog extends FormDialog {
         double amount = Double.parseDouble(amountS);
 
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
-        // Attach selected groupRef (null if 'No group' selected)
+
         int sel = groupSpinner.getSelectedItemPosition();
         if (sel > 0 && sel - 1 < availableGroups.size()) {
             String gid = availableGroups.get(sel - 1).getId();
