@@ -19,7 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.models.Group;
 import com.example.sprintproject.models.Membership;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;

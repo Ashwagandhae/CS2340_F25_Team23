@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 
 import java.util.Locale;
 import java.util.Objects;

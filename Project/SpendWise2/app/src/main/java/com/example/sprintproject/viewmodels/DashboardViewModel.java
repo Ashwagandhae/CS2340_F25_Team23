@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.models.ExpenseLogModel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
