@@ -12,5 +12,9 @@
         <item>Weekly</item>
         <item>Monthly</item>
     </string-array>
+
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+
     <string name="group_spinner_prompt">Select group (optional)</string>
 </resources>
