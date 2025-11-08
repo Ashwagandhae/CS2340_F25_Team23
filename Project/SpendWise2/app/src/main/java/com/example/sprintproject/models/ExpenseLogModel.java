@@ -2,11 +2,9 @@ package com.example.sprintproject.models;
 
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
@@ -57,7 +55,8 @@ public class ExpenseLogModel {
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
                 .addSnapshotListener((snap, err) -> {
                     if (err != null || snap == null) {
-                        live.setValue(Collections.emptyList()); return;
+                        live.setValue(Collections.emptyList());
+                        return;
                     }
                     List<Expense> items = new ArrayList<>();
                     for (DocumentSnapshot d : snap.getDocuments()) {

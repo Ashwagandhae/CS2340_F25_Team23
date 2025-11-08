@@ -5,11 +5,9 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.BudgetWithProgress;
+import com.example.sprintproject.models.DashboardModel;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,54 +16,60 @@ import java.util.List;
 import java.util.Map;
 
 public class DashboardViewModel extends ViewModel {
+    private final DashboardModel repository;
     private MutableLiveData<Map<Budget.Category, Double>> spentByCategory =
         new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory =
         new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Double> totalBudget = new MutableLiveData<>(0.0);
-    private FirebaseFirestore db;
     private AppDateManager dateManager = AppDateManager.getInstance();
     private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
-    private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>(); // Add this line
+    private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>();
+    private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
 
     public DashboardViewModel() {
-        db = FirebaseFirestore.getInstance();
+        repository = new DashboardModel();
+
     }
 
     public void setDate(Date date) {
         dateManager.setDate(date);
     }
 
+    public LiveData<String> getErrorMessage() { return errorMessage; }
+
     public LiveData<Boolean> getLogoutEvent() {
         return logoutEvent;
     }
 
     public void logout() {
-        FirebaseAuth.getInstance().signOut();
+        repository.signOut();
         logoutEvent.setValue(true);
     }
 
     public void loadDashboardData() {
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
-
-        db.collection("users").document(userId).collection("budgets").get()
-            .addOnSuccessListener(snapshot -> {
-                budgetsWithProgress = new ArrayList<>();
-                for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                    Budget budget = doc.toObject(Budget.class);
-                    if (budget != null && budget.isActive()) {
-                        String budgetId = doc.getId();
-                        // Get the actual spent amount from the document
-                        double spent =
-                            doc.getDouble("spent") != null ? doc.getDouble("spent") : 0.0;
-                        BudgetWithProgress bwp = new BudgetWithProgress(budgetId, budget, spent);
-                        budgetsWithProgress.add(bwp);
-                    }
-                }
+        repository.loadDashboardData()
+            .addOnSuccessListener(data -> {
+                budgetsWithProgress = data;
                 aggregateByCategory();
-            });
+            })
+                .addOnFailureListener(e -> errorMessage.setValue(e.getMessage()));
     }
 
+//        db.collection("users").document(userId).collection("budgets").get()
+//            .addOnSuccessListener(snapshot -> {
+//                budgetsWithProgress = new ArrayList<>();
+//                for (DocumentSnapshot doc : snapshot.getDocuments()) {
+//                    Budget budget = doc.toObject(Budget.class);
+//                    if (budget != null && budget.isActive()) {
+//                        String budgetId = doc.getId();
+//                        // Get the actual spent amount from the document
+//                        double spent =
+//                            doc.getDouble("spent") != null ? doc.getDouble("spent") : 0.0;
+//                        BudgetWithProgress bwp = new BudgetWithProgress(budgetId, budget, spent);
+//                        budgetsWithProgress.add(bwp);
+//                    }
+    //  }
     private void aggregateByCategory() {
         Map<Budget.Category, Double> spentMap = new HashMap<>();
         Map<Budget.Category, Double> budgetedMap = new HashMap<>();
