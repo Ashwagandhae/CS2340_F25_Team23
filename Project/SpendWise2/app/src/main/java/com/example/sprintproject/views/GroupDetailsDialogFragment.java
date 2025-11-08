@@ -65,77 +65,75 @@ public class GroupDetailsDialogFragment extends DialogFragment {
 
         final java.util.Map<String, Double> contribMap = new java.util.HashMap<>();
 
-        // Observe memberships and ensure the creator is included for display
         viewModel.getGroupMembers(gid)
-            .observe(getViewLifecycleOwner(), (List<Membership> members) -> {
-                final java.util.List<Membership> displayMembers = new java.util.ArrayList<>();
-                if (members != null) {
-                    displayMembers.addAll(members);
-                }
+                .observe(getViewLifecycleOwner(), (List<Membership> members) -> {
+                    final java.util.List<Membership> displayMembers = new java.util.ArrayList<>();
+                    if (members != null) {
+                        displayMembers.addAll(members);
+                    }
 
-                FirebaseFirestore db = FirebaseFirestore.getInstance();
-                db.collection("groups").document(gid).get()
-                    .addOnSuccessListener(groupDoc -> {
-                        Group group = groupDoc.toObject(Group.class);
-                        String creatorEmail = group != null ? group.getCreatorEmail() : null;
+                    FirebaseFirestore db = FirebaseFirestore.getInstance();
+                    db.collection("groups").document(gid).get()
+                            .addOnSuccessListener(groupDoc -> {
+                                Group group = groupDoc.toObject(Group.class);
+                                String creatorEmail = group != null ? group.getCreatorEmail() : null;
 
-                        if (creatorEmail != null) {
-                            boolean found = false;
-                            for (Membership mm : displayMembers) {
-                                if (creatorEmail.equals(mm.getEmail())) {
-                                    found = true;
-                                    break;
+                                if (creatorEmail != null) {
+                                    boolean found = false;
+                                    for (Membership mm : displayMembers) {
+                                        if (creatorEmail.equals(mm.getEmail())) {
+                                            found = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!found) {
+                                        db.collection("users").whereEqualTo("email", creatorEmail).get()
+                                                .addOnSuccessListener(qs -> {
+                                                    String creatorUid = null;
+                                                    if (qs != null && !qs.isEmpty()) {
+                                                        creatorUid = qs.getDocuments().get(0).getId();
+                                                    }
+                                                    Membership creatorMem = new Membership();
+                                                    creatorMem.setEmail(creatorEmail);
+                                                    creatorMem.setUserId(creatorUid);
+                                                    if (group != null) {
+                                                        creatorMem.setStartDate(group.getCreatedAt());
+                                                    }
+                                                    displayMembers.add(0, creatorMem);
+                                                    memberAdapter.setMembers(displayMembers);
+                                                    computeContributionsForMembers(displayMembers, contribMap,
+                                                            memberAdapter, gid);
+                                                })
+                                                .addOnFailureListener(e -> {
+                                                    Membership creatorMem = new Membership();
+                                                    creatorMem.setEmail(creatorEmail);
+                                                    creatorMem.setUserId(null);
+                                                    if (group != null) {
+                                                        creatorMem.setStartDate(group.getCreatedAt());
+                                                    }
+                                                    displayMembers.add(0, creatorMem);
+                                                    memberAdapter.setMembers(displayMembers);
+                                                    computeContributionsForMembers(displayMembers, contribMap,
+                                                            memberAdapter, gid);
+                                                });
+                                    } else {
+                                        memberAdapter.setMembers(displayMembers);
+                                        computeContributionsForMembers(displayMembers, contribMap,
+                                                memberAdapter, gid);
+                                    }
+                                } else {
+                                    memberAdapter.setMembers(displayMembers);
+                                    computeContributionsForMembers(displayMembers, contribMap,
+                                            memberAdapter, gid);
                                 }
-                            }
-                            if (!found) {
-                                db.collection("users").whereEqualTo("email", creatorEmail).get()
-                                    .addOnSuccessListener(qs -> {
-                                        String creatorUid = null;
-                                        if (qs != null && !qs.isEmpty()) {
-                                            creatorUid = qs.getDocuments().get(0).getId();
-                                        }
-                                        Membership creatorMem = new Membership();
-                                        creatorMem.setEmail(creatorEmail);
-                                        creatorMem.setUserId(creatorUid);
-                                        if (group != null) {
-                                            creatorMem.setStartDate(group.getCreatedAt());
-                                        }
-                                        displayMembers.add(0, creatorMem);
-                                        memberAdapter.setMembers(displayMembers);
-                                        computeContributionsForMembers(displayMembers, contribMap,
-                                            memberAdapter, gid);
-                                    })
-                                    .addOnFailureListener(e -> {
-                                        Membership creatorMem = new Membership();
-                                        creatorMem.setEmail(creatorEmail);
-                                        creatorMem.setUserId(null);
-                                        if (group != null) {
-                                            creatorMem.setStartDate(group.getCreatedAt());
-                                        }
-                                        displayMembers.add(0, creatorMem);
-                                        memberAdapter.setMembers(displayMembers);
-                                        computeContributionsForMembers(displayMembers, contribMap,
-                                            memberAdapter, gid);
-                                    });
-                            } else {
+                            })
+                            .addOnFailureListener(e -> {
                                 memberAdapter.setMembers(displayMembers);
-                                computeContributionsForMembers(displayMembers, contribMap,
-                                    memberAdapter, gid);
-                            }
-                        } else {
-                            memberAdapter.setMembers(displayMembers);
-                            computeContributionsForMembers(displayMembers, contribMap,
-                                memberAdapter, gid);
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        memberAdapter.setMembers(displayMembers);
-                        computeContributionsForMembers(displayMembers, contribMap, memberAdapter,
-                            gid);
-                    });
-            });
+                                computeContributionsForMembers(displayMembers, contribMap, memberAdapter,
+                                        gid);
+                            });
+                });
 
-        // Invite/delete UI wiring (creator-only controls are shown later in group details observer)
         EditText inputEmail = view.findViewById(R.id.input_invite_email);
         Button btnInvite = view.findViewById(R.id.button_send_invite);
         Button btnDelete = view.findViewById(R.id.button_delete_group);
@@ -153,7 +151,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 inputEmail.setText("");
             } else {
                 Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT)
-                    .show();
+                        .show();
             }
         });
 
@@ -198,10 +196,8 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     windowDays = 30;
                 }
                 java.util.Date startDate = created;
-                java.util.Date endDate =
-                    new java.util.Date(createdMs + windowDays * 24L * 60L * 60L * 1000L);
-                CharSequence sStart =
-                    android.text.format.DateFormat.format("yyyy-MM-dd", startDate);
+                java.util.Date endDate = new java.util.Date(createdMs + windowDays * 24L * 60L * 60L * 1000L);
+                CharSequence sStart = android.text.format.DateFormat.format("yyyy-MM-dd", startDate);
                 CharSequence sEnd = android.text.format.DateFormat.format("yyyy-MM-dd", endDate);
                 if (tStart != null) {
                     tStart.setText(String.format("Start: %s", sStart));
@@ -223,16 +219,14 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             } catch (Exception ignored) {
             }
 
-            // tell adapter who the group owner is so it can mark the owner row
             try {
                 memberAdapter.setOwnerEmail(g.getCreatorEmail());
             } catch (Exception ignored) {
             }
 
-
             String currentEmail = FirebaseAuth.getInstance().getCurrentUser() != null
-                ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
-                : null;
+                    ? FirebaseAuth.getInstance().getCurrentUser().getEmail()
+                    : null;
             EditText input = view.findViewById(R.id.input_invite_email);
             Button inviteBtn = view.findViewById(R.id.button_send_invite);
             Button deleteBtn = view.findViewById(R.id.button_delete_group);
@@ -247,7 +241,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     String email = input.getText() != null ? input.getText().toString().trim() : "";
                     if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                         Toast.makeText(getContext(), "Enter a valid email", Toast.LENGTH_SHORT)
-                            .show();
+                                .show();
                         return;
                     }
                     viewModel.sendInvitation(gid, email);
@@ -261,7 +255,6 @@ public class GroupDetailsDialogFragment extends DialogFragment {
 
     }
 
-    // compute contribution sums for a list of members and set results on adapter
     private void computeContributionsForMembers(java.util.List<Membership> members,
                                                 java.util.Map<String, Double> contribMap,
                                                 MemberAdapter memberAdapter,
@@ -272,7 +265,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             return;
         }
         FirebaseFirestore db = FirebaseFirestore.getInstance();
-        final int[] pending = new int[] {members.size()};
+        final int[] pending = new int[] { members.size() };
         for (Membership m : members) {
             String uid = m.getUserId();
             if (uid == null) {
@@ -284,31 +277,31 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 continue;
             }
             db.collection("users").document(uid).collection("expenses")
-                .whereEqualTo("groupRef", gid)
-                .get()
-                .addOnSuccessListener(snap -> {
-                    double sum = 0.0;
-                    if (snap != null) {
-                        for (com.google.firebase.firestore.DocumentSnapshot ds : snap.getDocuments()) {
-                            Expense e = ds.toObject(Expense.class);
-                            if (e != null && e.getAmount() != null) {
-                                sum += e.getAmount();
+                    .whereEqualTo("groupRef", gid)
+                    .get()
+                    .addOnSuccessListener(snap -> {
+                        double sum = 0.0;
+                        if (snap != null) {
+                            for (com.google.firebase.firestore.DocumentSnapshot ds : snap.getDocuments()) {
+                                Expense e = ds.toObject(Expense.class);
+                                if (e != null && e.getAmount() != null) {
+                                    sum += e.getAmount();
+                                }
                             }
                         }
-                    }
-                    contribMap.put(uid, sum);
-                    pending[0]--;
-                    if (pending[0] == 0) {
-                        memberAdapter.setContributions(contribMap);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    contribMap.put(uid, 0.0);
-                    pending[0]--;
-                    if (pending[0] == 0) {
-                        memberAdapter.setContributions(contribMap);
-                    }
-                });
+                        contribMap.put(uid, sum);
+                        pending[0]--;
+                        if (pending[0] == 0) {
+                            memberAdapter.setContributions(contribMap);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        contribMap.put(uid, 0.0);
+                        pending[0]--;
+                        if (pending[0] == 0) {
+                            memberAdapter.setContributions(contribMap);
+                        }
+                    });
         }
     }
 
@@ -332,7 +325,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 int width = (int) (dm.widthPixels * 0.90);
                 dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
                 dialog.getWindow().setBackgroundDrawable(
-                    new ColorDrawable(getResources().getColor(R.color.colorBackground)));
+                        new ColorDrawable(getResources().getColor(R.color.colorBackground)));
             }
         }
     }
