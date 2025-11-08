@@ -13,22 +13,19 @@ import java.util.List;
 public class BudgetsViewModel extends ViewModel {
     private final BudgetsModel repository;
     private final LiveData<List<Budget>> budgets;
-    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress =
-            new MutableLiveData<>();
+    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress = new MutableLiveData<>();
 
     public BudgetsViewModel() {
         repository = new BudgetsModel();
         budgets = repository.getBudgets();
         repository.createSampleBudgetsIfEmpty();
-        repository.observeBudgetsWithProgress(budgetsWithProgress); // now reactive
+        repository.observeBudgetsWithProgress(budgetsWithProgress);
     }
-
 
     public LiveData<List<Budget>> getBudgets() {
         return budgets;
     }
 
-    // Preferred method: pass a fully constructed Budget object
     public LiveData<Boolean> addBudget(Budget budget) {
         return repository.addBudget(budget);
     }

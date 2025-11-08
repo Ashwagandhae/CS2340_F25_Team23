@@ -18,7 +18,7 @@ import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 import java.util.List;
 
-public class            BudgetsView extends Fragment {
+public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
 
     public BudgetsView() {
@@ -26,7 +26,7 @@ public class            BudgetsView extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+            Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
 
@@ -58,25 +58,70 @@ public class            BudgetsView extends Fragment {
                                     }
                                 });
                     }
+
                     @Override
                     public void onTwoOfThreeClick(BudgetWithProgress budget) {
                         TwoOfThreeDialog dialog = new TwoOfThreeDialog(budget);
                         dialog.show(getParentFragmentManager(), "twoOfThreeDialog");
                     }
-                }
-        );
-
+                });
 
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // Observe budgets with progress
-        // Sort newest first (assuming Budget has creation date)
         viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), adapter::setBudgets);
+
+        androidx.recyclerview.widget.RecyclerView groupsRv = view.findViewById(R.id.groupsRecyclerView);
+        GroupsAdapter groupsAdapter = new GroupsAdapter();
+        groupsRv.setAdapter(groupsAdapter);
+        groupsRv.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new ViewModelProvider(this)
+                .get(com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
+        com.example.sprintproject.viewmodels.ExpenseLogViewModel expVm = new ViewModelProvider(requireActivity())
+                .get(com.example.sprintproject.viewmodels.ExpenseLogViewModel.class);
+
+        final java.util.List<com.example.sprintproject.models.Group> latestGroups = new java.util.ArrayList<>();
+        final java.util.List<com.example.sprintproject.models.Expense> latestExpenses = new java.util.ArrayList<>();
+
+        java.util.function.Supplier<Void> recompute = () -> {
+            java.util.List<com.example.sprintproject.models.GroupProgress> out = new java.util.ArrayList<>();
+            for (com.example.sprintproject.models.Group g : latestGroups) {
+                double sum = 0.0;
+                for (com.example.sprintproject.models.Expense e : latestExpenses) {
+                    if (e != null && e.getGroupRef() != null && e.getGroupRef().equals(g.getId())) {
+                        Double a = e.getAmount();
+                        if (a != null)
+                            sum += a;
+                    }
+                }
+                double fraction = 0.0;
+                double goal = g.getGoalAmount();
+                if (goal > 0.0) {
+                    fraction = Math.min(1.0, sum / goal);
+                }
+                out.add(new com.example.sprintproject.models.GroupProgress(g, sum, fraction));
+            }
+            groupsAdapter.setGroups(out);
+            return null;
+        };
+
+        scVm.getUserGroups().observe(getViewLifecycleOwner(), groups -> {
+            latestGroups.clear();
+            if (groups != null)
+                latestGroups.addAll(groups);
+            recompute.get();
+        });
+
+        expVm.getExpense().observe(getViewLifecycleOwner(), expenses -> {
+            latestExpenses.clear();
+            if (expenses != null)
+                latestExpenses.addAll(expenses);
+            recompute.get();
+        });
 
         return view;
     }
-
 
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
@@ -86,7 +131,5 @@ public class            BudgetsView extends Fragment {
     public BudgetsViewModel getViewModel() {
         return viewModel;
     }
-
-
 
 }

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="@color/colorBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create Savings Circle"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTextPrimary"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/input_group_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Group name"
+            android:textColorHint="@color/colorTextPrimary"
+
+            android:textColor="@color/colorTextPrimary"
+            android:inputType="textPersonName" />
+
+        <EditText
+            android:id="@+id/input_challenge_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Challenge title"
+            android:textColorHint="@color/colorTextPrimary"
+
+            android:textColor="@color/colorTextPrimary"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/input_goal_amount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Goal amount"
+            android:textColor="@color/colorTextPrimary"
+            android:textColorHint="@color/colorTextPrimary"
+
+
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Frequency"
+            android:textColor="@color/colorTextPrimary"
+            android:layout_marginTop="8dp" />
+
+        <Spinner
+            android:id="@+id/spinner_frequency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/input_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Optional notes"
+            android:inputType="textMultiLine"
+            android:textColor="@color/colorTextPrimary"
+            android:textColorHint="@color/colorTextPrimary"
+            android:minLines="2"
+            android:maxLines="5" />
+
+        <Button
+            android:id="@+id/button_submit_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/colorPrimary"
+            android:textColor="@color/colorTextPrimary" />
+
+    </LinearLayout>
+
+</ScrollView>

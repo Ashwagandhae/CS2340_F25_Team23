@@ -17,6 +17,15 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.sprintproject.R;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.charts.PieChart;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.data.PieData;
+import com.github.mikephil.charting.data.PieDataSet;
+import com.github.mikephil.charting.data.PieEntry;
+import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.text.NumberFormat;
 import java.util.Calendar;
@@ -31,13 +40,15 @@ public class DashboardView extends Fragment {
     private TextView totalBudgetText;
     private TextView[] categorySpentTexts;
     private TextView[] categoryRemainingTexts;
+    private PieChart pieChart;
+    private LineChart lineChart;
 
     public DashboardView() {
     }
 
     @Override
     public View onCreateView(
-        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.dashboard_fragment, container, false);
         return view;
     }
@@ -51,19 +62,21 @@ public class DashboardView extends Fragment {
         calendarBtn = view.findViewById(R.id.dateSelector);
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
-        // Initialize views
         totalBudgetText = view.findViewById(R.id.totalBudgetText);
+        pieChart = view.findViewById(R.id.pieChart);
+        lineChart = view.findViewById(R.id.lineChart);
         initializeCategoryViews(view);
 
-        // Observe dashboard data
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
-            this::updateTotalBudget);
+                this::updateTotalBudget);
         viewModel.getSpentByCategory()
-            .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
+                .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
         viewModel.getRemainingByCategory()
-            .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+                .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
 
-        // Load dashboard data
+        viewModel.getPieData().observe(getViewLifecycleOwner(), this::renderPieChart);
+        viewModel.getSpendingByDay().observe(getViewLifecycleOwner(), this::renderLineChart);
+
         viewModel.loadDashboardData();
 
         //DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
@@ -81,23 +94,66 @@ public class DashboardView extends Fragment {
         logOutButton.setOnClickListener(v -> viewModel.logout());
     }
 
+    private void renderPieChart(java.util.Map<String, Double> map) {
+        if (map == null || map.isEmpty()) {
+            pieChart.clear();
+            return;
+        }
+        java.util.List<PieEntry> entries = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, Double> e : map.entrySet()) {
+            entries.add(new PieEntry(e.getValue().floatValue(), e.getKey()));
+        }
+        PieDataSet set = new PieDataSet(entries, "Spend by Category");
+        set.setColors(ColorTemplate.MATERIAL_COLORS);
+        set.setValueTextSize(12f);
+        PieData data = new PieData(set);
+        pieChart.setData(data);
+        pieChart.getDescription().setEnabled(false);
+        pieChart.setCenterText("Category Spend");
+        pieChart.animateY(300);
+        pieChart.invalidate();
+    }
+
+    private void renderLineChart(java.util.Map<Long, Double> dayMap) {
+        if (dayMap == null || dayMap.isEmpty()) {
+            lineChart.clear();
+            return;
+        }
+        java.util.List<Entry> entries = new java.util.ArrayList<>();
+        // sort keys (day timestamps) ascending
+        java.util.List<Long> days = new java.util.ArrayList<>(dayMap.keySet());
+        java.util.Collections.sort(days);
+        int i = 0;
+        for (Long d : days) {
+            // x value: index (0..n-1), y value: amount
+            entries.add(new Entry(i++, dayMap.get(d).floatValue()));
+        }
+        LineDataSet ds = new LineDataSet(entries, "Spending (last 30 days)");
+        ds.setColor(getResources().getColor(R.color.colorPrimary));
+        ds.setValueTextSize(10f);
+        LineData ld = new LineData(ds);
+        lineChart.setData(ld);
+        lineChart.getDescription().setEnabled(false);
+        lineChart.animateX(300);
+        lineChart.invalidate();
+    }
+
     private void initializeCategoryViews(View view) {
-        // Initialize arrays for category text views
-        // You'll need to add these TextViews to your layout XML
+
         categorySpentTexts = new TextView[] {
-            view.findViewById(R.id.foodSpentText),
-            view.findViewById(R.id.transportationSpentText),
-            view.findViewById(R.id.entertainmentSpentText),
-            view.findViewById(R.id.utilitiesSpentText),
-            view.findViewById(R.id.otherSpentText)
+                view.findViewById(R.id.foodSpentText),
+                view.findViewById(R.id.transportationSpentText),
+                view.findViewById(R.id.entertainmentSpentText),
+                view.findViewById(R.id.utilitiesSpentText),
+                view.findViewById(R.id.otherSpentText)
         };
 
         categoryRemainingTexts = new TextView[] {
-            view.findViewById(R.id.foodRemainingText),
-            view.findViewById(R.id.transportationRemainingText),
-            view.findViewById(R.id.entertainmentRemainingText),
-            view.findViewById(R.id.utilitiesRemainingText),
-            view.findViewById(R.id.otherRemainingText)
+                view.findViewById(R.id.foodRemainingText),
+                view.findViewById(R.id.transportationRemainingText),
+                view.findViewById(R.id.entertainmentRemainingText),
+                view.findViewById(R.id.utilitiesRemainingText),
+                view.findViewById(R.id.otherRemainingText)
         };
     }
 
@@ -116,10 +172,9 @@ public class DashboardView extends Fragment {
                 String spentText = "Spent: " + format.format(spent);
                 categorySpentTexts[i].setText(spentText);
 
-                // Set color based on amount
                 if (spent > 0) {
                     categorySpentTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorExpense));
+                            getResources().getColor(R.color.colorExpense));
                 }
             }
         }
@@ -135,13 +190,12 @@ public class DashboardView extends Fragment {
                 String remainingText = "Remaining: " + format.format(remaining);
                 categoryRemainingTexts[i].setText(remainingText);
 
-                // Set color based on amount
                 if (remaining < 0) {
                     categoryRemainingTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorNegative));
+                            getResources().getColor(R.color.colorNegative));
                 } else {
                     categoryRemainingTexts[i].setTextColor(
-                        getResources().getColor(R.color.colorPositive));
+                            getResources().getColor(R.color.colorPositive));
                 }
             }
         }
@@ -153,24 +207,22 @@ public class DashboardView extends Fragment {
         int day = currentDate.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-            requireContext(),
-            new DatePickerDialog.OnDateSetListener() {
-                @Override
-                public void onDateSet(DatePicker view, int selectedYear,
-                                      int selectedMonth, int selectedDay) {
-                    currentDate.set(Calendar.YEAR, selectedYear);
-                    currentDate.set(Calendar.MONTH, selectedMonth);
-                    currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
+                requireContext(),
+                new DatePickerDialog.OnDateSetListener() {
+                    @Override
+                    public void onDateSet(DatePicker view, int selectedYear,
+                                          int selectedMonth, int selectedDay) {
+                        currentDate.set(Calendar.YEAR, selectedYear);
+                        currentDate.set(Calendar.MONTH, selectedMonth);
+                        currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
 
-                    Date selectedDate = currentDate.getTime();
-                    viewModel.setDate(selectedDate);
-                }
-            },
-            year,
-            month,
-            day
-        );
-
+                        Date selectedDate = currentDate.getTime();
+                        viewModel.setDate(selectedDate);
+                    }
+                },
+                year,
+                month,
+                day);
 
         datePickerDialog.show();
     }

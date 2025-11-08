@@ -28,6 +28,58 @@ public class SavingsCirclesView extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // Open CreateGroupActivity when user taps the create button
+        View createBtn = view.findViewById(R.id.button_create_group);
+        if (createBtn != null) {
+            createBtn.setOnClickListener(v -> {
+                startActivity(new android.content.Intent(getContext(), CreateGroupActivity.class));
+            });
+        }
+
+        androidx.recyclerview.widget.RecyclerView rv = view.findViewById(R.id.groups_recycler_view);
+        if (rv != null) {
+            final GroupAdapter adapter = new GroupAdapter();
+            rv.setAdapter(adapter);
+            rv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
+
+            adapter.setOnItemClickListener(group -> {
+                // open dialog
+                String gid = group.getId();
+                if (gid != null) {
+                    GroupDetailsDialogFragment dialog = GroupDetailsDialogFragment.newInstance(gid);
+                    dialog.show(getParentFragmentManager(), "group_details");
+                }
+            });
+
+            viewModel.getUserGroups().observe(getViewLifecycleOwner(), groups -> {
+                adapter.setGroups(groups);
+            });
+        }
+
+        // Invitations list
+        androidx.recyclerview.widget.RecyclerView invRv = view.findViewById(R.id.invitations_recycler_view);
+        if (invRv != null) {
+            final InvitationAdapter invAdapter = new InvitationAdapter();
+            invRv.setAdapter(invAdapter);
+            invRv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
+
+            invAdapter.setListener(new InvitationAdapter.Listener() {
+                @Override
+                public void onAccept(com.example.sprintproject.models.Invitation invitation) {
+                    // call ViewModel to accept (requires groupId and invitation id)
+                    viewModel.acceptInvitation(invitation.getGroupId(), invitation.getId());
+                }
+
+                @Override
+                public void onDecline(com.example.sprintproject.models.Invitation invitation) {
+                    viewModel.declineInvitation(invitation.getGroupId(), invitation.getId());
+                }
+            });
+
+            viewModel.getInvitations().observe(getViewLifecycleOwner(), invitations -> {
+                invAdapter.setInvitations(invitations);
+            });
+        }
     }
 
 }

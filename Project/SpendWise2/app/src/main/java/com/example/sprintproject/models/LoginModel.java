@@ -9,12 +9,12 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class LoginModel {
     private final MutableLiveData<Boolean> loginFailedLiveData;
-    //private Application application;
+
     private final FirebaseAuth mAuth;
     private final MutableLiveData<FirebaseUser> userMutableLiveData;
 
     public LoginModel() {
-        // this.application = application;
+
         userMutableLiveData = new MutableLiveData<>();
         mAuth = FirebaseAuth.getInstance();
         loginFailedLiveData = new MutableLiveData<>();
@@ -27,21 +27,21 @@ public class LoginModel {
 
     public void userlogin(String email, String password) {
         mAuth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener((Task<AuthResult> task) -> {
+                .addOnCompleteListener((Task<AuthResult> task) -> {
 
-                if (task.isSuccessful()) {
-                    userMutableLiveData.postValue(mAuth.getCurrentUser());
-                } else {
-                    loginFailedLiveData.postValue(true);
-                }
-            });
+                    if (task.isSuccessful()) {
+                        userMutableLiveData.postValue(mAuth.getCurrentUser());
+                    } else {
+                        loginFailedLiveData.postValue(true);
+                    }
+                });
     }
 
     public MutableLiveData<FirebaseUser> getUserMutableLiveData() {
         return userMutableLiveData;
     }
 
-    public MutableLiveData<Boolean> getLoginFailedLiveData() { // <— getter
+    public MutableLiveData<Boolean> getLoginFailedLiveData() {
         return loginFailedLiveData;
     }
 }

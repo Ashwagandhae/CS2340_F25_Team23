@@ -33,23 +33,22 @@ public class ExpenseLogModel {
     }
 
     public static synchronized ExpenseLogModel getInstance() {
-        // Re-create instance if user logs out or changes
+
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (instance == null) {
             instance = new ExpenseLogModel();
         } else if (currentUser == null && instance.userId != null) {
-            instance = new ExpenseLogModel(); // User logged out
+            instance = new ExpenseLogModel();
         } else if (currentUser != null && !currentUser.getUid().equals(instance.userId)) {
-            instance = new ExpenseLogModel(); // Different user logged in
+            instance = new ExpenseLogModel();
         }
         return instance;
     }
 
     private CollectionReference expensesRef() {
-        return db.collection("users").document(userId).collection("expense");
+        return db.collection("users").document(userId).collection("expenses");
     }
 
-    // ---- Expenses ----
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> live = new MutableLiveData<>();
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
@@ -62,7 +61,8 @@ public class ExpenseLogModel {
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         Expense e = d.toObject(Expense.class);
                         if (e != null) {
-                            e.setId(d.getId()); items.add(e);
+                            e.setId(d.getId());
+                            items.add(e);
                         }
                     }
                     live.setValue(items);
@@ -78,7 +78,6 @@ public class ExpenseLogModel {
         return result;
     }
 
-    // Seed demo
     public void seedIfEmpty() {
         expensesRef()
                 .get()
@@ -91,8 +90,7 @@ public class ExpenseLogModel {
                                 Budget.Category.FOOD,
                                 "Food @ Tech Square",
                                 today,
-                                null
-                        );
+                                null);
 
                         Expense marta = new Expense(
                                 "MARTA",
@@ -100,8 +98,7 @@ public class ExpenseLogModel {
                                 Budget.Category.TRANSPORTATION,
                                 "Midtown → Campus",
                                 today,
-                                null
-                        );
+                                null);
                         expensesRef().add(lunch);
                         expensesRef().add(marta);
                     }
