@@ -17,15 +17,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.sprintproject.R;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
-import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.charts.PieChart;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.LineDataSet;
-import com.github.mikephil.charting.data.PieData;
-import com.github.mikephil.charting.data.PieDataSet;
-import com.github.mikephil.charting.data.PieEntry;
-import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.text.NumberFormat;
 import java.util.Calendar;
@@ -40,8 +31,6 @@ public class DashboardView extends Fragment {
     private TextView totalBudgetText;
     private TextView[] categorySpentTexts;
     private TextView[] categoryRemainingTexts;
-    private PieChart pieChart;
-    private LineChart lineChart;
 
     public DashboardView() {
     }
@@ -63,8 +52,6 @@ public class DashboardView extends Fragment {
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
         totalBudgetText = view.findViewById(R.id.totalBudgetText);
-        pieChart = view.findViewById(R.id.pieChart);
-        lineChart = view.findViewById(R.id.lineChart);
         initializeCategoryViews(view);
 
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
@@ -73,9 +60,6 @@ public class DashboardView extends Fragment {
                 .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
         viewModel.getRemainingByCategory()
                 .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
-
-        viewModel.getPieData().observe(getViewLifecycleOwner(), this::renderPieChart);
-        viewModel.getSpendingByDay().observe(getViewLifecycleOwner(), this::renderLineChart);
 
         viewModel.loadDashboardData();
 
@@ -92,50 +76,6 @@ public class DashboardView extends Fragment {
         });
 
         logOutButton.setOnClickListener(v -> viewModel.logout());
-    }
-
-    private void renderPieChart(java.util.Map<String, Double> map) {
-        if (map == null || map.isEmpty()) {
-            pieChart.clear();
-            return;
-        }
-        java.util.List<PieEntry> entries = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, Double> e : map.entrySet()) {
-            entries.add(new PieEntry(e.getValue().floatValue(), e.getKey()));
-        }
-        PieDataSet set = new PieDataSet(entries, "Spend by Category");
-        set.setColors(ColorTemplate.MATERIAL_COLORS);
-        set.setValueTextSize(12f);
-        PieData data = new PieData(set);
-        pieChart.setData(data);
-        pieChart.getDescription().setEnabled(false);
-        pieChart.setCenterText("Category Spend");
-        pieChart.animateY(300);
-        pieChart.invalidate();
-    }
-
-    private void renderLineChart(java.util.Map<Long, Double> dayMap) {
-        if (dayMap == null || dayMap.isEmpty()) {
-            lineChart.clear();
-            return;
-        }
-        java.util.List<Entry> entries = new java.util.ArrayList<>();
-        // sort keys (day timestamps) ascending
-        java.util.List<Long> days = new java.util.ArrayList<>(dayMap.keySet());
-        java.util.Collections.sort(days);
-        int i = 0;
-        for (Long d : days) {
-            // x value: index (0..n-1), y value: amount
-            entries.add(new Entry(i++, dayMap.get(d).floatValue()));
-        }
-        LineDataSet ds = new LineDataSet(entries, "Spending (last 30 days)");
-        ds.setColor(getResources().getColor(R.color.colorPrimary));
-        ds.setValueTextSize(10f);
-        LineData ld = new LineData(ds);
-        lineChart.setData(ld);
-        lineChart.getDescription().setEnabled(false);
-        lineChart.animateX(300);
-        lineChart.invalidate();
     }
 
     private void initializeCategoryViews(View view) {

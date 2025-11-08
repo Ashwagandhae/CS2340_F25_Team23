@@ -34,8 +34,10 @@ public class SavingsCirclesViewModel extends ViewModel {
         this.invitations = model.observeInvitationsForCurrentUser();
         this.userGroups = model.observeUserGroups();
 
+        // default strategy: sort by createdAt (newest first)
         this.sortStrategy = new SortByCreatedAtStrategy();
 
+        // apply sorting whenever the underlying groups list changes
         sortedUserGroups.addSource(userGroups, new Observer<List<com.example.sprintproject.models.Group>>() {
             @Override
             public void onChanged(List<com.example.sprintproject.models.Group> groups) {
@@ -57,7 +59,7 @@ public class SavingsCirclesViewModel extends ViewModel {
      */
     public void setGroupSortStrategy(GroupSortStrategy strategy) {
         this.sortStrategy = strategy;
-
+        // re-evaluate the most recent source value
         List<com.example.sprintproject.models.Group> current = userGroups instanceof LiveData ? userGroups.getValue()
                 : null;
         if (strategy != null) {
