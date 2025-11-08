@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -12,7 +13,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Budget;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -22,6 +26,9 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         super(DIFF);
         setHasStableIds(true);
     }
+
+    private static final SimpleDateFormat DATE_FMT =
+            new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
     @Override public long getItemId(int position) {
         Expense it = getItem(position);
@@ -42,6 +49,20 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         h.tvTitle.setText(e.getName() != null ? e.getName() : "");
         double amt = e.getAmount() != null ? e.getAmount() : 0.0;
         h.tvAmount.setText(String.format(Locale.US, "$%.2f", amt));
+        // category: enum -> nice text
+        h.tvCategory.setText(prettyCategory(e.getCategory()));
+
+        // date: format yyyy-MM-dd, fallback if null
+        Date d = e.getDate();
+        h.tvDate.setText(d != null ? DATE_FMT.format(d) : "—");
+        tintStatus(h.statusIndicator, e.getCategory());
+    }
+
+    private static String prettyCategory(Budget.Category cat) {
+        if (cat == null) return "OTHER";
+        // FOOD -> Food, TRANSPORTATION -> Transportation
+        String s = cat.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
 
@@ -63,10 +84,16 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
     static class VH extends RecyclerView.ViewHolder {
         private TextView tvTitle;
         private TextView tvAmount;
+        private TextView tvCategory;
+        private TextView tvDate;
+        private View statusIndicator;
         VH(@NonNull View itemView) {
             super(itemView);
-            tvTitle  = itemView.findViewById(R.id.tvTitle);
-            tvAmount = itemView.findViewById(R.id.tvAmount);
+            tvTitle    = itemView.findViewById(R.id.tvTitle);
+            tvAmount   = itemView.findViewById(R.id.tvAmount);
+            tvCategory = itemView.findViewById(R.id.tvCategory);
+            tvDate     = itemView.findViewById(R.id.tvDate);
+            statusIndicator = itemView.findViewById(R.id.statusIndicator);
         }
 
         public TextView getTvTitle() {
@@ -85,4 +112,17 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
             this.tvTitle = tvTitle;
         }
     }
+
+    private void tintStatus(View v, Budget.Category cat) {
+        @ColorInt int color;
+        switch (cat == null ? Budget.Category.OTHER : cat) {
+            case FOOD:          color = 0xFFE57373; break;
+            case TRANSPORTATION:color = 0xFF64B5F6; break;
+            case ENTERTAINMENT: color = 0xFFFFB74D; break;
+            case UTILITIES:     color = 0xFF81C784; break;
+            default:            color = 0xFFBDBDBD;
+        }
+        v.setBackgroundColor(color);
+    }
+
 }
