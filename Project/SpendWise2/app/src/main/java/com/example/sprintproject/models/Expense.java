@@ -1,5 +1,6 @@
-package com.example.sprintproject.objects;
+package com.example.sprintproject.models;
 
+import com.example.sprintproject.objects.Budget;
 import com.google.firebase.firestore.Exclude;
 import com.google.firebase.firestore.ServerTimestamp;
 

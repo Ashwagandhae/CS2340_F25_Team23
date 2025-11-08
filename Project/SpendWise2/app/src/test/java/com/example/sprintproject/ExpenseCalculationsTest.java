@@ -11,7 +11,7 @@ import org.junit.Test;
 import java.util.Calendar;
 import java.util.Date;
 
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.Expense;
 import com.example.sprintproject.objects.Budget;
 
 public class ExpenseCalculationsTest {

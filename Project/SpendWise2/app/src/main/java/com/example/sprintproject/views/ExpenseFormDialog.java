@@ -10,7 +10,7 @@ import android.widget.Toast;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.Expense;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
