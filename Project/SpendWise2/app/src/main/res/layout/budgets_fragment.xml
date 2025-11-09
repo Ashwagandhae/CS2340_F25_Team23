@@ -26,7 +26,7 @@
             android:textColor="@color/colorTextPrimary"
             android:layout_marginTop="4dp" />
 
-        <Button
+        <android.widget.Button
             android:id="@+id/addBudgetButton"
             android:layout_width="56dp"
             android:layout_height="56dp"

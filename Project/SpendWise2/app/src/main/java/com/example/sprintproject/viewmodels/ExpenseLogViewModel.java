@@ -26,5 +26,8 @@ public class ExpenseLogViewModel extends ViewModel {
         return expense;
     }
 
+    public LiveData<Boolean> deleteExpense(Expense expense) {
+        return expenseLogModel.deleteExpense(expense);
+    }
 
 }

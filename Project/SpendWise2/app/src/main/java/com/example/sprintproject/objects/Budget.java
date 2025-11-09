@@ -110,6 +110,11 @@ public class Budget {
         return spentToDate + remaining;
     }
 
+    public void addExpense(double amount) {
+        this.calculatedSpentToDate += amount;
+        this.remaining = calcRemaining(this.totalAmount, this.calculatedSpentToDate);
+    }
+
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
     }
