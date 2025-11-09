@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,17 +9,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Group;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> {
 
-    private final List<Group> groups = new ArrayList<>();
+    private final List<AppDateManager.Group> groups = new ArrayList<>();
     private OnItemClickListener listener;
 
-    public void setGroups(List<Group> newGroups) {
+    public void setGroups(List<AppDateManager.Group> newGroups) {
         groups.clear();
         if (newGroups != null) {
             groups.addAll(newGroups);
@@ -32,7 +32,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
     }
 
     public interface OnItemClickListener {
-        void onItemClick(Group group);
+        void onItemClick(AppDateManager.Group group);
     }
 
     @NonNull
@@ -44,7 +44,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Group g = groups.get(position);
+        AppDateManager.Group g = groups.get(position);
         holder.title.setText(g.getGroupName() != null ? g.getGroupName() : "(no title)");
 
         if (holder.amount != null) {

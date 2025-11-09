@@ -1,6 +1,6 @@
 package com.example.sprintproject.viewmodels;
 
-import com.example.sprintproject.models.Group;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,14 +11,14 @@ import java.util.List;
 
 public class SortByCreatedAtStrategy implements GroupSortStrategy {
     @Override
-    public List<Group> sort(List<Group> groups) {
+    public List<AppDateManager.Group> sort(List<AppDateManager.Group> groups) {
         if (groups == null) {
             return null;
         }
-        List<Group> copy = new ArrayList<>(groups);
-        Collections.sort(copy, new Comparator<Group>() {
+        List<AppDateManager.Group> copy = new ArrayList<>(groups);
+        Collections.sort(copy, new Comparator<AppDateManager.Group>() {
             @Override
-            public int compare(Group g1, Group g2) {
+            public int compare(AppDateManager.Group g1, AppDateManager.Group g2) {
                 Date d1 = g1 == null ? null : g1.getCreatedAt();
                 Date d2 = g2 == null ? null : g2.getCreatedAt();
                 if (d1 == null && d2 == null) {

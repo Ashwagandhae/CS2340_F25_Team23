@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.objects.Budget;
 
 import java.text.SimpleDateFormat;

@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,6 +15,7 @@ import androidx.fragment.app.DialogFragment;
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.views.BudgetsView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 

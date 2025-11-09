@@ -1,6 +1,6 @@
 package com.example.sprintproject.viewmodels;
 
-import com.example.sprintproject.models.Group;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,14 +9,14 @@ import java.util.List;
 
 public class SortByTitleStrategy implements GroupSortStrategy {
     @Override
-    public List<Group> sort(List<Group> groups) {
+    public List<AppDateManager.Group> sort(List<AppDateManager.Group> groups) {
         if (groups == null) {
             return null;
         }
-        List<Group> copy = new ArrayList<>(groups);
-        Collections.sort(copy, new Comparator<Group>() {
+        List<AppDateManager.Group> copy = new ArrayList<>(groups);
+        Collections.sort(copy, new Comparator<AppDateManager.Group>() {
             @Override
-            public int compare(Group g1, Group g2) {
+            public int compare(AppDateManager.Group g1, AppDateManager.Group g2) {
                 String a = g1 == null || g1.getGroupName() == null ? "" : g1.getGroupName();
                 String b = g2 == null || g2.getGroupName() == null ? "" : g2.getGroupName();
                 return a.compareToIgnoreCase(b);

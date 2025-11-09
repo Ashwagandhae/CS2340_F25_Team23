@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.adapters.ExpenseLogAdapter;
+import com.example.sprintproject.dialogs.ExpenseFormDialog;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
 public class ExpenseLogView extends Fragment {

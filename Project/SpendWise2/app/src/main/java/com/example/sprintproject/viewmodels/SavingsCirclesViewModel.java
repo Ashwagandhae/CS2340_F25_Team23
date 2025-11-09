@@ -6,8 +6,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.models.Group;
-import com.example.sprintproject.models.Invitation;
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Invitation;
 import com.example.sprintproject.models.SavingsCirclesModel;
 
 import java.util.List;
@@ -20,8 +20,8 @@ public class SavingsCirclesViewModel extends ViewModel {
     private final SavingsCirclesModel model;
 
     private LiveData<List<Invitation>> invitations;
-    private LiveData<List<com.example.sprintproject.models.Group>> userGroups;
-    private MediatorLiveData<List<com.example.sprintproject.models.Group>> sortedUserGroups = new MediatorLiveData<>();
+    private LiveData<List<AppDateManager.Group>> userGroups;
+    private MediatorLiveData<List<AppDateManager.Group>> sortedUserGroups = new MediatorLiveData<>();
     private GroupSortStrategy sortStrategy;
     private MutableLiveData<Boolean> createResult = new MutableLiveData<>();
     private MutableLiveData<Boolean> sendInviteResult = new MutableLiveData<>();
@@ -36,9 +36,9 @@ public class SavingsCirclesViewModel extends ViewModel {
 
         this.sortStrategy = new SortByCreatedAtStrategy();
 
-        sortedUserGroups.addSource(userGroups, new Observer<List<com.example.sprintproject.models.Group>>() {
+        sortedUserGroups.addSource(userGroups, new Observer<List<AppDateManager.Group>>() {
             @Override
-            public void onChanged(List<com.example.sprintproject.models.Group> groups) {
+            public void onChanged(List<AppDateManager.Group> groups) {
                 if (sortStrategy != null) {
                     sortedUserGroups.setValue(sortStrategy.sort(groups));
                 } else {
@@ -48,7 +48,7 @@ public class SavingsCirclesViewModel extends ViewModel {
         });
     }
 
-    public LiveData<List<com.example.sprintproject.models.Group>> getUserGroups() {
+    public LiveData<List<AppDateManager.Group>> getUserGroups() {
         return sortedUserGroups;
     }
 
@@ -58,7 +58,7 @@ public class SavingsCirclesViewModel extends ViewModel {
     public void setGroupSortStrategy(GroupSortStrategy strategy) {
         this.sortStrategy = strategy;
 
-        List<com.example.sprintproject.models.Group> current = userGroups instanceof LiveData ? userGroups.getValue()
+        List<AppDateManager.Group> current = userGroups instanceof LiveData ? userGroups.getValue()
                 : null;
         if (strategy != null) {
             sortedUserGroups.setValue(strategy.sort(current));
@@ -67,7 +67,7 @@ public class SavingsCirclesViewModel extends ViewModel {
         }
     }
 
-    public LiveData<com.example.sprintproject.models.Group> getGroupDetails(String groupId) {
+    public LiveData<AppDateManager.Group> getGroupDetails(String groupId) {
         return model.observeGroupDetails(groupId);
     }
 
@@ -99,7 +99,7 @@ public class SavingsCirclesViewModel extends ViewModel {
         return deleteResult;
     }
 
-    public void createGroup(Group group) {
+    public void createGroup(AppDateManager.Group group) {
         model.createGroup(group).observeForever(success -> createResult.setValue(success));
     }
 

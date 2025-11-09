@@ -3,12 +3,13 @@ package com.example.sprintproject.models;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Invitation;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -30,7 +31,7 @@ public class SavingsCirclesModel {
         }
     }
 
-    public LiveData<Boolean> createGroup(Group group) {
+    public LiveData<Boolean> createGroup(AppDateManager.Group group) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
         if (group == null || group.getGroupName() == null || group.getGroupName().isEmpty()) {
@@ -141,8 +142,8 @@ public class SavingsCirclesModel {
      * This listens to `users/{uid}/groups` and resolves each referenced group
      * document if needed.
      */
-    public LiveData<List<Group>> observeUserGroups() {
-        MutableLiveData<List<Group>> result = new MutableLiveData<>();
+    public LiveData<List<AppDateManager.Group>> observeUserGroups() {
+        MutableLiveData<List<AppDateManager.Group>> result = new MutableLiveData<>();
 
         db.collection("users")
                 .document(currentUser.getUid())
@@ -154,7 +155,7 @@ public class SavingsCirclesModel {
                     }
 
                     List<DocumentSnapshot> docs = snapshot.getDocuments();
-                    List<Group> groups = new ArrayList<>();
+                    List<AppDateManager.Group> groups = new ArrayList<>();
 
                     final int[] pending = new int[] { 0 };
 
@@ -164,7 +165,7 @@ public class SavingsCirclesModel {
                         String gid = d.getId();
                         db.collection("groups").document(gid).get()
                                 .addOnSuccessListener(doc -> {
-                                    Group fetched = doc.toObject(Group.class);
+                                    AppDateManager.Group fetched = doc.toObject(AppDateManager.Group.class);
                                     if (fetched != null) {
                                         fetched.setId(doc.getId());
                                         groups.add(fetched);
@@ -193,8 +194,8 @@ public class SavingsCirclesModel {
     /**
      * Observe a single group's document for real-time changes.
      */
-    public LiveData<Group> observeGroupDetails(String groupId) {
-        MutableLiveData<Group> result = new MutableLiveData<>();
+    public LiveData<AppDateManager.Group> observeGroupDetails(String groupId) {
+        MutableLiveData<AppDateManager.Group> result = new MutableLiveData<>();
         if (groupId == null) {
             result.setValue(null);
             return result;
@@ -206,7 +207,7 @@ public class SavingsCirclesModel {
                         result.setValue(null);
                         return;
                     }
-                    Group g = snapshot.toObject(Group.class);
+                    AppDateManager.Group g = snapshot.toObject(AppDateManager.Group.class);
                     if (g != null)
                         g.setId(snapshot.getId());
                     result.setValue(g);
@@ -347,7 +348,7 @@ public class SavingsCirclesModel {
 
         db.collection("groups").document(groupId).get()
                 .addOnSuccessListener(doc -> {
-                    Group group = doc.toObject(Group.class);
+                    AppDateManager.Group group = doc.toObject(AppDateManager.Group.class);
                     if (group == null || group.getCreatorEmail() == null) {
                         result.setValue(false);
                         return;
