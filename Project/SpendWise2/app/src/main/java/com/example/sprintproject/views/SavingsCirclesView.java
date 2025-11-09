@@ -58,6 +58,7 @@ public class SavingsCirclesView extends Fragment {
 
         // Invitations list
         androidx.recyclerview.widget.RecyclerView invRv = view.findViewById(R.id.invitations_recycler_view);
+        final android.view.View invEmpty = view.findViewById(R.id.invitations_empty);
         if (invRv != null) {
             final InvitationAdapter invAdapter = new InvitationAdapter();
             invRv.setAdapter(invAdapter);
@@ -77,6 +78,10 @@ public class SavingsCirclesView extends Fragment {
             });
 
             viewModel.getInvitations().observe(getViewLifecycleOwner(), invitations -> {
+                boolean empty = (invitations == null || invitations.isEmpty());
+                if (invEmpty != null)
+                    invEmpty.setVisibility(empty ? android.view.View.VISIBLE : android.view.View.GONE);
+                invRv.setVisibility(empty ? android.view.View.GONE : android.view.View.VISIBLE);
                 invAdapter.setInvitations(invitations);
             });
         }
