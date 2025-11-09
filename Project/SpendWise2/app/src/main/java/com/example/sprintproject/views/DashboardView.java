@@ -79,7 +79,6 @@ public class DashboardView extends Fragment {
 
         viewModel.loadDashboardData();
 
-        //DashboardViewModel viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
         Button logOutButton = view.findViewById(R.id.logOutButton);
 
         viewModel.getLogoutEvent().observe(getViewLifecycleOwner(), loggedOut -> {
