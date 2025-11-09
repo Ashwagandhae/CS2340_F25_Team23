@@ -151,7 +151,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 Toast.makeText(getContext(), "Invitation sent", Toast.LENGTH_SHORT).show();
                 inputEmail.setText("");
             } else {
-                Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT)
+                Toast.makeText(getContext(), "User not found, verify recipient email", Toast.LENGTH_SHORT)
                         .show();
             }
         });
