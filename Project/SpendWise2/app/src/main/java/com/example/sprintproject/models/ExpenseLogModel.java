@@ -136,5 +136,20 @@ public class ExpenseLogModel {
                     }
                 });
     }
+    public LiveData<Boolean> deleteExpense(Expense expense) {
+        MutableLiveData<Boolean> result = new MutableLiveData<>();
+
+        if (expense == null || expense.getId() == null) {
+            result.setValue(false);
+            return result;
+        }
+
+        expensesRef().document(expense.getId())
+                .delete()
+                .addOnSuccessListener(aVoid -> result.setValue(true))
+                .addOnFailureListener(e -> result.setValue(false));
+
+        return result;
+    }
 
 }
