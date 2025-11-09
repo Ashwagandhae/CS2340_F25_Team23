@@ -169,7 +169,7 @@ public class DashboardView extends Fragment {
         for (int i = 0; i < categories.length; i++) {
             Double spent = spentMap.get(categories[i]);
             if (spent != null && categorySpentTexts[i] != null) {
-                String spentText = "Spent: " + format.format(spent);
+                String spentText = format.format(spent);
                 categorySpentTexts[i].setText(spentText);
 
                 if (spent > 0) {
@@ -187,7 +187,7 @@ public class DashboardView extends Fragment {
         for (int i = 0; i < categories.length; i++) {
             Double remaining = remainingMap.get(categories[i]);
             if (remaining != null && categoryRemainingTexts[i] != null) {
-                String remainingText = "Remaining: " + format.format(remaining);
+                String remainingText = format.format(remaining);
                 categoryRemainingTexts[i].setText(remainingText);
 
                 if (remaining < 0) {
