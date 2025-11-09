@@ -2,6 +2,7 @@ package com.example.sprintproject.models;
 
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.objects.Expense;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;

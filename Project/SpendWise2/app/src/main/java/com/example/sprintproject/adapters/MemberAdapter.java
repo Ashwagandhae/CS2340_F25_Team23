@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;

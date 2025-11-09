@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

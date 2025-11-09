@@ -15,6 +15,13 @@
         android:hint="Category" />
 
     <Spinner
+        android:id="@+id/budget_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:prompt="@string/select_budget"
+        android:spinnerMode="dropdown" />
+
+    <Spinner
         android:id="@+id/group_spinner"
         style="@style/FormFieldStyle"
         android:layout_marginTop="8dp"
@@ -43,5 +50,4 @@
         android:background="@drawable/rounded_square_button"
         android:text="Save"
         android:textColor="@color/colorTextPrimary" />
-
 </LinearLayout>

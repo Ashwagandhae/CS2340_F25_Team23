@@ -9,6 +9,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.adapters.GroupAdapter;
+import com.example.sprintproject.adapters.InvitationAdapter;
+import com.example.sprintproject.dialogs.GroupDetailsDialogFragment;
+import com.example.sprintproject.objects.Invitation;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 
 public class SavingsCirclesView extends Fragment {
@@ -58,6 +62,7 @@ public class SavingsCirclesView extends Fragment {
 
         // Invitations list
         androidx.recyclerview.widget.RecyclerView invRv = view.findViewById(R.id.invitations_recycler_view);
+        final android.view.View invEmpty = view.findViewById(R.id.invitations_empty);
         if (invRv != null) {
             final InvitationAdapter invAdapter = new InvitationAdapter();
             invRv.setAdapter(invAdapter);
@@ -65,18 +70,22 @@ public class SavingsCirclesView extends Fragment {
 
             invAdapter.setListener(new InvitationAdapter.Listener() {
                 @Override
-                public void onAccept(com.example.sprintproject.models.Invitation invitation) {
+                public void onAccept(Invitation invitation) {
                     // call ViewModel to accept (requires groupId and invitation id)
                     viewModel.acceptInvitation(invitation.getGroupId(), invitation.getId());
                 }
 
                 @Override
-                public void onDecline(com.example.sprintproject.models.Invitation invitation) {
+                public void onDecline(Invitation invitation) {
                     viewModel.declineInvitation(invitation.getGroupId(), invitation.getId());
                 }
             });
 
             viewModel.getInvitations().observe(getViewLifecycleOwner(), invitations -> {
+                boolean empty = (invitations == null || invitations.isEmpty());
+                if (invEmpty != null)
+                    invEmpty.setVisibility(empty ? android.view.View.VISIBLE : android.view.View.GONE);
+                invRv.setVisibility(empty ? android.view.View.GONE : android.view.View.VISIBLE);
                 invAdapter.setInvitations(invitations);
             });
         }

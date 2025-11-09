@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.icu.text.SimpleDateFormat;
 import android.view.View;
