@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,8 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Group;
-import com.example.sprintproject.models.Invitation;
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Invitation;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
@@ -59,7 +59,7 @@ public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH
         if (inv.getGroupId() != null) {
             FirebaseFirestore.getInstance().collection("groups").document(inv.getGroupId()).get()
                     .addOnSuccessListener(doc -> {
-                        Group g = doc.toObject(Group.class);
+                        AppDateManager.Group g = doc.toObject(AppDateManager.Group.class);
                         String tag = (String) holder.groupName.getTag();
                         if (tag != null && tag.equals(inv.getGroupId())) {
                             if (g != null && g.getGroupName() != null && !g.getGroupName().isEmpty()) {

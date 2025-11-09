@@ -42,12 +42,21 @@ public class BudgetsModel {
                         budgetsLiveData.setValue(null);
                         return;
                     }
-                    List<Budget> budgets = snapshot.toObjects(Budget.class);
+                    List<Budget> budgets = new ArrayList<>();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        Budget b = doc.toObject(Budget.class);
+                        if (b != null) {
+                            b.setFirestoreId(doc.getId()); // 👈 add this line
+                            budgets.add(b);
+                        }
+                    }
                     budgetsLiveData.setValue(budgets);
+
                 });
 
         return budgetsLiveData;
     }
+
 
     public LiveData<Boolean> addBudget(Budget budget) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();

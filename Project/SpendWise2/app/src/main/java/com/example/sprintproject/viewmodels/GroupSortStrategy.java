@@ -1,10 +1,10 @@
 package com.example.sprintproject.viewmodels;
 
-import com.example.sprintproject.models.Group;
+import com.example.sprintproject.objects.AppDateManager;
 
 import java.util.List;
 
 
 public interface GroupSortStrategy {
-    List<Group> sort(List<Group> groups);
+    List<AppDateManager.Group> sort(List<AppDateManager.Group> groups);
 }

@@ -12,6 +12,7 @@ public class Budget {
 
     private double calculatedSpentToDate;
     private double remaining;
+    private transient String firestoreId;
 
     public Budget() {
     }
@@ -87,6 +88,14 @@ public class Budget {
 
     public void setRemaining(double remaining) {
         this.remaining = remaining;
+    }
+
+    public String getFirestoreId() {
+        return firestoreId;
+    }
+
+    public void setFirestoreId(String firestoreId) {
+        this.firestoreId = firestoreId;
     }
 
     private double calcRemaining(double totalAmount, double spentToDate) {

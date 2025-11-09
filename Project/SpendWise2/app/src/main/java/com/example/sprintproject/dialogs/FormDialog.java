@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.app.AlertDialog;
 import android.app.Dialog;

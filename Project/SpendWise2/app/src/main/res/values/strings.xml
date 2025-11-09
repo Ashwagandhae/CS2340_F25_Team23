@@ -17,4 +17,7 @@
     <string name="delete">Delete</string>
 
     <string name="group_spinner_prompt">Select group (optional)</string>
+
+    <string name="select_budget">Select associated budget (optional)</string>
+
 </resources>
