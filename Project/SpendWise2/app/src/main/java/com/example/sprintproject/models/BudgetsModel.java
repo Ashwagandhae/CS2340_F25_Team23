@@ -68,6 +68,7 @@ public class BudgetsModel {
                 .addOnSuccessListener(docRef -> result.setValue(true))
                 .addOnFailureListener(e -> result.setValue(false));
 
+
         return result;
     }
 
@@ -203,5 +204,33 @@ public class BudgetsModel {
 
         return result;
     }
+
+    public void addExpenseToBudget(String budgetId, double expenseAmount) {
+        db.collection("users")
+                .document(userId)
+                .collection("budgets")
+                .document(budgetId)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists()) {
+                        Budget budget = doc.toObject(Budget.class);
+                        if (budget != null) {
+                            // Add the expense locally
+                            budget.addExpense(expenseAmount);
+
+                            // Push the update to Firestore
+                            db.collection("users")
+                                    .document(userId)
+                                    .collection("budgets")
+                                    .document(budgetId)
+                                    .update(
+                                            "calculatedSpentToDate", budget.getCalculatedSpentToDate(),
+                                            "remaining", budget.getRemaining()
+                                    );
+                        }
+                    }
+                });
+    }
+
 
 }

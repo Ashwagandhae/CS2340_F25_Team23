@@ -73,11 +73,22 @@ public class ExpenseLogModel {
 
     public LiveData<Boolean> addExpense(Expense expense) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
+
+        // Add the expense document first
         expensesRef().add(expense)
-                .addOnSuccessListener(docRef -> result.setValue(true))
+                .addOnSuccessListener(docRef -> {
+                    result.setValue(true);
+
+                    // If this expense is linked to a budget, update that budget’s spent field
+                    if (expense.getBudgetRef() != null) {
+                        updateBudgetSpent(expense.getBudgetRef(), expense.getAmount());
+                    }
+                })
                 .addOnFailureListener(err -> result.setValue(false));
+
         return result;
     }
+
 
     public void seedIfEmpty() {
         expensesRef()
@@ -105,4 +116,25 @@ public class ExpenseLogModel {
                     }
                 });
     }
+
+    private void updateBudgetSpent(String budgetId, double addedAmount) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) return;
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        // Access the user’s budgets subcollection
+        db.collection("users").document(user.getUid())
+                .collection("budgets").document(budgetId)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    if (snapshot.exists()) {
+                        Double currentSpent = snapshot.getDouble("spent");
+                        if (currentSpent == null) currentSpent = 0.0;
+                        double newSpent = currentSpent + addedAmount;
+
+                        snapshot.getReference().update("spent", newSpent);
+                    }
+                });
+    }
+
 }
