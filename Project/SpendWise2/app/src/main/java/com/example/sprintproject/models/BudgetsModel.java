@@ -46,7 +46,7 @@ public class BudgetsModel {
                     for (DocumentSnapshot doc : snapshot.getDocuments()) {
                         Budget b = doc.toObject(Budget.class);
                         if (b != null) {
-                            b.setFirestoreId(doc.getId()); // 👈 add this line
+                            b.setFirestoreId(doc.getId());
                             budgets.add(b);
                         }
                     }
