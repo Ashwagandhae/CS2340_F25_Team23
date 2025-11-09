@@ -35,7 +35,7 @@ public class DashboardViewModel extends ViewModel {
     public DashboardViewModel() {
         repository = new DashboardModel();
         expenseLogModel = ExpenseLogModel.getInstance();
-        //
+        expenseLogModel.seedIfEmpty();
         expenseLogModel.getExpense().observeForever(this::processExpensesForCharts);
     }
 

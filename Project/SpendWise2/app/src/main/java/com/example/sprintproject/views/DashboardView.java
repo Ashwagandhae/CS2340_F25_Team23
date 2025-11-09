@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.sprintproject.R;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
+import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.Entry;
@@ -26,6 +27,12 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.utils.ColorTemplate;
+
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.data.BarData;
+import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
 import java.text.NumberFormat;
 import java.util.Calendar;
@@ -42,9 +49,20 @@ public class DashboardView extends Fragment {
     private TextView[] categoryRemainingTexts;
     private PieChart pieChart;
     private LineChart lineChart;
+    private BarChart barChart;
+    private Map<Budget.Category, Double> latestSpentMap = new java.util.HashMap<>();
+    private Map<Budget.Category, Double> latestRemainingMap = new java.util.HashMap<>();
+
 
     public DashboardView() {
     }
+    private final Budget.Category[] BAR_ORDER = new Budget.Category[] {
+            Budget.Category.TRANSPORTATION,
+            Budget.Category.FOOD,
+            Budget.Category.ENTERTAINMENT,
+            Budget.Category.UTILITIES,
+            Budget.Category.OTHER
+    };
 
     @Override
     public View onCreateView(
@@ -65,14 +83,31 @@ public class DashboardView extends Fragment {
         totalBudgetText = view.findViewById(R.id.totalBudgetText);
         pieChart = view.findViewById(R.id.pieChart);
         lineChart = view.findViewById(R.id.lineChart);
+
+        barChart = view.findViewById(R.id.barChart);
+        setupBarChartAppearance();
+        renderBudgetBarChart();
+
         initializeCategoryViews(view);
 
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
                 this::updateTotalBudget);
-        viewModel.getSpentByCategory()
-                .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
-        viewModel.getRemainingByCategory()
-                .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+//        viewModel.getSpentByCategory()
+//                .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
+//        viewModel.getRemainingByCategory()
+//                .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
+
+        viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), map -> {
+            latestSpentMap = (map == null) ? new java.util.HashMap<>() : map;
+            updateSpentByCategory(latestSpentMap);    // your existing labels
+            renderBudgetBarChart();
+        });
+
+        viewModel.getRemainingByCategory().observe(getViewLifecycleOwner(), map -> {
+            latestRemainingMap = (map == null) ? new java.util.HashMap<>() : map;
+            updateRemainingByCategory(latestRemainingMap); // your existing labels
+            renderBudgetBarChart();
+        });
 
         viewModel.getPieData().observe(getViewLifecycleOwner(), this::renderPieChart);
         viewModel.getSpendingByDay().observe(getViewLifecycleOwner(), this::renderLineChart);
@@ -137,6 +172,73 @@ public class DashboardView extends Fragment {
         lineChart.animateX(300);
         lineChart.invalidate();
     }
+    private void setupBarChartAppearance() {
+        barChart.getDescription().setEnabled(false);
+        barChart.setDrawGridBackground(false);
+        barChart.setDrawBarShadow(false);
+        barChart.setPinchZoom(false);
+        barChart.setScaleEnabled(false);
+
+        XAxis xAxis = barChart.getXAxis();
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setGranularity(1f);
+        xAxis.setCenterAxisLabels(true);
+        xAxis.setAxisMinimum(0f);
+
+        String[] labels = new String[] {
+                "Transportation", "Food", "Entertainment", "Utilities", "Other"
+        };
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(labels));
+
+        barChart.getAxisRight().setEnabled(false);
+        barChart.getLegend().setEnabled(true);
+    }
+
+    /**
+     * Grouped bars: Spent vs Target for each category.
+     * Target is computed as Spent + Remaining (no ViewModel changes needed).
+     * Always renders all 5 categories (defaults to 0 if missing).
+     */
+    private void renderBudgetBarChart() {
+        java.util.List<BarEntry> spentEntries = new java.util.ArrayList<>();
+        java.util.List<BarEntry> targetEntries = new java.util.ArrayList<>();
+
+        for (int i = 0; i < BAR_ORDER.length; i++) {
+            Budget.Category c = BAR_ORDER[i];
+            double spent = latestSpentMap.getOrDefault(c, 0.0);
+            double remaining = latestRemainingMap.getOrDefault(c, 0.0);
+            double target = spent + remaining;
+
+            spentEntries.add(new BarEntry(i, (float) spent));
+            targetEntries.add(new BarEntry(i, (float) target));
+        }
+
+        BarDataSet spentSet = new BarDataSet(spentEntries, "Spent");
+        BarDataSet targetSet = new BarDataSet(targetEntries, "Target");
+
+        // Optional theme colors:
+        spentSet.setColor(getResources().getColor(R.color.colorExpense));
+        targetSet.setColor(getResources().getColor(R.color.colorPrimary));
+
+        float groupSpace = 0.24f;
+        float barSpace   = 0.04f;
+        float barWidth   = 0.34f;
+
+        BarData barData = new BarData(spentSet, targetSet);
+        barData.setBarWidth(barWidth);
+        barData.setValueTextSize(10f);
+        barChart.setData(barData);
+
+        barChart.getXAxis().setAxisMinimum(0f);
+        float groupCount = BAR_ORDER.length;
+        float groupWidth = barChart.getBarData().getGroupWidth(groupSpace, barSpace);
+        barChart.getXAxis().setAxisMaximum(0f + groupWidth * groupCount);
+        barChart.groupBars(0f, groupSpace, barSpace);
+
+        barChart.animateY(300);
+        barChart.invalidate();
+    }
+
 
     private void initializeCategoryViews(View view) {
 
