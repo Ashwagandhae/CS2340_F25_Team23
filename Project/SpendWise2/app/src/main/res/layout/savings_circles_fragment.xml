@@ -53,6 +53,16 @@
         android:textColor="@color/colorTextPrimary"
         android:layout_marginTop="12dp" />
 
+    <TextView
+        android:id="@+id/invitations_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="You have no invitations"
+        android:textColor="@color/colorTextSecondary"
+        android:visibility="gone"
+        android:layout_marginTop="8dp"
+        android:padding="8dp" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/invitations_recycler_view"
         android:layout_width="match_parent"
