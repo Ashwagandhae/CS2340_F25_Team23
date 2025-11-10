@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -36,9 +37,20 @@ public class ExpenseLogView extends Fragment {
         });
 
         // RecyclerView
-        recyclerView = view.findViewById(R.id.expenseLogRecycler); // ID trong XML của bạn
+        recyclerView = view.findViewById(R.id.expenseLogRecycler);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ExpenseLogAdapter();
+        viewModel = new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
+
+        adapter.setOnExpenseDeleteListener(expense -> {
+            viewModel.deleteExpense(expense).observe(getViewLifecycleOwner(), success -> {
+                if (Boolean.TRUE.equals(success)) {
+                    Toast.makeText(requireContext(), "Expense deleted", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(requireContext(), "Failed to delete expense", Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
         recyclerView.setAdapter(adapter);
         return view;
     }

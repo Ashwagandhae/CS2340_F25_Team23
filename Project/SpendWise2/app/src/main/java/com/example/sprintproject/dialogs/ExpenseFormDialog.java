@@ -252,6 +252,9 @@ public class ExpenseFormDialog extends FormDialog {
         Date now = AppDateManager.getInstance().getSelectedDate();
 
         for (Budget b : availableBudgets) {
+            // Only include active budgets
+            if (!b.isActive()) continue;
+
             // Match category
             if (!b.getCategory().toString().equalsIgnoreCase(selectedCategory.toString())) continue;
 
@@ -266,6 +269,7 @@ public class ExpenseFormDialog extends FormDialog {
             if (createdAt == null) continue;
             long endMs = createdAt.getTime() + windowMs;
 
+            // Only show if current date is within valid window
             if (now.getTime() >= createdAt.getTime() && now.getTime() <= endMs) {
                 budgetAdapter.add(b.getTitle() != null ? b.getTitle() : b.getFirestoreId());
             }
@@ -277,6 +281,7 @@ public class ExpenseFormDialog extends FormDialog {
 
         budgetAdapter.notifyDataSetChanged();
     }
+
 
 
 }
