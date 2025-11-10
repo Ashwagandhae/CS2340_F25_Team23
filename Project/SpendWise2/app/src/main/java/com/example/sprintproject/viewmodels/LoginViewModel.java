@@ -19,6 +19,7 @@ public class LoginViewModel extends ViewModel {
         userMutableLiveData = loginModel.getUserMutableLiveData();
         loginFailedLiveData = loginModel.getLoginFailedLiveData();
     }
+
     public void login(String email, String password) {
         loginModel.userlogin(email, password);
     }

@@ -17,14 +17,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter showing invitations with accept/decline actions. */
+/**
+ * Adapter showing invitations with accept/decline actions.
+ */
 public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH> {
-
-    public interface Listener {
-        void onAccept(Invitation invitation);
-
-        void onDecline(Invitation invitation);
-    }
 
     private List<Invitation> invitations = new ArrayList<>();
     private Listener listener;
@@ -41,7 +37,8 @@ public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_invitation, parent, false);
+        View v = LayoutInflater.from(parent.getContext())
+            .inflate(R.layout.item_invitation, parent, false);
         return new VH(v);
     }
 
@@ -58,33 +55,35 @@ public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH
 
         if (inv.getGroupId() != null) {
             FirebaseFirestore.getInstance().collection("groups").document(inv.getGroupId()).get()
-                    .addOnSuccessListener(doc -> {
-                        AppDateManager.Group g = doc.toObject(AppDateManager.Group.class);
-                        String tag = (String) holder.groupName.getTag();
-                        if (tag != null && tag.equals(inv.getGroupId())) {
-                            if (g != null && g.getGroupName() != null && !g.getGroupName().isEmpty()) {
-                                holder.groupName.setText(g.getGroupName());
-                            } else {
-                                holder.groupName.setText("(no title)");
-                            }
+                .addOnSuccessListener(doc -> {
+                    AppDateManager.Group g = doc.toObject(AppDateManager.Group.class);
+                    String tag = (String) holder.groupName.getTag();
+                    if (tag != null && tag.equals(inv.getGroupId())) {
+                        if (g != null && g.getGroupName() != null && !g.getGroupName().isEmpty()) {
+                            holder.groupName.setText(g.getGroupName());
+                        } else {
+                            holder.groupName.setText("(no title)");
                         }
-                    })
-                    .addOnFailureListener(e -> {
-                        // fallback to id
-                        holder.groupName.setText(inv.getGroupId());
-                    });
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    // fallback to id
+                    holder.groupName.setText(inv.getGroupId());
+                });
         } else {
             holder.groupName.setText("(no group)");
         }
 
         holder.btnAccept.setOnClickListener(v -> {
-            if (listener != null)
+            if (listener != null) {
                 listener.onAccept(inv);
+            }
         });
 
         holder.btnDecline.setOnClickListener(v -> {
-            if (listener != null)
+            if (listener != null) {
                 listener.onDecline(inv);
+            }
         });
     }
 
@@ -93,11 +92,17 @@ public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH
         return invitations.size();
     }
 
+    public interface Listener {
+        void onAccept(Invitation invitation);
+
+        void onDecline(Invitation invitation);
+    }
+
     static class VH extends RecyclerView.ViewHolder {
-        TextView groupName;
-        TextView sender;
-        Button btnAccept;
-        Button btnDecline;
+        private TextView groupName;
+        private TextView sender;
+        private Button btnAccept;
+        private Button btnDecline;
 
         VH(@NonNull View itemView) {
             super(itemView);

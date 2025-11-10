@@ -24,6 +24,14 @@ public class AppDateManager {
         return instance;
     }
 
+    public static void setTestOverrideDate(Date date) {
+        testOverrideDate = date;
+    }
+
+    public static void clearTestOverrideDate() {
+        testOverrideDate = null;
+    }
+
     public Date getSelectedDate() {
         if (testOverrideDate != null) {
             return testOverrideDate;
@@ -53,14 +61,6 @@ public class AppDateManager {
         return cal.getTime();
     }
 
-    public static void setTestOverrideDate(Date date) {
-        testOverrideDate = date;
-    }
-
-    public static void clearTestOverrideDate() {
-        testOverrideDate = null;
-    }
-
     /**
      * Represents a Savings Circle group/goal.
      */
@@ -77,21 +77,21 @@ public class AppDateManager {
         public Group() {
         }
 
+        public Group(String groupName, String challengeTitle, double goalAmount, String frequency,
+                     String notes) {
+            this.groupName = groupName;
+            this.challengeTitle = challengeTitle;
+            this.goalAmount = goalAmount;
+            this.frequency = frequency;
+            this.notes = notes;
+        }
+
         public String getId() {
             return id;
         }
 
         public void setId(String id) {
             this.id = id;
-        }
-
-        public Group(String groupName, String challengeTitle, double goalAmount, String frequency,
-                String notes) {
-            this.groupName = groupName;
-            this.challengeTitle = challengeTitle;
-            this.goalAmount = goalAmount;
-            this.frequency = frequency;
-            this.notes = notes;
         }
 
         public String getGroupName() {

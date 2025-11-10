@@ -6,9 +6,9 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
+import com.example.sprintproject.models.SavingsCirclesModel;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Invitation;
-import com.example.sprintproject.models.SavingsCirclesModel;
 
 import java.util.List;
 
@@ -21,7 +21,8 @@ public class SavingsCirclesViewModel extends ViewModel {
 
     private LiveData<List<Invitation>> invitations;
     private LiveData<List<AppDateManager.Group>> userGroups;
-    private MediatorLiveData<List<AppDateManager.Group>> sortedUserGroups = new MediatorLiveData<>();
+    private MediatorLiveData<List<AppDateManager.Group>> sortedUserGroups =
+        new MediatorLiveData<>();
     private GroupSortStrategy sortStrategy;
     private MutableLiveData<Boolean> createResult = new MutableLiveData<>();
     private MutableLiveData<Boolean> sendInviteResult = new MutableLiveData<>();
@@ -52,14 +53,12 @@ public class SavingsCirclesViewModel extends ViewModel {
         return sortedUserGroups;
     }
 
-    /**
-     * Replace the group sort strategy at runtime. Passing null will remove sorting.
-     */
+   
     public void setGroupSortStrategy(GroupSortStrategy strategy) {
         this.sortStrategy = strategy;
 
         List<AppDateManager.Group> current = userGroups instanceof LiveData ? userGroups.getValue()
-                : null;
+            : null;
         if (strategy != null) {
             sortedUserGroups.setValue(strategy.sort(current));
         } else {
@@ -71,7 +70,8 @@ public class SavingsCirclesViewModel extends ViewModel {
         return model.observeGroupDetails(groupId);
     }
 
-    public LiveData<java.util.List<com.example.sprintproject.models.Membership>> getGroupMembers(String groupId) {
+    public LiveData<java.util.List<com.example.sprintproject.models.Membership>> getGroupMembers(
+        String groupId) {
         return model.observeGroupMembers(groupId);
     }
 
@@ -104,15 +104,18 @@ public class SavingsCirclesViewModel extends ViewModel {
     }
 
     public void sendInvitation(String groupId, String inviteeEmail) {
-        model.sendInvitation(groupId, inviteeEmail).observeForever(success -> sendInviteResult.setValue(success));
+        model.sendInvitation(groupId, inviteeEmail)
+            .observeForever(success -> sendInviteResult.setValue(success));
     }
 
     public void acceptInvitation(String groupId, String invitationId) {
-        model.acceptInvitation(groupId, invitationId).observeForever(success -> acceptResult.setValue(success));
+        model.acceptInvitation(groupId, invitationId)
+            .observeForever(success -> acceptResult.setValue(success));
     }
 
     public void declineInvitation(String groupId, String invitationId) {
-        model.declineInvitation(groupId, invitationId).observeForever(success -> declineResult.setValue(success));
+        model.declineInvitation(groupId, invitationId)
+            .observeForever(success -> declineResult.setValue(success));
     }
 
     public void deleteGroup(String groupId) {

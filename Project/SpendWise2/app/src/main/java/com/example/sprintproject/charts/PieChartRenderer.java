@@ -1,6 +1,5 @@
 package com.example.sprintproject.charts;
 
-import android.content.res.Resources;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
@@ -13,8 +12,9 @@ import java.util.Map;
 
 public class PieChartRenderer {
     public void render(PieChart pieChart, Map<String, Double> map) {
-        if (pieChart == null)
+        if (pieChart == null) {
             return;
+        }
         if (map == null || map.isEmpty()) {
             pieChart.clear();
             return;

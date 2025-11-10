@@ -31,14 +31,11 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
         this.listener = l;
     }
 
-    public interface OnItemClickListener {
-        void onItemClick(AppDateManager.Group group);
-    }
-
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
+        View v =
+            LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
         return new ViewHolder(v);
     }
 
@@ -62,9 +59,13 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.ViewHolder> 
         return groups.size();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(AppDateManager.Group group);
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView title;
-        TextView amount;
+        private TextView title;
+        private TextView amount;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);

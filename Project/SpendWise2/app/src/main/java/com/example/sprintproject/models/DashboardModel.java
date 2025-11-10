@@ -45,54 +45,58 @@ public class DashboardModel {
         expenseLogModel.seedIfEmpty();
 
         db.collection("users").document(userId).collection("budgets").get()
-                .addOnSuccessListener(budgetSnapshot -> {
-                    List<BudgetWithProgress> resultList = new ArrayList<>();
-                    List<Task<?>> perBudgetTasks = new ArrayList<>();
+            .addOnSuccessListener(budgetSnapshot -> {
+                List<BudgetWithProgress> resultList = new ArrayList<>();
+                List<Task<?>> perBudgetTasks = new ArrayList<>();
 
-                    for (DocumentSnapshot budgetDoc : budgetSnapshot.getDocuments()) {
-                        Budget budget = budgetDoc.toObject(Budget.class);
-                        if (budget == null || !budget.isActive()) continue;
+                for (DocumentSnapshot budgetDoc : budgetSnapshot.getDocuments()) {
+                    Budget budget = budgetDoc.toObject(Budget.class);
+                    if (budget == null || !budget.isActive()) {
+                        continue;
+                    }
 
-                        String budgetId = budgetDoc.getId();
+                    String budgetId = budgetDoc.getId();
 
-                        // Query related expenses
-                        Task<QuerySnapshot> expenseQueryTask = db.collection("users")
-                                .document(userId)
-                                .collection("expenses")
-                                .whereEqualTo("budgetRef", budgetId)
-                                .get();
+                    // Query related expenses
+                    Task<QuerySnapshot> expenseQueryTask = db.collection("users")
+                        .document(userId)
+                        .collection("expenses")
+                        .whereEqualTo("budgetRef", budgetId)
+                        .get();
 
-                        Task<Double> sumTask = expenseQueryTask.continueWith(task -> {
-                            double sum = 0.0;
-                            if (task.isSuccessful() && task.getResult() != null) {
-                                for (DocumentSnapshot expDoc : task.getResult().getDocuments()) {
-                                    Double amt = expDoc.getDouble("amount");
-                                    if (amt != null) sum += amt;
+                    Task<Double> sumTask = expenseQueryTask.continueWith(task -> {
+                        double sum = 0.0;
+                        if (task.isSuccessful() && task.getResult() != null) {
+                            for (DocumentSnapshot expDoc : task.getResult().getDocuments()) {
+                                Double amt = expDoc.getDouble("amount");
+                                if (amt != null) {
+                                    sum += amt;
                                 }
                             }
-                            return sum;
-                        });
+                        }
+                        return sum;
+                    });
 
-                        Task<Void> attachTask = sumTask.continueWith(t -> {
-                            double spent = t.getResult() != null ? t.getResult() : 0.0;
-                            synchronized (resultList) {
-                                resultList.add(new BudgetWithProgress(budgetId, budget, spent));
-                            }
-                            return null;
-                        });
+                    Task<Void> attachTask = sumTask.continueWith(t -> {
+                        double spent = t.getResult() != null ? t.getResult() : 0.0;
+                        synchronized (resultList) {
+                            resultList.add(new BudgetWithProgress(budgetId, budget, spent));
+                        }
+                        return null;
+                    });
 
-                        perBudgetTasks.add(attachTask);
-                    }
+                    perBudgetTasks.add(attachTask);
+                }
 
-                    if (perBudgetTasks.isEmpty()) {
-                        tcs.setResult(resultList);
-                    } else {
-                        Tasks.whenAll(perBudgetTasks)
-                                .addOnSuccessListener(ignored -> tcs.setResult(resultList))
-                                .addOnFailureListener(tcs::setException);
-                    }
-                })
-                .addOnFailureListener(tcs::setException);
+                if (perBudgetTasks.isEmpty()) {
+                    tcs.setResult(resultList);
+                } else {
+                    Tasks.whenAll(perBudgetTasks)
+                        .addOnSuccessListener(ignored -> tcs.setResult(resultList))
+                        .addOnFailureListener(tcs::setException);
+                }
+            })
+            .addOnFailureListener(tcs::setException);
 
         return tcs.getTask();
     }

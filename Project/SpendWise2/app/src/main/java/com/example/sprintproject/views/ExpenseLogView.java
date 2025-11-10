@@ -28,7 +28,7 @@ public class ExpenseLogView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.expense_log_fragment, container, false);
         Button createExpenseButton = view.findViewById(R.id.addExpenseButton);
         createExpenseButton.setOnClickListener(v -> {
@@ -47,7 +47,8 @@ public class ExpenseLogView extends Fragment {
                 if (Boolean.TRUE.equals(success)) {
                     Toast.makeText(requireContext(), "Expense deleted", Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(requireContext(), "Failed to delete expense", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Failed to delete expense", Toast.LENGTH_SHORT)
+                        .show();
                 }
             });
         });

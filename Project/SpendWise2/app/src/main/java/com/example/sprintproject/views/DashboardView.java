@@ -32,6 +32,13 @@ import java.util.Locale;
 import java.util.Map;
 
 public class DashboardView extends Fragment {
+    private final Budget.Category[] barOrder = new Budget.Category[] {
+        Budget.Category.TRANSPORTATION,
+        Budget.Category.FOOD,
+        Budget.Category.ENTERTAINMENT,
+        Budget.Category.UTILITIES,
+        Budget.Category.OTHER
+    };
     private DashboardViewModel viewModel;
     private Calendar currentDate;
     private ImageButton calendarBtn;
@@ -50,14 +57,6 @@ public class DashboardView extends Fragment {
 
     public DashboardView() {
     }
-
-    private final Budget.Category[] BAR_ORDER = new Budget.Category[] {
-        Budget.Category.TRANSPORTATION,
-        Budget.Category.FOOD,
-        Budget.Category.ENTERTAINMENT,
-        Budget.Category.UTILITIES,
-        Budget.Category.OTHER
-    };
 
     @Override
     public View onCreateView(
@@ -86,7 +85,7 @@ public class DashboardView extends Fragment {
         barRenderer = ChartFactory.getBarRenderer();
 
         // initial render (empty)
-        barRenderer.render(barChart, latestSpentMap, latestRemainingMap, BAR_ORDER);
+        barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
 
         initializeCategoryViews(view);
 
@@ -100,13 +99,13 @@ public class DashboardView extends Fragment {
         viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), map -> {
             latestSpentMap = (map == null) ? new java.util.HashMap<>() : map;
             updateSpentByCategory(latestSpentMap); // your existing labels
-            barRenderer.render(barChart, latestSpentMap, latestRemainingMap, BAR_ORDER);
+            barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
         });
 
         viewModel.getRemainingByCategory().observe(getViewLifecycleOwner(), map -> {
             latestRemainingMap = (map == null) ? new java.util.HashMap<>() : map;
             updateRemainingByCategory(latestRemainingMap); // your existing labels
-            barRenderer.render(barChart, latestSpentMap, latestRemainingMap, BAR_ORDER);
+            barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
         });
 
         viewModel.getPieData()
