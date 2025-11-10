@@ -13,6 +13,11 @@
         <item>Monthly</item>
     </string-array>
 
+    <string-array name="group_sort_options">
+        <item>Created (newest)</item>
+        <item>Title (A–Z)</item>
+    </string-array>
+
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
 

@@ -10,6 +10,11 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
+import android.widget.Spinner;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import com.example.sprintproject.viewmodels.SortByCreatedAtStrategy;
+import com.example.sprintproject.viewmodels.SortByTitleStrategy;
 
 public class SavingsCirclesView extends Fragment {
     private SavingsCirclesViewModel viewModel;
@@ -53,6 +58,29 @@ public class SavingsCirclesView extends Fragment {
 
             viewModel.getUserGroups().observe(getViewLifecycleOwner(), groups -> {
                 adapter.setGroups(groups);
+            });
+        }
+
+        Spinner sortSpinner = view.findViewById(R.id.sort_spinner);
+        if (sortSpinner != null) {
+            ArrayAdapter<CharSequence> adapterArr = ArrayAdapter.createFromResource(getContext(),
+                    R.array.group_sort_options, android.R.layout.simple_spinner_item);
+            adapterArr.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            sortSpinner.setAdapter(adapterArr);
+
+            sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
+                    if (position == 0) {
+                        viewModel.setGroupSortStrategy(new SortByCreatedAtStrategy());
+                    } else if (position == 1) {
+                        viewModel.setGroupSortStrategy(new SortByTitleStrategy());
+                    }
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
             });
         }
 
