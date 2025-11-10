@@ -6,10 +6,6 @@ import java.util.Date;
  * Invitation record for group invites.
  */
 public class Invitation {
-    public enum Status {
-        PENDING, ACCEPTED, DECLINED
-    }
-
     private String groupId;
     private String id;
     private String inviterEmail;
@@ -75,5 +71,9 @@ public class Invitation {
 
     public void setRespondedAt(Date respondedAt) {
         this.respondedAt = respondedAt;
+    }
+
+    public enum Status {
+        PENDING, ACCEPTED, DECLINED
     }
 }

@@ -12,7 +12,9 @@ import java.util.Map;
 
 public class LineChartRenderer {
     public void render(LineChart lineChart, Map<Long, Double> dayMap) {
-        if (lineChart == null) return;
+        if (lineChart == null) {
+            return;
+        }
         if (dayMap == null || dayMap.isEmpty()) {
             lineChart.clear();
             return;
@@ -28,8 +30,10 @@ public class LineChartRenderer {
 
         LineDataSet ds = new LineDataSet(entries, "Spending (last 30 days)");
         try {
-            ds.setColor(lineChart.getContext().getResources().getColor(com.example.sprintproject.R.color.colorPrimary));
-        } catch (Exception ignored) {}
+            ds.setColor(lineChart.getContext().getResources()
+                .getColor(com.example.sprintproject.R.color.colorPrimary));
+        } catch (Exception ignored) {
+        }
         ds.setValueTextSize(10f);
         LineData ld = new LineData(ds);
         lineChart.setData(ld);

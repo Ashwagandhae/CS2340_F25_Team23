@@ -1,5 +1,8 @@
 package com.example.sprintproject.models;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.objects.Expense;
@@ -12,9 +15,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -23,10 +23,10 @@ import java.util.List;
 import java.util.Map;
 
 public class ExpenseLogModel {
+    private static ExpenseLogModel instance;
     private final String userId;
     private final FirebaseFirestore db;
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
-    private static ExpenseLogModel instance;
 
     private ExpenseLogModel() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -61,21 +61,21 @@ public class ExpenseLogModel {
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> live = new MutableLiveData<>();
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
-                .addSnapshotListener((snap, err) -> {
-                    if (err != null || snap == null) {
-                        live.setValue(Collections.emptyList());
-                        return;
+            .addSnapshotListener((snap, err) -> {
+                if (err != null || snap == null) {
+                    live.setValue(Collections.emptyList());
+                    return;
+                }
+                List<Expense> items = new ArrayList<>();
+                for (DocumentSnapshot d : snap.getDocuments()) {
+                    Expense e = d.toObject(Expense.class);
+                    if (e != null) {
+                        e.setId(d.getId());
+                        items.add(e);
                     }
-                    List<Expense> items = new ArrayList<>();
-                    for (DocumentSnapshot d : snap.getDocuments()) {
-                        Expense e = d.toObject(Expense.class);
-                        if (e != null) {
-                            e.setId(d.getId());
-                            items.add(e);
-                        }
-                    }
-                    live.setValue(items);
-                });
+                }
+                live.setValue(items);
+            });
         return live;
     }
 
@@ -84,15 +84,15 @@ public class ExpenseLogModel {
 
         // Add the expense document first
         expensesRef().add(expense)
-                .addOnSuccessListener(docRef -> {
-                    String budgetRef = expense.getBudgetRef();
-                    if (budgetRef == null || budgetRef.isEmpty()) {
-                        result.setValue(true);
-                        return;
-                    }
-                    updateBudgetTotals(budgetRef, expense.getAmount(), result);
-                })
-                .addOnFailureListener(err -> result.setValue(false));
+            .addOnSuccessListener(docRef -> {
+                String budgetRef = expense.getBudgetRef();
+                if (budgetRef == null || budgetRef.isEmpty()) {
+                    result.setValue(true);
+                    return;
+                }
+                updateBudgetTotals(budgetRef, expense.getAmount(), result);
+            })
+            .addOnFailureListener(err -> result.setValue(false));
 
         return result;
     }
@@ -100,29 +100,29 @@ public class ExpenseLogModel {
 
     public void seedIfEmpty() {
         expensesRef()
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    if (snapshot.isEmpty()) {
-                        Date today = AppDateManager.getInstance().getSelectedDate();
-                        Expense lunch = new Expense(
-                                "Lunch",
-                                12.5,
-                                Budget.Category.FOOD,
-                                "Food @ Tech Square",
-                                today,
-                                null);
+            .get()
+            .addOnSuccessListener(snapshot -> {
+                if (snapshot.isEmpty()) {
+                    Date today = AppDateManager.getInstance().getSelectedDate();
+                    Expense lunch = new Expense(
+                        "Lunch",
+                        12.5,
+                        Budget.Category.FOOD,
+                        "Food @ Tech Square",
+                        today,
+                        null);
 
-                        Expense marta = new Expense(
-                                "MARTA",
-                                2.5,
-                                Budget.Category.TRANSPORTATION,
-                                "Midtown → Campus",
-                                today,
-                                null);
-                        expensesRef().add(lunch);
-                        expensesRef().add(marta);
-                    }
-                });
+                    Expense marta = new Expense(
+                        "MARTA",
+                        2.5,
+                        Budget.Category.TRANSPORTATION,
+                        "Midtown → Campus",
+                        today,
+                        null);
+                    expensesRef().add(lunch);
+                    expensesRef().add(marta);
+                }
+            });
     }
 
     private void updateBudgetTotals(String budgetRef, Double expenseAmount,
@@ -134,29 +134,29 @@ public class ExpenseLogModel {
 
         DocumentReference budgetDoc = budgetsRef().document(budgetRef);
         db.runTransaction((Transaction.Function<Void>) transaction -> {
-                    DocumentSnapshot snapshot = transaction.get(budgetDoc);
-                    double currentSpent = 0.0;
-                    Double spentValue = snapshot.getDouble("spent");
-                    if (spentValue != null) {
-                        currentSpent = spentValue;
-                    }
+                DocumentSnapshot snapshot = transaction.get(budgetDoc);
+                double currentSpent = 0.0;
+                Double spentValue = snapshot.getDouble("spent");
+                if (spentValue != null) {
+                    currentSpent = spentValue;
+                }
 
-                    double newSpentTotal = currentSpent + expenseAmount;
+                double newSpentTotal = currentSpent + expenseAmount;
 
-                    Map<String, Object> updates = new HashMap<>();
-                    updates.put("spent", newSpentTotal);
-                    updates.put("calculatedSpentToDate", newSpentTotal);
+                Map<String, Object> updates = new HashMap<>();
+                updates.put("spent", newSpentTotal);
+                updates.put("calculatedSpentToDate", newSpentTotal);
 
-                    Double totalAmount = snapshot.getDouble("totalAmount");
-                    if (totalAmount != null) {
-                        double newRemaining = Math.max(totalAmount - newSpentTotal, 0.0);
-                        updates.put("remaining", newRemaining);
-                    }
+                Double totalAmount = snapshot.getDouble("totalAmount");
+                if (totalAmount != null) {
+                    double newRemaining = Math.max(totalAmount - newSpentTotal, 0.0);
+                    updates.put("remaining", newRemaining);
+                }
 
-                    transaction.update(budgetDoc, updates);
-                    return null;
-                }).addOnSuccessListener(unused -> result.setValue(true))
-                .addOnFailureListener(e -> result.setValue(false));
+                transaction.update(budgetDoc, updates);
+                return null;
+            }).addOnSuccessListener(unused -> result.setValue(true))
+            .addOnFailureListener(e -> result.setValue(false));
     }
 
     public LiveData<Boolean> deleteExpense(Expense expense) {
@@ -168,16 +168,16 @@ public class ExpenseLogModel {
         }
 
         expensesRef().document(expense.getId())
-                .delete()
-                .addOnSuccessListener(unused -> {
-                    String budgetRef = expense.getBudgetRef();
-                    if (budgetRef == null || budgetRef.isEmpty()) {
-                        result.setValue(true);
-                    } else {
-                        updateBudgetTotals(budgetRef, -expense.getAmount(), result);
-                    }
-                })
-                .addOnFailureListener(e -> result.setValue(false));
+            .delete()
+            .addOnSuccessListener(unused -> {
+                String budgetRef = expense.getBudgetRef();
+                if (budgetRef == null || budgetRef.isEmpty()) {
+                    result.setValue(true);
+                } else {
+                    updateBudgetTotals(budgetRef, -expense.getAmount(), result);
+                }
+            })
+            .addOnFailureListener(e -> result.setValue(false));
 
         return result;
     }

@@ -31,8 +31,8 @@ public class TwoOfThreeDialog extends DialogFragment {
         super.onStart();
         if (getDialog() != null && getDialog().getWindow() != null) {
             getDialog().getWindow().setLayout(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
             );
         }
     }
@@ -62,8 +62,8 @@ public class TwoOfThreeDialog extends DialogFragment {
 
             if (filledCount != 2) {
                 Toast.makeText(getContext(),
-                        "Please fill exactly two fields to calculate the third.",
-                        Toast.LENGTH_SHORT).show();
+                    "Please fill exactly two fields to calculate the third.",
+                    Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -82,28 +82,28 @@ public class TwoOfThreeDialog extends DialogFragment {
 
             // Persist to Firestore
             FirebaseFirestore.getInstance()
-                    .collection("users")
-                    .document(FirebaseAuth.getInstance().getCurrentUser().getUid())
-                    .collection("budgets")
-                    .document(budget.getId())
-                    .update(
-                            "totalAmount", b.getTotalAmount(),
-                            "calculatedSpentToDate", b.getCalculatedSpentToDate(),
-                            "remaining", b.getRemaining()
-                    )
-                    .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(getContext(), "Budget updated", Toast.LENGTH_SHORT).show();
-                        BudgetsView parentFragment = (BudgetsView) getParentFragment();
-                        if (parentFragment != null) {
-                            parentFragment.getViewModel().refreshBudgets();
-                        }
-                        dismiss();
-                    })
-                    .addOnFailureListener(e -> {
-                        Toast.makeText(getContext(), "Failed to update budget",
-                                Toast.LENGTH_SHORT).show();
+                .collection("users")
+                .document(FirebaseAuth.getInstance().getCurrentUser().getUid())
+                .collection("budgets")
+                .document(budget.getId())
+                .update(
+                    "totalAmount", b.getTotalAmount(),
+                    "calculatedSpentToDate", b.getCalculatedSpentToDate(),
+                    "remaining", b.getRemaining()
+                )
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getContext(), "Budget updated", Toast.LENGTH_SHORT).show();
+                    BudgetsView parentFragment = (BudgetsView) getParentFragment();
+                    if (parentFragment != null) {
+                        parentFragment.getViewModel().refreshBudgets();
+                    }
+                    dismiss();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to update budget",
+                        Toast.LENGTH_SHORT).show();
 
-                    });
+                });
         });
 
 

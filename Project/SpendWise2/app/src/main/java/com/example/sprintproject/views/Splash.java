@@ -19,8 +19,8 @@ public class Splash extends AppCompatActivity {
 
         TextView splashText = findViewById(R.id.splashText);
         splashText.setText(Html.fromHtml(
-                "<font color='#F57C00'>Spend</font> <font color='#FFD166'>Wise</font>",
-                Html.FROM_HTML_MODE_LEGACY
+            "<font color='#F57C00'>Spend</font> <font color='#FFD166'>Wise</font>",
+            Html.FROM_HTML_MODE_LEGACY
         ));
 
         Button startButton = findViewById(R.id.start_base_button);

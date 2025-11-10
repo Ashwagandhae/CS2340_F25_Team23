@@ -27,14 +27,14 @@ public class LoginModel {
 
     public void userlogin(String email, String password) {
         mAuth.signInWithEmailAndPassword(email, password)
-                .addOnCompleteListener((Task<AuthResult> task) -> {
+            .addOnCompleteListener((Task<AuthResult> task) -> {
 
-                    if (task.isSuccessful()) {
-                        userMutableLiveData.postValue(mAuth.getCurrentUser());
-                    } else {
-                        loginFailedLiveData.postValue(true);
-                    }
-                });
+                if (task.isSuccessful()) {
+                    userMutableLiveData.postValue(mAuth.getCurrentUser());
+                } else {
+                    loginFailedLiveData.postValue(true);
+                }
+            });
     }
 
     public MutableLiveData<FirebaseUser> getUserMutableLiveData() {
