@@ -6,9 +6,11 @@ import com.example.sprintproject.objects.Expense;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.Transaction;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -16,7 +18,9 @@ import androidx.lifecycle.MutableLiveData;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ExpenseLogModel {
     private final String userId;
@@ -50,6 +54,10 @@ public class ExpenseLogModel {
         return db.collection("users").document(userId).collection("expenses");
     }
 
+    private CollectionReference budgetsRef() {
+        return db.collection("users").document(userId).collection("budgets");
+    }
+
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> live = new MutableLiveData<>();
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
@@ -77,12 +85,12 @@ public class ExpenseLogModel {
         // Add the expense document first
         expensesRef().add(expense)
                 .addOnSuccessListener(docRef -> {
-                    result.setValue(true);
-
-                    // If this expense is linked to a budget, update that budget’s spent field
-                    if (expense.getBudgetRef() != null) {
-                        updateBudgetSpent(expense.getBudgetRef(), expense.getAmount());
+                    String budgetRef = expense.getBudgetRef();
+                    if (budgetRef == null || budgetRef.isEmpty()) {
+                        result.setValue(true);
+                        return;
                     }
+                    updateBudgetTotals(budgetRef, expense.getAmount(), result);
                 })
                 .addOnFailureListener(err -> result.setValue(false));
 
@@ -117,25 +125,40 @@ public class ExpenseLogModel {
                 });
     }
 
-    private void updateBudgetSpent(String budgetId, double addedAmount) {
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) return;
+    private void updateBudgetTotals(String budgetRef, Double expenseAmount,
+                                    MutableLiveData<Boolean> result) {
+        if (expenseAmount == null) {
+            result.setValue(true);
+            return;
+        }
 
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        // Access the user’s budgets subcollection
-        db.collection("users").document(user.getUid())
-                .collection("budgets").document(budgetId)
-                .get()
-                .addOnSuccessListener(snapshot -> {
-                    if (snapshot.exists()) {
-                        Double currentSpent = snapshot.getDouble("spent");
-                        if (currentSpent == null) currentSpent = 0.0;
-                        double newSpent = currentSpent + addedAmount;
-
-                        snapshot.getReference().update("spent", newSpent);
+        DocumentReference budgetDoc = budgetsRef().document(budgetRef);
+        db.runTransaction((Transaction.Function<Void>) transaction -> {
+                    DocumentSnapshot snapshot = transaction.get(budgetDoc);
+                    double currentSpent = 0.0;
+                    Double spentValue = snapshot.getDouble("spent");
+                    if (spentValue != null) {
+                        currentSpent = spentValue;
                     }
-                });
+
+                    double newSpentTotal = currentSpent + expenseAmount;
+
+                    Map<String, Object> updates = new HashMap<>();
+                    updates.put("spent", newSpentTotal);
+                    updates.put("calculatedSpentToDate", newSpentTotal);
+
+                    Double totalAmount = snapshot.getDouble("totalAmount");
+                    if (totalAmount != null) {
+                        double newRemaining = Math.max(totalAmount - newSpentTotal, 0.0);
+                        updates.put("remaining", newRemaining);
+                    }
+
+                    transaction.update(budgetDoc, updates);
+                    return null;
+                }).addOnSuccessListener(unused -> result.setValue(true))
+                .addOnFailureListener(e -> result.setValue(false));
     }
+
     public LiveData<Boolean> deleteExpense(Expense expense) {
         MutableLiveData<Boolean> result = new MutableLiveData<>();
 
@@ -146,7 +169,14 @@ public class ExpenseLogModel {
 
         expensesRef().document(expense.getId())
                 .delete()
-                .addOnSuccessListener(aVoid -> result.setValue(true))
+                .addOnSuccessListener(unused -> {
+                    String budgetRef = expense.getBudgetRef();
+                    if (budgetRef == null || budgetRef.isEmpty()) {
+                        result.setValue(true);
+                    } else {
+                        updateBudgetTotals(budgetRef, -expense.getAmount(), result);
+                    }
+                })
                 .addOnFailureListener(e -> result.setValue(false));
 
         return result;
