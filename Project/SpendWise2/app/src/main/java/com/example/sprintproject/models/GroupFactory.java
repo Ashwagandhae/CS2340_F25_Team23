@@ -9,9 +9,9 @@ public class GroupFactory {
         this.dateManager = AppDateManager.getInstance();
     }
 
-    public Group create(String groupName, String challengeTitle, double goalAmount,
-                        String frequency, String notes) {
-        Group g = new Group(groupName, challengeTitle, goalAmount, frequency, notes);
+    public AppDateManager.Group create(String groupName, String challengeTitle, double goalAmount,
+                                       String frequency, String notes) {
+        AppDateManager.Group g = new AppDateManager.Group(groupName, challengeTitle, goalAmount, frequency, notes);
         if (dateManager != null) {
             g.setCreatedAt(dateManager.getSelectedDate());
         }

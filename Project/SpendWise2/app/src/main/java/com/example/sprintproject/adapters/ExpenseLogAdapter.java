@@ -1,8 +1,10 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
@@ -12,7 +14,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.objects.Budget;
 
 import java.text.SimpleDateFormat;
@@ -26,6 +28,13 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         super(DIFF);
         setHasStableIds(true);
     }
+
+    private OnExpenseDeleteListener deleteListener;
+
+    public void setOnExpenseDeleteListener(OnExpenseDeleteListener listener) {
+        this.deleteListener = listener;
+    }
+
 
     private static final SimpleDateFormat DATE_FMT =
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
@@ -49,14 +58,19 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         h.tvTitle.setText(e.getName() != null ? e.getName() : "");
         double amt = e.getAmount() != null ? e.getAmount() : 0.0;
         h.tvAmount.setText(String.format(Locale.US, "$%.2f", amt));
-        // category: enum -> nice text
         h.tvCategory.setText(prettyCategory(e.getCategory()));
 
-        // date: format yyyy-MM-dd, fallback if null
         Date d = e.getDate();
         h.tvDate.setText(d != null ? DATE_FMT.format(d) : "—");
         tintStatus(h.statusIndicator, e.getCategory());
+
+        h.deleteButton.setOnClickListener(v -> {
+            if (deleteListener != null) {
+                deleteListener.onDelete(e);
+            }
+        });
     }
+
 
     private static String prettyCategory(Budget.Category cat) {
         if (cat == null) return "OTHER";
@@ -87,6 +101,7 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
         private TextView tvCategory;
         private TextView tvDate;
         private View statusIndicator;
+        private ImageButton deleteButton;
         VH(@NonNull View itemView) {
             super(itemView);
             tvTitle    = itemView.findViewById(R.id.tvTitle);
@@ -94,6 +109,7 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
             tvCategory = itemView.findViewById(R.id.tvCategory);
             tvDate     = itemView.findViewById(R.id.tvDate);
             statusIndicator = itemView.findViewById(R.id.statusIndicator);
+            deleteButton = itemView.findViewById(R.id.btnDelete);
         }
 
         public TextView getTvTitle() {
@@ -123,6 +139,10 @@ public class ExpenseLogAdapter extends ListAdapter<Expense, ExpenseLogAdapter.VH
             default:            color = 0xFFBDBDBD;
         }
         v.setBackgroundColor(color);
+    }
+
+    public interface OnExpenseDeleteListener {
+        void onDelete(Expense expense);
     }
 
 }

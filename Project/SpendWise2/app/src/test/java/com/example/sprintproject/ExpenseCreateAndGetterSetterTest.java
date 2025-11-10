@@ -7,7 +7,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 
 import org.junit.Test;
 import java.util.Date;

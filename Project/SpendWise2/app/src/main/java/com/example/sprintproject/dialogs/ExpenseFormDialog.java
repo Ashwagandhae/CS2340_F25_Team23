@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.text.TextUtils;
 import android.view.View;
@@ -10,12 +10,15 @@ import android.widget.Toast;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.models.BudgetsModel;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class ExpenseFormDialog extends FormDialog {
     private EditText nameEditText;
@@ -26,7 +29,14 @@ public class ExpenseFormDialog extends FormDialog {
     private EditText dateEditText;
     private Spinner groupSpinner;
 
-    private java.util.List<com.example.sprintproject.models.Group> availableGroups = new java.util.ArrayList<>();
+    private Spinner budgetSpinner;
+    private ArrayAdapter<String> budgetAdapter;
+    private List<Budget> availableBudgets = new ArrayList<>();
+    private BudgetsModel budgetsModel;
+
+
+
+    private java.util.List<AppDateManager.Group> availableGroups = new java.util.ArrayList<>();
 
     private Date chosenDate = new Date();
 
@@ -49,12 +59,44 @@ public class ExpenseFormDialog extends FormDialog {
         notesEditText = view.findViewById(R.id.noteEditText);
         dateEditText = view.findViewById(R.id.expensedate);
 
+
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
                 Budget.Category.values());
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(catAdapter);
+
+        budgetSpinner = view.findViewById(R.id.budget_spinner);
+
+        budgetAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                new ArrayList<>()
+        );
+        budgetAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        budgetSpinner.setAdapter(budgetAdapter);
+
+        budgetsModel = new BudgetsModel();
+
+        budgetsModel.getBudgets().observe(requireActivity(), budgets -> {
+            availableBudgets.clear();
+            if (budgets != null) {
+                availableBudgets.addAll(budgets);
+            }
+            updateBudgetsForSelectedCategory();
+        });
+
+        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view1, int position, long id) {
+                updateBudgetsForSelectedCategory();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+
 
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
 
@@ -65,6 +107,17 @@ public class ExpenseFormDialog extends FormDialog {
 
         groupAdapter.add("No group");
 
+        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view1, int position, long id) {
+                updateBudgetsForSelectedCategory();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+        });
+
+
         com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new androidx.lifecycle.ViewModelProvider(
                 requireActivity()).get(
                         com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
@@ -74,7 +127,7 @@ public class ExpenseFormDialog extends FormDialog {
             availableGroups.clear();
             if (groups != null) {
                 Date now = AppDateManager.getInstance().getSelectedDate();
-                for (com.example.sprintproject.models.Group g : groups) {
+                for (AppDateManager.Group g : groups) {
 
                     Date created = g.getCreatedAt();
                     if (created == null)
@@ -162,6 +215,19 @@ public class ExpenseFormDialog extends FormDialog {
         double amount = Double.parseDouble(amountS);
 
         Expense expense = new Expense(name, amount, category, notes, chosenDate, null);
+        int selectedPos = budgetSpinner.getSelectedItemPosition();
+        if (selectedPos >= 0 && selectedPos < budgetAdapter.getCount()) {
+            String selectedName = budgetAdapter.getItem(selectedPos);
+            if (selectedName != null && !selectedName.equals("No budget")) {
+                for (Budget b : availableBudgets) {
+                    if (selectedName.equals(b.getTitle())) {
+                        expense.setBudgetRef(b.getFirestoreId());
+                        break;
+                    }
+                }
+            }
+        }
+
 
         int sel = groupSpinner.getSelectedItemPosition();
         if (sel > 0 && sel - 1 < availableGroups.size()) {
@@ -175,5 +241,47 @@ public class ExpenseFormDialog extends FormDialog {
         viewModel.addExpense(expense);
         Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }
+
+    private void updateBudgetsForSelectedCategory() {
+        if (budgetAdapter == null || categorySpinner == null) return;
+
+        budgetAdapter.clear();
+        Budget.Category selectedCategory = (Budget.Category) categorySpinner.getSelectedItem();
+        if (selectedCategory == null) return;
+
+        Date now = AppDateManager.getInstance().getSelectedDate();
+
+        for (Budget b : availableBudgets) {
+            // Only include active budgets
+            if (!b.isActive()) continue;
+
+            // Match category
+            if (!b.getCategory().toString().equalsIgnoreCase(selectedCategory.toString())) continue;
+
+            // Determine active window from frequency
+            long windowMs = 30L * 24L * 60L * 60L * 1000L; // default = monthly
+            String freq = b.getFrequency().toString();
+            if ("WEEKLY".equalsIgnoreCase(freq)) {
+                windowMs = 7L * 24L * 60L * 60L * 1000L;
+            }
+
+            Date createdAt = b.getCreatedAt();
+            if (createdAt == null) continue;
+            long endMs = createdAt.getTime() + windowMs;
+
+            // Only show if current date is within valid window
+            if (now.getTime() >= createdAt.getTime() && now.getTime() <= endMs) {
+                budgetAdapter.add(b.getTitle() != null ? b.getTitle() : b.getFirestoreId());
+            }
+        }
+
+        if (budgetAdapter.isEmpty()) {
+            budgetAdapter.add("No budget");
+        }
+
+        budgetAdapter.notifyDataSetChanged();
+    }
+
+
 
 }

@@ -3,7 +3,7 @@ package com.example.sprintproject.viewmodels;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.models.Expense;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.models.ExpenseLogModel;
 
 import java.util.List;
@@ -26,5 +26,8 @@ public class ExpenseLogViewModel extends ViewModel {
         return expense;
     }
 
+    public LiveData<Boolean> deleteExpense(Expense expense) {
+        return expenseLogModel.deleteExpense(expense);
+    }
 
 }

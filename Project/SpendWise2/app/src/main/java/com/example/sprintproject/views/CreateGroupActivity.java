@@ -2,7 +2,6 @@ package com.example.sprintproject.views;
 
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -14,8 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Group;
 import com.example.sprintproject.models.GroupFactory;
+import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 
 public class CreateGroupActivity extends AppCompatActivity {
@@ -95,7 +94,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         }
 
         GroupFactory gf = new GroupFactory();
-        Group group = gf.create(name, title, goal, frequency.toUpperCase(), notes);
+        AppDateManager.Group group = gf.create(name, title, goal, frequency.toUpperCase(), notes);
         viewModel.createGroup(group);
     }
 }

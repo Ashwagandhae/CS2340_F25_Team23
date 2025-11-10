@@ -13,7 +13,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.adapters.BudgetsAdapter;
+import com.example.sprintproject.adapters.GroupsAdapter;
+import com.example.sprintproject.dialogs.BudgetDetailsDialog;
+import com.example.sprintproject.dialogs.BudgetFormDialog;
+import com.example.sprintproject.dialogs.TwoOfThreeDialog;
 import com.example.sprintproject.models.BudgetWithProgress;
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
 
 import java.util.List;
@@ -81,14 +88,14 @@ public class BudgetsView extends Fragment {
         com.example.sprintproject.viewmodels.ExpenseLogViewModel expVm = new ViewModelProvider(requireActivity())
                 .get(com.example.sprintproject.viewmodels.ExpenseLogViewModel.class);
 
-        final java.util.List<com.example.sprintproject.models.Group> latestGroups = new java.util.ArrayList<>();
-        final java.util.List<com.example.sprintproject.models.Expense> latestExpenses = new java.util.ArrayList<>();
+        final java.util.List<AppDateManager.Group> latestGroups = new java.util.ArrayList<>();
+        final java.util.List<Expense> latestExpenses = new java.util.ArrayList<>();
 
         java.util.function.Supplier<Void> recompute = () -> {
             java.util.List<com.example.sprintproject.models.GroupProgress> out = new java.util.ArrayList<>();
-            for (com.example.sprintproject.models.Group g : latestGroups) {
+            for (AppDateManager.Group g : latestGroups) {
                 double sum = 0.0;
-                for (com.example.sprintproject.models.Expense e : latestExpenses) {
+                for (Expense e : latestExpenses) {
                     if (e != null && e.getGroupRef() != null && e.getGroupRef().equals(g.getId())) {
                         Double a = e.getAmount();
                         if (a != null)

@@ -1,4 +1,4 @@
-package com.example.sprintproject.views;
+package com.example.sprintproject.dialogs;
 
 import android.app.Dialog;
 import android.graphics.drawable.ColorDrawable;
@@ -19,10 +19,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.models.Expense;
-import com.example.sprintproject.models.Group;
+import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.models.Membership;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
+import com.example.sprintproject.adapters.MemberAdapter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -75,7 +76,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                     FirebaseFirestore db = FirebaseFirestore.getInstance();
                     db.collection("groups").document(gid).get()
                             .addOnSuccessListener(groupDoc -> {
-                                Group group = groupDoc.toObject(Group.class);
+                                AppDateManager.Group group = groupDoc.toObject(AppDateManager.Group.class);
                                 String creatorEmail = group != null ? group.getCreatorEmail() : null;
 
                                 if (creatorEmail != null) {
@@ -150,7 +151,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
                 Toast.makeText(getContext(), "Invitation sent", Toast.LENGTH_SHORT).show();
                 inputEmail.setText("");
             } else {
-                Toast.makeText(getContext(), "Failed to send invitation", Toast.LENGTH_SHORT)
+                Toast.makeText(getContext(), "User not found, verify recipient email", Toast.LENGTH_SHORT)
                         .show();
             }
         });
@@ -167,7 +168,7 @@ public class GroupDetailsDialogFragment extends DialogFragment {
             }
         });
 
-        viewModel.getGroupDetails(gid).observe(getViewLifecycleOwner(), (Group g) -> {
+        viewModel.getGroupDetails(gid).observe(getViewLifecycleOwner(), (AppDateManager.Group g) -> {
             if (g == null) {
                 return;
             }
