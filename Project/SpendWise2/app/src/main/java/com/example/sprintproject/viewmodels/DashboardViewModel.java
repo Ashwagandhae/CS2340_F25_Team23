@@ -49,6 +49,18 @@ public class DashboardViewModel extends ViewModel {
         expenseLogModel.getExpense().observeForever(this::processExpensesForCharts);
     }
 
+    DashboardViewModel(boolean testing) {
+        this.repository = null;
+        this.budgetsModel = null;
+        this.expenseLogModel = null;
+
+        // Các LiveData & list vẫn cần cho aggregateByCategory
+        this.spentByCategory = new MutableLiveData<>(new HashMap<>());
+        this.remainingByCategory = new MutableLiveData<>(new HashMap<>());
+        this.totalBudget = new MutableLiveData<>(0.0);
+        this.budgetsWithProgress = new ArrayList<>();
+    }
+
     private void onBudgetProgressUpdated(List<BudgetWithProgress> incoming) {
         if (incoming == null) {
             budgetsWithProgress = new ArrayList<>();
