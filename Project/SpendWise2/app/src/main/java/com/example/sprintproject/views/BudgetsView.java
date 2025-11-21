@@ -33,7 +33,7 @@ public class BudgetsView extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
-            Bundle savedInstanceState) {
+                             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.budgets_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(BudgetsViewModel.class);
 
@@ -45,61 +45,66 @@ public class BudgetsView extends Fragment {
 
         RecyclerView recyclerView = view.findViewById(R.id.budgetsRecyclerView);
         BudgetsAdapter adapter = new BudgetsAdapter(
-                List.of(),
-                new BudgetsAdapter.OnBudgetClickListener() {
-                    @Override
-                    public void onBudgetClick(BudgetWithProgress budget) {
-                        BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
-                        detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
-                    }
+            List.of(),
+            new BudgetsAdapter.OnBudgetClickListener() {
+                @Override
+                public void onBudgetClick(BudgetWithProgress budget) {
+                    BudgetDetailsDialog detailsDialog = new BudgetDetailsDialog(budget);
+                    detailsDialog.show(getParentFragmentManager(), "budgetDetailsDialog");
+                }
 
-                    @Override
-                    public void onBudgetDelete(String budgetId) {
-                        viewModel.deleteBudget(budgetId)
-                                .observe(getViewLifecycleOwner(), success -> {
-                                    if (Boolean.FALSE.equals(success)) {
-                                        Toast.makeText(getContext(),
-                                                "Failed to delete budget",
-                                                Toast.LENGTH_SHORT).show();
+                @Override
+                public void onBudgetDelete(String budgetId) {
+                    viewModel.deleteBudget(budgetId)
+                        .observe(getViewLifecycleOwner(), success -> {
+                            if (Boolean.FALSE.equals(success)) {
+                                Toast.makeText(getContext(),
+                                    "Failed to delete budget",
+                                    Toast.LENGTH_SHORT).show();
 
-                                    }
-                                });
-                    }
+                            }
+                        });
+                }
 
-                    @Override
-                    public void onTwoOfThreeClick(BudgetWithProgress budget) {
-                        TwoOfThreeDialog dialog = new TwoOfThreeDialog(budget);
-                        dialog.show(getParentFragmentManager(), "twoOfThreeDialog");
-                    }
-                });
+                @Override
+                public void onTwoOfThreeClick(BudgetWithProgress budget) {
+                    TwoOfThreeDialog dialog = new TwoOfThreeDialog(budget);
+                    dialog.show(getParentFragmentManager(), "twoOfThreeDialog");
+                }
+            });
 
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         viewModel.getBudgetsWithProgress().observe(getViewLifecycleOwner(), adapter::setBudgets);
 
-        androidx.recyclerview.widget.RecyclerView groupsRv = view.findViewById(R.id.groupsRecyclerView);
+        androidx.recyclerview.widget.RecyclerView groupsRv =
+            view.findViewById(R.id.groupsRecyclerView);
         GroupsAdapter groupsAdapter = new GroupsAdapter();
         groupsRv.setAdapter(groupsAdapter);
         groupsRv.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new ViewModelProvider(this)
+        com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm =
+            new ViewModelProvider(this)
                 .get(com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
-        com.example.sprintproject.viewmodels.ExpenseLogViewModel expVm = new ViewModelProvider(requireActivity())
+        com.example.sprintproject.viewmodels.ExpenseLogViewModel expVm =
+            new ViewModelProvider(requireActivity())
                 .get(com.example.sprintproject.viewmodels.ExpenseLogViewModel.class);
 
         final java.util.List<AppDateManager.Group> latestGroups = new java.util.ArrayList<>();
         final java.util.List<Expense> latestExpenses = new java.util.ArrayList<>();
 
         java.util.function.Supplier<Void> recompute = () -> {
-            java.util.List<com.example.sprintproject.models.GroupProgress> out = new java.util.ArrayList<>();
+            java.util.List<com.example.sprintproject.models.GroupProgress> out =
+                new java.util.ArrayList<>();
             for (AppDateManager.Group g : latestGroups) {
                 double sum = 0.0;
                 for (Expense e : latestExpenses) {
                     if (e != null && e.getGroupRef() != null && e.getGroupRef().equals(g.getId())) {
                         Double a = e.getAmount();
-                        if (a != null)
+                        if (a != null) {
                             sum += a;
+                        }
                     }
                 }
                 double fraction = 0.0;
@@ -115,15 +120,17 @@ public class BudgetsView extends Fragment {
 
         scVm.getUserGroups().observe(getViewLifecycleOwner(), groups -> {
             latestGroups.clear();
-            if (groups != null)
+            if (groups != null) {
                 latestGroups.addAll(groups);
+            }
             recompute.get();
         });
 
         expVm.getExpense().observe(getViewLifecycleOwner(), expenses -> {
             latestExpenses.clear();
-            if (expenses != null)
+            if (expenses != null) {
                 latestExpenses.addAll(expenses);
+            }
             recompute.get();
         });
 

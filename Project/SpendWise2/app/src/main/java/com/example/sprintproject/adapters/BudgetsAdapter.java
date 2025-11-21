@@ -32,7 +32,7 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
     @Override
     public BudgetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_budget, parent, false);
+            .inflate(R.layout.item_budget, parent, false);
         return new BudgetViewHolder(view);
     }
 
@@ -62,6 +62,14 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
         return budgets != null ? budgets.size() : 0;
     }
 
+    public interface OnBudgetClickListener {
+        void onBudgetClick(BudgetWithProgress budget);
+
+        void onBudgetDelete(String budgetId);
+
+        void onTwoOfThreeClick(BudgetWithProgress budget);
+    }
+
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
         private TextView title;
         private TextView amount;
@@ -77,11 +85,5 @@ public class BudgetsAdapter extends RecyclerView.Adapter<BudgetsAdapter.BudgetVi
             removeButton = itemView.findViewById(R.id.removeBudgetButton);
             twoOfThreeButton = itemView.findViewById(R.id.twoOfThreeButton);
         }
-    }
-
-    public interface OnBudgetClickListener {
-        void onBudgetClick(BudgetWithProgress budget);
-        void onBudgetDelete(String budgetId);
-        void onTwoOfThreeClick(BudgetWithProgress budget);
     }
 }

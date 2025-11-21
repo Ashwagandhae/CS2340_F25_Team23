@@ -11,9 +11,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.BudgetsModel;
-import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.objects.Expense;
 import com.example.sprintproject.viewmodels.ExpenseLogViewModel;
 
 import java.util.ArrayList;
@@ -33,7 +33,6 @@ public class ExpenseFormDialog extends FormDialog {
     private ArrayAdapter<String> budgetAdapter;
     private List<Budget> availableBudgets = new ArrayList<>();
     private BudgetsModel budgetsModel;
-
 
 
     private java.util.List<AppDateManager.Group> availableGroups = new java.util.ArrayList<>();
@@ -61,18 +60,18 @@ public class ExpenseFormDialog extends FormDialog {
 
 
         ArrayAdapter<Budget.Category> catAdapter = new ArrayAdapter<>(
-                requireContext(),
-                android.R.layout.simple_spinner_item,
-                Budget.Category.values());
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            Budget.Category.values());
         catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         categorySpinner.setAdapter(catAdapter);
 
         budgetSpinner = view.findViewById(R.id.budget_spinner);
 
         budgetAdapter = new ArrayAdapter<>(
-                requireContext(),
-                android.R.layout.simple_spinner_item,
-                new ArrayList<>()
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            new ArrayList<>()
         );
         budgetAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         budgetSpinner.setAdapter(budgetAdapter);
@@ -87,40 +86,47 @@ public class ExpenseFormDialog extends FormDialog {
             updateBudgetsForSelectedCategory();
         });
 
-        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view1, int position, long id) {
-                updateBudgetsForSelectedCategory();
-            }
+        categorySpinner.setOnItemSelectedListener(
+            new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view1,
+                                           int position, long id) {
+                    updateBudgetsForSelectedCategory();
+                }
 
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
-        });
+                @Override
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                }
+            });
 
 
         dateEditText.setText(android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
 
         android.widget.ArrayAdapter<String> groupAdapter = new android.widget.ArrayAdapter<>(
-                requireContext(), android.R.layout.simple_spinner_item, new java.util.ArrayList<>());
+            requireContext(), android.R.layout.simple_spinner_item, new java.util.ArrayList<>());
         groupAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         groupSpinner.setAdapter(groupAdapter);
 
         groupAdapter.add("No group");
 
-        categorySpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view1, int position, long id) {
-                updateBudgetsForSelectedCategory();
-            }
+        categorySpinner.setOnItemSelectedListener(
+            new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view1,
+                                           int position, long id) {
+                    updateBudgetsForSelectedCategory();
+                }
 
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) { }
-        });
+                @Override
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                }
+            });
 
 
-        com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm = new androidx.lifecycle.ViewModelProvider(
+        com.example.sprintproject.viewmodels.SavingsCirclesViewModel scVm =
+            new androidx.lifecycle.ViewModelProvider(
                 requireActivity()).get(
-                        com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
+                com.example.sprintproject.viewmodels.SavingsCirclesViewModel.class);
         scVm.getUserGroups().observe(requireActivity(), groups -> {
             groupAdapter.clear();
             groupAdapter.add("No group");
@@ -130,8 +136,9 @@ public class ExpenseFormDialog extends FormDialog {
                 for (AppDateManager.Group g : groups) {
 
                     Date created = g.getCreatedAt();
-                    if (created == null)
+                    if (created == null) {
                         continue;
+                    }
 
                     long createdMs = created.getTime();
                     long windowDays = 30;
@@ -154,7 +161,8 @@ public class ExpenseFormDialog extends FormDialog {
         });
 
         dateEditText.setOnClickListener(v -> {
-            com.google.android.material.datepicker.MaterialDatePicker<Long> picker = com.google.android.material.datepicker.MaterialDatePicker.Builder
+            com.google.android.material.datepicker.MaterialDatePicker<Long> picker =
+                com.google.android.material.datepicker.MaterialDatePicker.Builder
                     .datePicker()
                     .setTitleText("Select expense date")
                     .setSelection(chosenDate.getTime())
@@ -165,12 +173,12 @@ public class ExpenseFormDialog extends FormDialog {
                 Date today = new Date();
                 if (picked.after(today)) {
                     Toast.makeText(requireContext(), "Date cannot be in future", Toast.LENGTH_SHORT)
-                            .show();
+                        .show();
                     return;
                 }
                 chosenDate = picked;
                 dateEditText.setText(
-                        android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
+                    android.text.format.DateFormat.format("yyyy-MM-dd", chosenDate));
             });
             picker.show(getParentFragmentManager(), "expense_date_picker");
         });
@@ -180,22 +188,22 @@ public class ExpenseFormDialog extends FormDialog {
     @Override
     protected boolean validateInputs() {
         if (TextUtils.isEmpty(nameEditText.getText())
-                || TextUtils.isEmpty(amountEditText.getEditableText())) {
+            || TextUtils.isEmpty(amountEditText.getEditableText())) {
             Toast.makeText(requireContext(), "Please fill all required fields", Toast.LENGTH_SHORT)
-                    .show();
+                .show();
             return false;
         }
         try {
             double amount = Double.parseDouble(amountEditText.getText().toString());
             if (amount <= 0) {
                 Toast.makeText(requireContext(), "Amount must be greater than zero",
-                        Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT).show();
                 return false;
             }
         } catch (NumberFormatException e) {
 
             Toast.makeText(requireContext(), "Please enter a valid amount", Toast.LENGTH_SHORT)
-                    .show();
+                .show();
             return false;
         }
         if (chosenDate == null) {
@@ -236,27 +244,36 @@ public class ExpenseFormDialog extends FormDialog {
         } else {
             expense.setGroupRef(null);
         }
-        ExpenseLogViewModel viewModel = new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
+        ExpenseLogViewModel viewModel =
+            new ViewModelProvider(requireActivity()).get(ExpenseLogViewModel.class);
 
         viewModel.addExpense(expense);
         Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
     }
 
     private void updateBudgetsForSelectedCategory() {
-        if (budgetAdapter == null || categorySpinner == null) return;
+        if (budgetAdapter == null || categorySpinner == null) {
+            return;
+        }
 
         budgetAdapter.clear();
         Budget.Category selectedCategory = (Budget.Category) categorySpinner.getSelectedItem();
-        if (selectedCategory == null) return;
+        if (selectedCategory == null) {
+            return;
+        }
 
         Date now = AppDateManager.getInstance().getSelectedDate();
 
         for (Budget b : availableBudgets) {
             // Only include active budgets
-            if (!b.isActive()) continue;
+            if (!b.isActive()) {
+                continue;
+            }
 
             // Match category
-            if (!b.getCategory().toString().equalsIgnoreCase(selectedCategory.toString())) continue;
+            if (!b.getCategory().toString().equalsIgnoreCase(selectedCategory.toString())) {
+                continue;
+            }
 
             // Determine active window from frequency
             long windowMs = 30L * 24L * 60L * 60L * 1000L; // default = monthly
@@ -266,7 +283,9 @@ public class ExpenseFormDialog extends FormDialog {
             }
 
             Date createdAt = b.getCreatedAt();
-            if (createdAt == null) continue;
+            if (createdAt == null) {
+                continue;
+            }
             long endMs = createdAt.getTime() + windowMs;
 
             // Only show if current date is within valid window
@@ -281,7 +300,6 @@ public class ExpenseFormDialog extends FormDialog {
 
         budgetAdapter.notifyDataSetChanged();
     }
-
 
 
 }

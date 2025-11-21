@@ -19,7 +19,7 @@ public class ChatbotView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.chatbot_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(ChatbotViewModel.class);
         return view;

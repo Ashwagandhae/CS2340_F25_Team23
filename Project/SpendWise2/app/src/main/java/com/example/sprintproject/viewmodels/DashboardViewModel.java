@@ -2,16 +2,16 @@ package com.example.sprintproject.viewmodels;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.BudgetWithProgress;
+import com.example.sprintproject.models.BudgetsModel;
 import com.example.sprintproject.models.DashboardModel;
+import com.example.sprintproject.models.ExpenseLogModel;
 import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.objects.Expense;
-import com.example.sprintproject.models.ExpenseLogModel;
-import com.example.sprintproject.models.BudgetsModel;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -22,22 +22,23 @@ import java.util.Map;
 public class DashboardViewModel extends ViewModel {
     private final DashboardModel repository;
     private final BudgetsModel budgetsModel;
+    private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
+    private final MutableLiveData<List<BudgetWithProgress>> liveBudgetProgress =
+        new MutableLiveData<>();
+    private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
     private MutableLiveData<Map<Budget.Category, Double>> spentByCategory =
         new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory =
         new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Double> totalBudget = new MutableLiveData<>(0.0);
     private AppDateManager dateManager = AppDateManager.getInstance();
-    private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
     private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>();
-    private final MutableLiveData<List<BudgetWithProgress>> liveBudgetProgress =
-            new MutableLiveData<>();
     private final Observer<List<BudgetWithProgress>> budgetObserver =
-            this::onBudgetProgressUpdated;
+        this::onBudgetProgressUpdated;
     private ExpenseLogModel expenseLogModel;
     private MutableLiveData<Map<String, Double>> pieData = new MutableLiveData<>(new HashMap<>());
-    private MutableLiveData<Map<Long, Double>> spendingByDay = new MutableLiveData<>(new HashMap<>());
-    private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
+    private MutableLiveData<Map<Long, Double>> spendingByDay =
+        new MutableLiveData<>(new HashMap<>());
 
     public DashboardViewModel() {
         repository = new DashboardModel();
@@ -59,8 +60,8 @@ public class DashboardViewModel extends ViewModel {
         List<BudgetWithProgress> activeBudgets = new ArrayList<>();
         for (BudgetWithProgress bwp : incoming) {
             if (bwp != null
-                    && bwp.getBudget() != null
-                    && bwp.getBudget().isActive()) {
+                && bwp.getBudget() != null
+                && bwp.getBudget().isActive()) {
                 activeBudgets.add(bwp);
             }
         }
@@ -73,7 +74,9 @@ public class DashboardViewModel extends ViewModel {
         dateManager.setDate(date);
     }
 
-    public LiveData<String> getErrorMessage() { return errorMessage; }
+    public LiveData<String> getErrorMessage() {
+        return errorMessage;
+    }
 
     public LiveData<Boolean> getLogoutEvent() {
         return logoutEvent;
@@ -93,8 +96,8 @@ public class DashboardViewModel extends ViewModel {
                     List<BudgetWithProgress> activeBudgets = new ArrayList<>();
                     for (BudgetWithProgress bwp : data) {
                         if (bwp != null
-                                && bwp.getBudget() != null
-                                && bwp.getBudget().isActive()) {
+                            && bwp.getBudget() != null
+                            && bwp.getBudget().isActive()) {
                             activeBudgets.add(bwp);
                         }
                     }
@@ -102,7 +105,7 @@ public class DashboardViewModel extends ViewModel {
                 }
                 aggregateByCategory();
             })
-                .addOnFailureListener(e -> errorMessage.setValue(e.getMessage()));
+            .addOnFailureListener(e -> errorMessage.setValue(e.getMessage()));
     }
 
     private void aggregateByCategory() {
@@ -163,11 +166,13 @@ public class DashboardViewModel extends ViewModel {
         java.util.Calendar cal = java.util.Calendar.getInstance();
 
         for (Expense e : expenses) {
-            if (e == null || e.getDate() == null || e.getAmount() == null)
+            if (e == null || e.getDate() == null || e.getAmount() == null) {
                 continue;
+            }
             long t = e.getDate().getTime();
-            if (t < startMillis || t > endMillis)
+            if (t < startMillis || t > endMillis) {
                 continue;
+            }
 
             String cat = e.getCategory() == null ? "Other" : e.getCategory().name();
             categorySums.put(cat, categorySums.getOrDefault(cat, 0.0) + e.getAmount());

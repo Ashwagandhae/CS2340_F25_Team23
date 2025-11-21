@@ -4,6 +4,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -14,6 +17,8 @@ import com.example.sprintproject.adapters.InvitationAdapter;
 import com.example.sprintproject.dialogs.GroupDetailsDialogFragment;
 import com.example.sprintproject.objects.Invitation;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
+import com.example.sprintproject.viewmodels.SortByCreatedAtStrategy;
+import com.example.sprintproject.viewmodels.SortByTitleStrategy;
 
 public class SavingsCirclesView extends Fragment {
     private SavingsCirclesViewModel viewModel;
@@ -23,7 +28,7 @@ public class SavingsCirclesView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.savings_circles_fragment, container, false);
         viewModel = new ViewModelProvider(this).get(SavingsCirclesViewModel.class);
         return view;
@@ -60,13 +65,39 @@ public class SavingsCirclesView extends Fragment {
             });
         }
 
+        Spinner sortSpinner = view.findViewById(R.id.sort_spinner);
+        if (sortSpinner != null) {
+            ArrayAdapter<CharSequence> adapterArr = ArrayAdapter.createFromResource(getContext(),
+                R.array.group_sort_options, android.R.layout.simple_spinner_item);
+            adapterArr.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            sortSpinner.setAdapter(adapterArr);
+
+            sortSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view1, int position,
+                                           long id) {
+                    if (position == 0) {
+                        viewModel.setGroupSortStrategy(new SortByCreatedAtStrategy());
+                    } else if (position == 1) {
+                        viewModel.setGroupSortStrategy(new SortByTitleStrategy());
+                    }
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            });
+        }
+
         // Invitations list
-        androidx.recyclerview.widget.RecyclerView invRv = view.findViewById(R.id.invitations_recycler_view);
+        androidx.recyclerview.widget.RecyclerView invRv =
+            view.findViewById(R.id.invitations_recycler_view);
         final android.view.View invEmpty = view.findViewById(R.id.invitations_empty);
         if (invRv != null) {
             final InvitationAdapter invAdapter = new InvitationAdapter();
             invRv.setAdapter(invAdapter);
-            invRv.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
+            invRv.setLayoutManager(
+                new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
 
             invAdapter.setListener(new InvitationAdapter.Listener() {
                 @Override
@@ -83,8 +114,10 @@ public class SavingsCirclesView extends Fragment {
 
             viewModel.getInvitations().observe(getViewLifecycleOwner(), invitations -> {
                 boolean empty = (invitations == null || invitations.isEmpty());
-                if (invEmpty != null)
-                    invEmpty.setVisibility(empty ? android.view.View.VISIBLE : android.view.View.GONE);
+                if (invEmpty != null) {
+                    invEmpty.setVisibility(
+                        empty ? android.view.View.VISIBLE : android.view.View.GONE);
+                }
                 invRv.setVisibility(empty ? android.view.View.GONE : android.view.View.VISIBLE);
                 invAdapter.setInvitations(invitations);
             });

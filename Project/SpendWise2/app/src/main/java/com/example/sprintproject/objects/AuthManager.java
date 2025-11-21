@@ -10,28 +10,28 @@ public class AuthManager {
 
     public void createUser(String email, String password, AuthCallback callback) {
         mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        User user = new User(email, password);
-                        String uid = mAuth.getCurrentUser().getUid();
+            .addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    User user = new User(email, password);
+                    String uid = mAuth.getCurrentUser().getUid();
 
-                        database.collection("users")
-                                .document(uid)
-                                .set(user)
-                                .addOnCompleteListener(dbTask -> {
-                                    if (dbTask.isSuccessful()) {
-                                        callback.onSuccess();
-                                    } else {
-                                        callback.onFailure("DatabaseError");
-                                    }
-                                });
-                    } else {
-                        String error = task.getException() != null
-                                ? task.getException().getMessage()
-                                : "Unknown error";
-                        callback.onFailure(error);
-                    }
-                });
+                    database.collection("users")
+                        .document(uid)
+                        .set(user)
+                        .addOnCompleteListener(dbTask -> {
+                            if (dbTask.isSuccessful()) {
+                                callback.onSuccess();
+                            } else {
+                                callback.onFailure("DatabaseError");
+                            }
+                        });
+                } else {
+                    String error = task.getException() != null
+                        ? task.getException().getMessage()
+                        : "Unknown error";
+                    callback.onFailure(error);
+                }
+            });
     }
 
     public interface AuthCallback {

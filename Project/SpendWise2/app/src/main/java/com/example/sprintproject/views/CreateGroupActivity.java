@@ -43,7 +43,7 @@ public class CreateGroupActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(SavingsCirclesViewModel.class);
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                R.array.frequencies, android.R.layout.simple_spinner_item);
+            R.array.frequencies, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerFrequency.setAdapter(adapter);
 
@@ -63,8 +63,9 @@ public class CreateGroupActivity extends AppCompatActivity {
         String name = inputGroupName.getText().toString().trim();
         String title = inputChallengeTitle.getText().toString().trim();
         String goalStr = inputGoalAmount.getText().toString().trim();
-        String frequency = spinnerFrequency.getSelectedItem() != null ? spinnerFrequency.getSelectedItem().toString()
-                : "MONTHLY";
+        String frequency = spinnerFrequency.getSelectedItem() != null
+            ? spinnerFrequency.getSelectedItem().toString()
+            : "MONTHLY";
         String notes = inputNotes.getText().toString().trim();
 
         if (TextUtils.isEmpty(name)) {
@@ -80,8 +81,9 @@ public class CreateGroupActivity extends AppCompatActivity {
         double goal = 0.0;
         try {
             goal = Double.parseDouble(goalStr);
-            if (goal < 0)
+            if (goal < 0) {
                 throw new NumberFormatException("negative");
+            }
         } catch (NumberFormatException ex) {
             inputGoalAmount.setError("Enter non-negative number");
             return;

@@ -27,7 +27,8 @@ public class GroupsAdapter extends RecyclerView.Adapter<GroupsAdapter.GVH> {
     @NonNull
     @Override
     public GVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
+        View v =
+            LayoutInflater.from(parent.getContext()).inflate(R.layout.item_group, parent, false);
         return new GVH(v);
     }
 
@@ -36,7 +37,8 @@ public class GroupsAdapter extends RecyclerView.Adapter<GroupsAdapter.GVH> {
         GroupProgress gp = groups.get(position);
         holder.title.setText(gp.getGroup().getGroupName());
         holder.amount
-                .setText(String.format("Goal: %.2f • Spent: %.2f", gp.getGroup().getGoalAmount(), gp.getExpenseSum()));
+            .setText(String.format("Goal: %.2f • Spent: %.2f", gp.getGroup().getGoalAmount(),
+                gp.getExpenseSum()));
 
         double fraction = gp.getProgressFraction();
         if (fraction >= 1.0) {
@@ -55,9 +57,9 @@ public class GroupsAdapter extends RecyclerView.Adapter<GroupsAdapter.GVH> {
     }
 
     static class GVH extends RecyclerView.ViewHolder {
-        TextView title;
-        TextView amount;
-        View status;
+        private TextView title;
+        private TextView amount;
+        private View status;
 
         GVH(@NonNull View itemView) {
             super(itemView);
