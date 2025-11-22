@@ -42,7 +42,6 @@
             android:id="@+id/chat_send_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/colorTextPrimary"
             android:background="@drawable/rounded_square_button"
             android:text="Send" />
     </LinearLayout>
