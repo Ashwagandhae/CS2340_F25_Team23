@@ -24,7 +24,7 @@ public class Expense {
     }
 
     public Expense(String name, Double amount, Budget.Category category,
-            String note, Date date, String budgetRef) {
+                   String note, Date date, String budgetRef) {
         this.name = name;
         this.amount = amount;
         this.category = category;

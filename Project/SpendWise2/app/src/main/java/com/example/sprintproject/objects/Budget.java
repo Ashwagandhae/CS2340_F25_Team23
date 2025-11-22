@@ -74,6 +74,10 @@ public class Budget {
         return createdAt;
     }
 
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public double getCalculatedSpentToDate() {
         return calculatedSpentToDate;
     }
@@ -115,13 +119,9 @@ public class Budget {
         this.remaining = calcRemaining(this.totalAmount, this.calculatedSpentToDate);
     }
 
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
     public boolean isActive() {
         long millisBetween = AppDateManager.getInstance()
-                .getSelectedDate().getTime() - this.startDate.getTime();
+            .getSelectedDate().getTime() - this.startDate.getTime();
 
         if (this.frequency == Frequency.WEEKLY) {
             return millisBetween < 7L * 24 * 60 * 60 * 1000;
@@ -162,11 +162,6 @@ public class Budget {
             this.label = label;
         }
 
-        @Override
-        public String toString() {
-            return label;
-        }
-
         public static Category fromString(String input) {
             for (Category c : Category.values()) {
                 if (c.label.equalsIgnoreCase(input)) {
@@ -174,6 +169,11 @@ public class Budget {
                 }
             }
             return OTHER;
+        }
+
+        @Override
+        public String toString() {
+            return label;
         }
     }
 
@@ -187,11 +187,6 @@ public class Budget {
             this.label = label;
         }
 
-        @Override
-        public String toString() {
-            return label;
-        }
-
         public static Frequency fromString(String input) {
             for (Frequency f : Frequency.values()) {
                 if (f.label.equalsIgnoreCase(input)) {
@@ -199,6 +194,11 @@ public class Budget {
                 }
             }
             return MONTHLY;
+        }
+
+        @Override
+        public String toString() {
+            return label;
         }
     }
 }

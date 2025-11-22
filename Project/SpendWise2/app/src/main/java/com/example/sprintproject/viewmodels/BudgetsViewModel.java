@@ -4,16 +4,17 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.models.BudgetsModel;
+import com.example.sprintproject.objects.Budget;
 
 import java.util.List;
 
 public class BudgetsViewModel extends ViewModel {
     private final BudgetsModel repository;
     private final LiveData<List<Budget>> budgets;
-    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress = new MutableLiveData<>();
+    private final MutableLiveData<List<BudgetWithProgress>> budgetsWithProgress =
+        new MutableLiveData<>();
 
     public BudgetsViewModel() {
         repository = new BudgetsModel();
@@ -21,7 +22,7 @@ public class BudgetsViewModel extends ViewModel {
         repository.createSampleBudgetsIfEmpty();
         repository.observeBudgetsWithProgress(budgetsWithProgress);
     }
-
+ 
     public LiveData<List<Budget>> getBudgets() {
         return budgets;
     }

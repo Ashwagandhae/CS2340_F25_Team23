@@ -5,8 +5,8 @@ import com.example.sprintproject.objects.Budget;
 public class BudgetWithProgress {
     private final String id;
     private final Budget budget;
-    private double totalSpent;
     private final double remaining;
+    private double totalSpent;
     private double progressFraction;
 
     public BudgetWithProgress(String id, Budget budget, double totalSpent) {
@@ -27,7 +27,7 @@ public class BudgetWithProgress {
 
     public double getTotalSpent() {
         totalSpent = (budget.getCalculatedSpentToDate() < 0)
-                ? totalSpent : budget.getCalculatedSpentToDate();
+            ? totalSpent : budget.getCalculatedSpentToDate();
         return totalSpent;
     }
 
