@@ -87,7 +87,7 @@ public class ChatbotModel {
         requestBodyJson.put("model", "llama-3.1-8b-instant");
         requestBodyJson.put("messages", messagesArray);
         requestBodyJson.put("temperature", 0.7);
-        requestBodyJson.put("max_tokes", 100);
+        requestBodyJson.put("max_tokens", 500);
 
         RequestBody requestBody = RequestBody.create(
                 requestBodyJson.toString(),
