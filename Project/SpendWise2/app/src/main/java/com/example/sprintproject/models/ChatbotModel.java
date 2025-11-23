@@ -61,6 +61,9 @@ public class ChatbotModel {
         return new ArrayList<>(conversation);
     }
 
+    /**
+     * Add user message locally (before sending to API)
+     */
     public ChatMessage addUserMessage(String text) {
         ChatMessage msg = new ChatMessage(
                 UUID.randomUUID().toString(),
@@ -72,6 +75,9 @@ public class ChatbotModel {
         return msg;
     }
 
+    /**
+     * Add assistant message locally
+     */
     private ChatMessage addAssistantMessage(String text) {
         ChatMessage msg = new ChatMessage(
                 UUID.randomUUID().toString(),
