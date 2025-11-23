@@ -25,6 +25,11 @@ import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
 
+import com.example.sprintproject.viewmodels.ReminderViewModel;
+import com.example.sprintproject.utils.InAppNotificationManager;
+import com.example.sprintproject.utils.NotificationData;
+
+
 import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -91,10 +96,6 @@ public class DashboardView extends Fragment {
 
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
             this::updateTotalBudget);
-        // viewModel.getSpentByCategory()
-        // .observe(getViewLifecycleOwner(), this::updateSpentByCategory);
-        // viewModel.getRemainingByCategory()
-        // .observe(getViewLifecycleOwner(), this::updateRemainingByCategory);
 
         viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), map -> {
             latestSpentMap = (map == null) ? new java.util.HashMap<>() : map;
@@ -117,6 +118,13 @@ public class DashboardView extends Fragment {
 
         Button logOutButton = view.findViewById(R.id.logOutButton);
 
+        viewModel.getMissedExpenseReminder().observe(getViewLifecycleOwner(), reminder -> {
+            if (reminder == null) {
+                return;
+            }
+            showMissedExpenseNotification(reminder);
+        });
+
         viewModel.getLogoutEvent().observe(getViewLifecycleOwner(), loggedOut -> {
             if (Boolean.TRUE.equals(loggedOut)) {
                 Intent intent = new Intent(requireActivity(), LoginView.class);
@@ -129,9 +137,6 @@ public class DashboardView extends Fragment {
         logOutButton.setOnClickListener(v -> viewModel.logout());
     }
 
-    // Chart rendering fully delegated to ChartFactory-created renderers.
-    // PieChartRenderer, LineChartRenderer and BarChartRenderer handle chart setup
-    // and rendering.
     private void initializeCategoryViews(View view) {
 
         categorySpentTexts = new TextView[] {
@@ -220,4 +225,26 @@ public class DashboardView extends Fragment {
 
         datePickerDialog.show();
     }
+
+    private void showMissedExpenseNotification(ReminderViewModel reminder) {
+        NotificationData data = new NotificationData(
+                reminder.getId(),
+                reminder.getTitle(),
+                reminder.getMessage(),
+                NotificationData.Type.MISSED_EXPENSE,
+                reminder.hasAction() ? reminder.getActionLabel() : null,
+                reminder.hasAction()
+                        ? (context, notificationData) -> {
+                    // TODO: Replace ExpenseLogActivity.class with your actual logging screen
+                    Intent intent = new Intent(context, ExpenseLogView.class);
+                    context.startActivity(intent);
+                }
+                        : null
+        );
+
+        InAppNotificationManager
+                .getInstance()
+                .enqueue(requireContext(), data);
+    }
+
 }

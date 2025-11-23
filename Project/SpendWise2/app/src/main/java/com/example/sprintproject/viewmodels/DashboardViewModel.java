@@ -13,6 +13,11 @@ import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.objects.Expense;
 
+import com.example.sprintproject.viewmodels.ReminderViewModel;
+import com.example.sprintproject.viewmodels.ReminderStrategy;
+import com.example.sprintproject.viewmodels.ExpenseReminderStrategy;
+
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -39,6 +44,17 @@ public class DashboardViewModel extends ViewModel {
     private MutableLiveData<Map<String, Double>> pieData = new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Map<Long, Double>> spendingByDay =
         new MutableLiveData<>(new HashMap<>());
+
+    private final MutableLiveData<ReminderViewModel> missedExpenseReminder =
+            new MutableLiveData<>(null);
+
+    private final ReminderStrategy missedExpenseStrategy =
+            new ExpenseReminderStrategy();
+
+    private boolean hasEmittedMissedExpenseReminder = false;
+
+
+
 
     public DashboardViewModel() {
         repository = new DashboardModel();
@@ -188,6 +204,8 @@ public class DashboardViewModel extends ViewModel {
 
         pieData.setValue(categorySums);
         spendingByDay.setValue(daySums);
+
+        evaluateMissedExpenseReminder(expenses);
     }
 
     public LiveData<Map<String, Double>> getPieData() {
@@ -209,4 +227,45 @@ public class DashboardViewModel extends ViewModel {
     public LiveData<Double> getTotalBudget() {
         return totalBudget;
     }
+
+    public LiveData<ReminderViewModel> getMissedExpenseReminder() {
+        return missedExpenseReminder;
+    }
+
+    private void evaluateMissedExpenseReminder(List<Expense> expenses) {
+        if (hasEmittedMissedExpenseReminder) {
+            return; // avoid showing it multiple times in the same session
+        }
+
+        if (expenses == null || expenses.isEmpty()) {
+            return;
+        }
+
+        // getExpense() orders by date DESC, so the first valid expense is the most recent.
+        Date lastExpenseDate = null;
+        for (Expense e : expenses) {
+            if (e != null && e.getDate() != null) {
+                lastExpenseDate = e.getDate();
+                break;
+            }
+        }
+
+        if (lastExpenseDate == null) {
+            return;
+        }
+
+        Date today = new Date();
+
+        ReminderViewModel reminder = missedExpenseStrategy.buildReminderIfNeeded(
+                lastExpenseDate,
+                today
+        );
+
+        if (reminder != null) {
+            hasEmittedMissedExpenseReminder = true;
+            missedExpenseReminder.setValue(reminder);
+        }
+    }
+
+
 }
