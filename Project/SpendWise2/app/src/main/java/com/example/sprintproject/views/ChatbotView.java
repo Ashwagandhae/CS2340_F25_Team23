@@ -51,7 +51,8 @@ public class ChatbotView extends Fragment {
             chatContainer.removeAllViews();
             for (ChatMessage msg : messages) {
                 TextView tv = new TextView(requireContext());
-                tv.setText((msg.getRole() == ChatMessage.Role.USER ? "You: " : "AI: ") + msg.getContent());
+                tv.setText((msg.getRole() == ChatMessage.Role.USER ? "You: " : "Evil Sonic: ") + msg.getContent());
+                tv.setTextColor(getResources().getColor(R.color.colorTextPrimary));
                 chatContainer.addView(tv);
             }
         });

@@ -120,17 +120,18 @@ public class Budget {
     }
 
     public boolean isActive() {
-        long millisBetween = AppDateManager.getInstance()
-            .getSelectedDate().getTime() - this.startDate.getTime();
+        Date selected = AppDateManager.getInstance().getSelectedDate();
+        long millisBetween = selected.getTime() - this.startDate.getTime();
 
         if (this.frequency == Frequency.WEEKLY) {
             return millisBetween < 7L * 24 * 60 * 60 * 1000;
         } else if (this.frequency == Frequency.MONTHLY) {
             return millisBetween < 30L * 24 * 60 * 60 * 1000;
-        } else {
-            return false;
         }
+
+        return false;
     }
+
 
     public void twoOfThree(double totalAmount, double spentToDate, double remaining) {
         if (totalAmount < 0 && !(spentToDate < 0 || remaining < 0)) {
