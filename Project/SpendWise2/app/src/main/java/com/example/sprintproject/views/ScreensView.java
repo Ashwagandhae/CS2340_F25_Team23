@@ -4,9 +4,13 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.viewmodels.ChatbotViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class ScreensView extends AppCompatActivity {
 
@@ -15,11 +19,17 @@ public class ScreensView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_screens_view);
 
+        ChatbotViewModel vm = new ViewModelProvider(this).get(ChatbotViewModel.class);
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            vm.setUserId(user.getUid());
+        }
+
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 
         getSupportFragmentManager().beginTransaction()
-            .replace(R.id.nav_host_fragment, new DashboardView())
-            .commit();
+                .replace(R.id.nav_host_fragment, new DashboardView())
+                .commit();
 
         bottomNav.setOnItemSelectedListener(item -> {
 
@@ -41,10 +51,11 @@ public class ScreensView extends AppCompatActivity {
             }
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.nav_host_fragment, selectedFragment)
-                    .commit();
+                        .replace(R.id.nav_host_fragment, selectedFragment)
+                        .commit();
             }
             return true;
         });
     }
+
 }
