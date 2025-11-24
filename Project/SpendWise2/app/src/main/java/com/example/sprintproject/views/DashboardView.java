@@ -22,6 +22,7 @@ import com.example.sprintproject.charts.LineChartRenderer;
 import com.example.sprintproject.charts.PieChartRenderer;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
+import com.example.sprintproject.views.ProfileActivity;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
@@ -126,6 +127,7 @@ public class DashboardView extends Fragment {
         viewModel.loadDashboardData();
 
         Button logOutButton = view.findViewById(R.id.logOutButton);
+        Button profileButton = view.findViewById(R.id.profileButton);
 
         viewModel.getMissedExpenseReminder().observe(getViewLifecycleOwner(), reminder -> {
             if (reminder == null) {
@@ -150,6 +152,11 @@ public class DashboardView extends Fragment {
         });
 
         logOutButton.setOnClickListener(v -> viewModel.logout());
+
+        profileButton.setOnClickListener(v -> {
+            Intent intent = new Intent(requireActivity(), ProfileActivity.class);
+            startActivity(intent);
+        });
     }
 
     @Override

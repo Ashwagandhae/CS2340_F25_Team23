@@ -151,31 +151,31 @@ For Sprint 4, finalize and enhance SpendWise by integrating AI functionality and
 
 ### Features [15 points]
 1. **Dark Mode Toggle [5 pts]**
-   - Toggle Light/Dark mode.
-   - Persist via SharedPreferences + DB.
-   - Reset on logout.
-   - Dynamic UI adaptation.
+    - Toggle Light/Dark mode.
+    - Persist via SharedPreferences + DB.
+    - Reset on logout.
+    - Dynamic UI adaptation.
 
 2. **User Profile [10 pts]**
-   - View/manage personal info.
-   - Display email + statistics.
-   - Upload profile picture (Firebase Storage).
-   - Friends system (add/remove mutual connections).
-   - Consistent theming.
+    - View/manage personal info.
+    - Display email + statistics.
+    - Upload profile picture (Firebase Storage).
+    - Friends system (add/remove mutual connections).
+    - Consistent theming.
 
 ### Individual Component [15 points]
 1. **Website Deployment on GitHub Pages [5 pts]**
-   - Showcase project with intro, design, UI tour, functionality video, reflections, contributors.
+    - Showcase project with intro, design, UI tour, functionality video, reflections, contributors.
 
 2. **LinkedIn Learning Article [7 pts]**
-   - Reflect on concept/skill learned.
-   - Explain application in SpendWise.
-   - Publish publicly with screenshots/code snippets.
+    - Reflect on concept/skill learned.
+    - Explain application in SpendWise.
+    - Publish publicly with screenshots/code snippets.
 
 3. **LinkedIn Showcase Post [3 pts]**
-   - Share project journey + contributions.
-   - Include GitHub Pages + demo video links.
-   - Tag teammates/mentors.
+    - Share project journey + contributions.
+    - Include GitHub Pages + demo video links.
+    - Tag teammates/mentors.
 
 ---
 
@@ -209,11 +209,11 @@ For Sprint 4, finalize and enhance SpendWise by integrating AI functionality and
 
 ## Submission
 - Demo video (≤ 20 min) showcasing:
-  - Sprint 4 features
-  - End-to-end flow (Scenarios 1 & 2)
-  - Extra credit features
-  - Unit tests
-  - CheckStyle compliance
+    - Sprint 4 features
+    - End-to-end flow (Scenarios 1 & 2)
+    - Extra credit features
+    - Unit tests
+    - CheckStyle compliance
 - Upload design deliverables PDF.
 - Provide GitHub repo link (private, TA access).
 - Submit video link via Canvas comment.
