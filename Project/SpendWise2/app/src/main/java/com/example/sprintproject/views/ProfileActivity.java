@@ -28,7 +28,7 @@ public class ProfileActivity extends AppCompatActivity {
         profileEmail = findViewById(R.id.profile_email);
         tvTotalExpenses = findViewById(R.id.tv_total_expenses);
         tvTotalBudgets = findViewById(R.id.tv_total_budgets);
-        tvFriendsCount = findViewById(R.id.tv_friends_count);
+        //tvFriendsCount = findViewById(R.id.tv_friends_count);
         btnUploadPicture = findViewById(R.id.btn_upload_picture);
         btnEditProfile = findViewById(R.id.btn_edit_profile);
 
