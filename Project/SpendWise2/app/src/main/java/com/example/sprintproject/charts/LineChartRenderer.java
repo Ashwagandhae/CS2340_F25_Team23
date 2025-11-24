@@ -31,10 +31,26 @@ public class LineChartRenderer {
         LineDataSet ds = new LineDataSet(entries, "Spending (last 30 days)");
         try {
             ds.setColor(lineChart.getContext().getResources()
-                .getColor(com.example.sprintproject.R.color.colorPrimary));
+                    .getColor(com.example.sprintproject.R.color.colorPrimary));
         } catch (Exception ignored) {
         }
         ds.setValueTextSize(10f);
+        try {
+            int textColor = lineChart.getContext().getResources()
+                    .getColor(com.example.sprintproject.R.color.colorTextPrimary);
+            ds.setValueTextColor(textColor);
+            if (lineChart.getXAxis() != null) {
+                lineChart.getXAxis().setTextColor(textColor);
+            }
+            if (lineChart.getAxisLeft() != null) {
+                lineChart.getAxisLeft().setTextColor(textColor);
+            }
+            if (lineChart.getLegend() != null) {
+                lineChart.getLegend().setTextColor(textColor);
+            }
+        } catch (Exception ignored) {
+        }
+
         LineData ld = new LineData(ds);
         lineChart.setData(ld);
         lineChart.getDescription().setEnabled(false);

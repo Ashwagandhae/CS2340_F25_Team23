@@ -20,7 +20,8 @@
             android:src="@drawable/ic_history"
             android:contentDescription="View sessions"
             android:background="@android:color/transparent"
-            android:padding="6dp" />
+            android:padding="6dp"
+            android:tint="@color/colorTextPrimary" />
 
         <TextView
             android:id="@+id/chat_title"
@@ -40,7 +41,8 @@
             android:src="@drawable/ic_plus"
             android:contentDescription="New chat"
             android:background="@android:color/transparent"
-            android:padding="6dp" />
+            android:padding="6dp"
+            android:tint="@color/colorTextPrimary" />
 
     </LinearLayout>
 
@@ -71,7 +73,8 @@
             android:src="@drawable/ic_plus"
             android:contentDescription="Reference chat"
             android:background="@android:color/transparent"
-            android:padding="6dp" />
+            android:padding="6dp"
+            android:tint="@color/colorTextPrimary" />
 
 
         <EditText

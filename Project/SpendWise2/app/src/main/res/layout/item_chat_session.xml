@@ -9,7 +9,7 @@
     app:cardCornerRadius="10dp"
     app:cardElevation="2dp"
     app:cardUseCompatPadding="true"
-    app:cardBackgroundColor="@color/colorSessionCard"
+    app:cardBackgroundColor="@color/colorBackground"
     app:strokeColor="@color/colorAccent"
     app:strokeWidth="1dp">
 
