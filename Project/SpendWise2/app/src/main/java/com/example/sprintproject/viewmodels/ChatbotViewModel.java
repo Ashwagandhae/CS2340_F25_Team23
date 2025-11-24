@@ -49,9 +49,6 @@ public class ChatbotViewModel extends ViewModel {
         return repo;
     }
 
-    // -----------------------------------------
-    // Setup UserID + attach data observers
-    // -----------------------------------------
     public void setUserId(String userId) {
         this.userId = userId;
         model.setUserId(userId);
@@ -79,17 +76,13 @@ public class ChatbotViewModel extends ViewModel {
         });
     }
 
-    // -----------------------------------------
-    // Session Handling
-    // -----------------------------------------
     public void startNewSession() {
         currentSessionId = UUID.randomUUID().toString();
         model.setSessionId(currentSessionId);
 
         messagesLive.setValue(new ArrayList<>());
         model.replaceConversation(new ArrayList<>());
-        // Note: Do NOT create a Firestore session document here. We create it
-        // after the first message is sent so there is content to base a title on.
+
     }
 
     public void loadSession(String sessionId) {
@@ -106,7 +99,7 @@ public class ChatbotViewModel extends ViewModel {
                     msgs = new ArrayList<>();
                 model.setConversation(msgs);
                 messagesLive.postValue(new ArrayList<>(msgs));
-                // session metadata is checked on-demand when generating titles
+
             }
 
             @Override
@@ -117,9 +110,6 @@ public class ChatbotViewModel extends ViewModel {
         });
     }
 
-    // -----------------------------------------
-    // Sending a message
-    // -----------------------------------------
     public void sendMessage(String userText) {
         if (currentSessionId == null) {
             startNewSession();
@@ -127,7 +117,7 @@ public class ChatbotViewModel extends ViewModel {
 
         model.addUserMessage(userText);
         updateLiveMessages();
-        // persist session metadata (create or update) after first message
+
         persistSessionMetadata();
         loading.setValue(true);
 
@@ -136,10 +126,9 @@ public class ChatbotViewModel extends ViewModel {
             public void onSuccess(ChatMessage assistantMessage) {
                 loading.postValue(false);
                 updateLiveMessages();
-                // persist session metadata after assistant reply as well
+
                 persistSessionMetadata();
-                // Ensure we attempt title generation after the user has sent their first
-                // message.
+
                 generateTitleSummaryIfNeeded();
             }
 
@@ -156,12 +145,11 @@ public class ChatbotViewModel extends ViewModel {
             return;
         final long now = System.currentTimeMillis();
 
-        // Read existing session metadata (if any) to avoid overwriting title/createdAt
         repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
             @Override
             public void onSuccess(ChatSession existing) {
                 if (existing == null) {
-                    // create new session metadata (createdAt == updatedAt == now)
+
                     ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
                     repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
                         @Override
@@ -173,7 +161,7 @@ public class ChatbotViewModel extends ViewModel {
                             /* ignore */ }
                     });
                 } else {
-                    // preserve title/summary/createdAt, update updatedAt
+
                     String title = existing.getTitle();
                     String summary = existing.getSummary();
                     long created = existing.getCreatedAt() > 0 ? existing.getCreatedAt() : now;
@@ -195,7 +183,7 @@ public class ChatbotViewModel extends ViewModel {
 
             @Override
             public void onFailure(String err) {
-                // fallback: try to create session metadata
+
                 ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
                 repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
                     @Override
@@ -214,11 +202,8 @@ public class ChatbotViewModel extends ViewModel {
         messagesLive.postValue(model.getConversation());
     }
 
-    // -----------------------------------------
-    // Title + Summary generation
-    // -----------------------------------------
     private void generateTitleSummaryIfNeeded() {
-        // Check Firestore session doc first to see if a title already exists.
+
         if (currentSessionId == null)
             return;
 
@@ -229,7 +214,6 @@ public class ChatbotViewModel extends ViewModel {
                     return;
                 }
 
-                // Find first user message to base the title on
                 List<ChatMessage> convo = model.getConversation();
                 ChatMessage firstUser = null;
                 for (ChatMessage m : convo) {
@@ -240,7 +224,7 @@ public class ChatbotViewModel extends ViewModel {
                 }
 
                 if (firstUser == null)
-                    return; // nothing to base a title on yet
+                    return;
 
                 List<ChatMessage> seed = new ArrayList<>();
                 seed.add(firstUser);
@@ -249,7 +233,7 @@ public class ChatbotViewModel extends ViewModel {
 
             @Override
             public void onFailure(String err) {
-                // If we can't read session doc, still attempt generation based on local convo
+
                 List<ChatMessage> convo = model.getConversation();
                 ChatMessage firstUser = null;
                 for (ChatMessage m : convo) {
@@ -274,7 +258,6 @@ public class ChatbotViewModel extends ViewModel {
                 if (title == null || title.trim().isEmpty())
                     return;
 
-                // preserve createdAt if existing, update updatedAt
                 repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
                     @Override
                     public void onSuccess(ChatSession existing) {
@@ -291,7 +274,7 @@ public class ChatbotViewModel extends ViewModel {
 
                             @Override
                             public void onFailure(String e) {
-                                // leave to retry later
+
                             }
                         });
                     }
@@ -316,7 +299,7 @@ public class ChatbotViewModel extends ViewModel {
 
             @Override
             public void onError(String err) {
-                // generation failed — we'll try again on next message
+
             }
         });
     }
