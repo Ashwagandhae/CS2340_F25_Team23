@@ -2,12 +2,12 @@ package com.example.sprintproject.utils;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Handler;
 import android.os.Looper;
 
 import java.util.LinkedList;
 import java.util.Queue;
-
 
 public class InAppNotificationManager {
     private static InAppNotificationManager instance;
@@ -26,7 +26,6 @@ public class InAppNotificationManager {
         return instance;
     }
 
-
     public void enqueue(final Context context, final NotificationData data) {
         synchronized (queue) {
             queue.add(data);
@@ -39,7 +38,7 @@ public class InAppNotificationManager {
         });
     }
 
-    private void showNextIfIdle(Context context) {
+    private void showNextIfIdle(final Context context) {
         if (currentDialog != null && currentDialog.isShowing()) {
             return;
         }
@@ -57,9 +56,9 @@ public class InAppNotificationManager {
 
         String actionLabel = next.getActionLabel();
         if (actionLabel != null && next.getActionCallback() != null) {
-            b.setPositiveButton(actionLabel, new android.content.DialogInterface.OnClickListener() {
+            b.setPositiveButton(actionLabel, new DialogInterface.OnClickListener() {
                 @Override
-                public void onClick(android.content.DialogInterface dialog, int which) {
+                public void onClick(DialogInterface dialog, int which) {
                     try {
                         next.getActionCallback().onAction(context, next);
                     } catch (Exception ignored) {
@@ -69,9 +68,9 @@ public class InAppNotificationManager {
             });
         }
 
-        b.setNegativeButton("Dismiss", new android.content.DialogInterface.OnClickListener() {
+        b.setNegativeButton("Dismiss", new DialogInterface.OnClickListener() {
             @Override
-            public void onClick(android.content.DialogInterface dialog, int which) {
+            public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
             }
         });
@@ -79,26 +78,35 @@ public class InAppNotificationManager {
         b.setCancelable(true);
         currentDialog = b.create();
 
-        currentDialog.setOnDismissListener(dialog -> {
-            currentDialog = null;
-            mainHandler.post(() -> showNextIfIdle(context));
+        currentDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface dialog) {
+                currentDialog = null;
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        showNextIfIdle(context);
+                    }
+                });
+            }
         });
 
         currentDialog.show();
     }
 
-
     public void clearAll() {
         synchronized (queue) {
             queue.clear();
         }
-        mainHandler.post(() -> {
-            if (currentDialog != null && currentDialog.isShowing()) {
-                currentDialog.dismiss();
+        mainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (currentDialog != null && currentDialog.isShowing()) {
+                    currentDialog.dismiss();
+                }
             }
         });
     }
-
 
     public boolean hasPending() {
         synchronized (queue) {
