@@ -33,6 +33,7 @@ public class ChatbotView extends Fragment {
     private EditText input;
     private Button btnSend;
     private ImageButton btnSessions;
+    private ImageButton btnRef;
     private ImageButton btnNew;
     private TextView loading;
 
@@ -56,6 +57,7 @@ public class ChatbotView extends Fragment {
         input = v.findViewById(R.id.chat_input);
         btnSend = v.findViewById(R.id.chat_send_button);
         btnSessions = v.findViewById(R.id.chat_sessions_button);
+        btnRef = v.findViewById(R.id.chat_ref_button);
         btnNew = v.findViewById(R.id.chat_new_button);
         loading = v.findViewById(R.id.chat_loading);
 
@@ -85,6 +87,14 @@ public class ChatbotView extends Fragment {
                 Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
             }
         });
+
+        viewModel.getPendingDraft().observe(getViewLifecycleOwner(), draft -> {
+            if (draft != null) {
+                input.setText(draft);
+                input.setSelection(input.getText().length());
+                input.requestFocus();
+            }
+        });
     }
 
     private void setupButtons() {
@@ -105,6 +115,17 @@ public class ChatbotView extends Fragment {
                 scrollToBottom();
             });
             dialog.show(getParentFragmentManager(), "sessions_dialog");
+        });
+
+        btnRef.setOnClickListener(v -> {
+            // reuse SessionsDialog to pick a session to reference
+            SessionsDialog dialog = new SessionsDialog(viewModel.getRepository());
+            dialog.setListener(sessionId -> {
+                String draft = input.getText().toString().trim();
+                viewModel.referenceAndSend(sessionId, draft);
+                // do not auto-send; viewModel will populate the input via LiveData
+            });
+            dialog.show(getParentFragmentManager(), "sessions_dialog_ref");
         });
 
         btnNew.setOnClickListener(v -> {

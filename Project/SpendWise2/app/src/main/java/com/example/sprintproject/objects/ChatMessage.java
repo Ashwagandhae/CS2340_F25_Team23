@@ -9,15 +9,19 @@ import androidx.annotation.Nullable;
  */
 public class ChatMessage {
 
-    public enum Role { USER, ASSISTANT }
+    public enum Role {
+        USER, ASSISTANT
+    }
 
     private String id;
     private String content;
-    private String role;   // stored as "USER" or "ASSISTANT"
+    private String role; // stored as "USER" or "ASSISTANT"
     private long timestamp;
+    private String referencedSessionId;
 
     // No-arg constructor required by Firestore
-    public ChatMessage() {}
+    public ChatMessage() {
+    }
 
     public ChatMessage(String id, String content, Role roleEnum, long timestamp) {
         this.id = id;
@@ -26,19 +30,47 @@ public class ChatMessage {
         this.timestamp = timestamp;
     }
 
+    public String getReferencedSessionId() {
+        return referencedSessionId;
+    }
+
+    public void setReferencedSessionId(String referencedSessionId) {
+        this.referencedSessionId = referencedSessionId;
+    }
+
     // --- getters/setters for Firestore ---
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public String getId() {
+        return id;
+    }
 
-    public String getContent() { return content; }
-    public void setContent(String content) { this.content = content; }
+    public void setId(String id) {
+        this.id = id;
+    }
 
-    public long getTimestamp() { return timestamp; }
-    public void setTimestamp(long timestamp) { this.timestamp = timestamp; }
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
 
     // Role handling: Firestore will set/get the String value
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 
     // Convenient enum accessor for app logic
     public Role getRoleEnum() {

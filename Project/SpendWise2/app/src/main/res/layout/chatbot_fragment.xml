@@ -64,6 +64,16 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
+        <ImageButton
+            android:id="@+id/chat_ref_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_plus"
+            android:contentDescription="Reference chat"
+            android:background="@android:color/transparent"
+            android:padding="6dp" />
+
+
         <EditText
             android:id="@+id/chat_input"
             android:layout_width="0dp"

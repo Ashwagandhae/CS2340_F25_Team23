@@ -1,6 +1,11 @@
 package com.example.sprintproject.models;
 
-import okhttp3.*;
+import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.objects.ChatContextFormatter;
+import com.example.sprintproject.objects.ChatMessage;
+import com.example.sprintproject.objects.ChatSession;
+import com.example.sprintproject.objects.Expense;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -10,11 +15,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.objects.ChatContextFormatter;
-import com.example.sprintproject.objects.ChatMessage;
-import com.example.sprintproject.objects.ChatSession;
-import com.example.sprintproject.objects.Expense;
+import okhttp3.Call;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 /**
  * ChatbotModel:
@@ -81,8 +87,9 @@ public class ChatbotModel {
 
     public void replaceConversation(List<ChatMessage> messages) {
         conversation.clear();
-        if (messages != null)
+        if (messages != null) {
             conversation.addAll(messages);
+        }
     }
 
     public void setConversation(List<ChatMessage> messages) {
@@ -99,6 +106,23 @@ public class ChatbotModel {
                 text,
                 ChatMessage.Role.USER,
                 now());
+        conversation.add(msg);
+
+        if (currentSessionId != null) {
+            repo.saveMessage(currentSessionId, msg);
+        }
+
+        return msg;
+    }
+
+    // overloaded: include referenced session id on the user message
+    public ChatMessage addUserMessage(String text, String referencedSessionId) {
+        ChatMessage msg = new ChatMessage(
+                UUID.randomUUID().toString(),
+                text,
+                ChatMessage.Role.USER,
+                now());
+        msg.setReferencedSessionId(referencedSessionId);
         conversation.add(msg);
 
         if (currentSessionId != null) {
@@ -200,10 +224,12 @@ public class ChatbotModel {
                             JSONObject first = choices.getJSONObject(0);
                             JSONObject msgObj = first.optJSONObject("message");
 
-                            if (msgObj != null)
+                            if (msgObj != null) {
                                 assistantText = msgObj.optString("content", null);
-                            if (assistantText == null)
+                            }
+                            if (assistantText == null) {
                                 assistantText = first.optString("text", null);
+                            }
                         }
 
                         if (assistantText == null) {
@@ -292,10 +318,12 @@ public class ChatbotModel {
                         if (choices != null && choices.length() > 0) {
                             JSONObject first = choices.getJSONObject(0);
                             JSONObject msgObj = first.optJSONObject("message");
-                            if (msgObj != null)
+                            if (msgObj != null) {
                                 assistantText = msgObj.optString("content", null);
-                            if (assistantText == null)
+                            }
+                            if (assistantText == null) {
                                 assistantText = first.optString("text", null);
+                            }
                         }
 
                         if (assistantText == null) {
@@ -312,17 +340,21 @@ public class ChatbotModel {
                         } catch (Exception ignored) {
 
                             for (String line : assistantText.split("\n")) {
-                                if (line.toLowerCase().startsWith("title:"))
+                                if (line.toLowerCase().startsWith("title:")) {
                                     title = line.substring(line.indexOf(":") + 1).trim();
-                                if (line.toLowerCase().startsWith("summary:"))
+                                }
+                                if (line.toLowerCase().startsWith("summary:")) {
                                     summary = line.substring(line.indexOf(":") + 1).trim();
+                                }
                             }
                         }
 
-                        if (title == null)
+                        if (title == null) {
                             title = "Conversation";
-                        if (summary == null)
-                            summary = "";
+                        }
+                        if (summary == null) {
+                            summary = "Helping user manage finances";
+                        }
 
                         cb.onSuccess(title, summary);
 
@@ -367,17 +399,19 @@ public class ChatbotModel {
                         public void onSuccess(Void ignored) {
                             remaining[0]--;
                             if (remaining[0] == 0) {
-                                if (err[0] == null)
+                                if (err[0] == null) {
                                     cb.onSuccess(null);
-                                else
+                                } else {
                                     cb.onFailure(err[0]);
+                                }
                             }
                         }
 
                         @Override
                         public void onFailure(String e) {
-                            if (err[0] == null)
+                            if (err[0] == null) {
                                 err[0] = e;
+                            }
                             remaining[0]--;
                             if (remaining[0] == 0) {
                                 cb.onFailure(err[0]);
