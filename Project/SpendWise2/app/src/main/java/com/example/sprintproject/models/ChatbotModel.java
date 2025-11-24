@@ -1,6 +1,11 @@
 package com.example.sprintproject.models;
 
-import okhttp3.*;
+import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.objects.ChatContextFormatter;
+import com.example.sprintproject.objects.ChatMessage;
+import com.example.sprintproject.objects.ChatSession;
+import com.example.sprintproject.objects.Expense;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -10,71 +15,55 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.objects.ChatContextFormatter;
-import com.example.sprintproject.objects.ChatMessage;
-import com.example.sprintproject.objects.ChatSession;
-import com.example.sprintproject.objects.Expense;
+import okhttp3.Call;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 /**
  * ChatbotModel:
- *  - Holds conversation in memory
- *  - Sends messages to Groq LLM
- *  - Saves messages + sessions to Firestore via ChatRepository
- *  - Supports loadSession() to replace full conversation
+ * - Holds conversation in memory
+ * - Sends messages to Groq LLM
+ * - Saves messages + sessions to Firestore via ChatRepository
+ * - Supports loadSession() to replace full conversation
  */
 public class ChatbotModel {
 
-    // -----------------------------
-    // Groq API configuration
-    // -----------------------------
     private static final String API_URL = "https://api.groq.com/openai/v1/chat/completions";
     private static final String API_KEY = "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";
     private static final String MODEL_NAME = "llama-3.1-8b-instant";
     private static final int MAX_TOKENS = 500;
     private static final double TEMPERATURE = 0.6;
 
-    // -----------------------------
-    // Network client
-    // -----------------------------
     private final OkHttpClient client = new OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .build();
 
-    // -----------------------------
-    // Firestore repository
-    // -----------------------------
     private final ChatRepository repo = new ChatRepository();
     private String currentSessionId = null;
     private String userId = null;
 
-    // -----------------------------
-    // Conversation storage
-    // -----------------------------
     private final List<ChatMessage> conversation = new ArrayList<>();
 
-    // Context (budgets + expenses)
     private List<Budget> currentBudgets = new ArrayList<>();
     private List<Expense> currentExpenses = new ArrayList<>();
 
-    // -----------------------------
-    // Callbacks
-    // -----------------------------
     public interface Callback {
         void onSuccess(ChatMessage assistantMessage);
+
         void onError(String errorMessage);
     }
 
     public interface CallbackTitle {
         void onSuccess(String title, String summary);
+
         void onError(String err);
     }
 
-    // -----------------------------
-    // User ID + session config
-    // -----------------------------
     public void setUserId(String userId) {
         this.userId = userId;
         repo.setUserId(userId);
@@ -84,10 +73,6 @@ public class ChatbotModel {
         this.currentSessionId = sessionId;
     }
 
-    // -----------------------------
-    // Budget + expense context
-    // -----------------------------
-
     public void setBudgets(List<Budget> budgets) {
         this.currentBudgets = budgets != null ? new ArrayList<>(budgets) : new ArrayList<>();
     }
@@ -96,17 +81,15 @@ public class ChatbotModel {
         this.currentExpenses = expenses != null ? new ArrayList<>(expenses) : new ArrayList<>();
     }
 
-
-    // -----------------------------
-    // Conversation access
-    // -----------------------------
     public List<ChatMessage> getConversation() {
         return new ArrayList<>(conversation);
     }
 
     public void replaceConversation(List<ChatMessage> messages) {
         conversation.clear();
-        if (messages != null) conversation.addAll(messages);
+        if (messages != null) {
+            conversation.addAll(messages);
+        }
     }
 
     public void setConversation(List<ChatMessage> messages) {
@@ -117,16 +100,29 @@ public class ChatbotModel {
         return System.currentTimeMillis();
     }
 
-    // -----------------------------
-    // Add messages
-    // -----------------------------
     public ChatMessage addUserMessage(String text) {
         ChatMessage msg = new ChatMessage(
                 UUID.randomUUID().toString(),
                 text,
                 ChatMessage.Role.USER,
-                now()
-        );
+                now());
+        conversation.add(msg);
+
+        if (currentSessionId != null) {
+            repo.saveMessage(currentSessionId, msg);
+        }
+
+        return msg;
+    }
+
+    // overloaded: include referenced session id on the user message
+    public ChatMessage addUserMessage(String text, String referencedSessionId) {
+        ChatMessage msg = new ChatMessage(
+                UUID.randomUUID().toString(),
+                text,
+                ChatMessage.Role.USER,
+                now());
+        msg.setReferencedSessionId(referencedSessionId);
         conversation.add(msg);
 
         if (currentSessionId != null) {
@@ -141,8 +137,7 @@ public class ChatbotModel {
                 UUID.randomUUID().toString(),
                 text,
                 ChatMessage.Role.ASSISTANT,
-                now()
-        );
+                now());
         conversation.add(msg);
 
         if (currentSessionId != null) {
@@ -152,15 +147,11 @@ public class ChatbotModel {
         return msg;
     }
 
-    // -----------------------------
-    // Send to LLM
-    // -----------------------------
     public void sendMessageToAIAsync(String userText, Callback callback) {
 
         try {
             JSONArray messagesArray = new JSONArray();
 
-            // System instruction
             JSONObject sys = new JSONObject();
             sys.put("role", "system");
             sys.put("content",
@@ -168,7 +159,6 @@ public class ChatbotModel {
                             "Be short, actionable, and use the user's actual financial data.");
             messagesArray.put(sys);
 
-            // Inject budget + expense context
             String budgetsText = ChatContextFormatter.formatBudgets(currentBudgets);
             String expensesText = ChatContextFormatter.formatExpenses(currentExpenses);
 
@@ -178,7 +168,6 @@ public class ChatbotModel {
                     "User Financial Context:\n\n" + budgetsText + "\n" + expensesText);
             messagesArray.put(ctx);
 
-            // Add last 20 messages for context
             int start = Math.max(0, conversation.size() - 20);
             for (int i = start; i < conversation.size(); i++) {
                 ChatMessage cm = conversation.get(i);
@@ -189,24 +178,20 @@ public class ChatbotModel {
                 messagesArray.put(msg);
             }
 
-            // Add the user message
             JSONObject userObj = new JSONObject();
             userObj.put("role", "user");
             userObj.put("content", userText);
             messagesArray.put(userObj);
 
-            // Request JSON
             JSONObject requestJson = new JSONObject();
             requestJson.put("model", MODEL_NAME);
             requestJson.put("messages", messagesArray);
             requestJson.put("temperature", TEMPERATURE);
             requestJson.put("max_tokens", MAX_TOKENS);
 
-            // Send request
             RequestBody body = RequestBody.create(
                     requestJson.toString(),
-                    MediaType.parse("application/json")
-            );
+                    MediaType.parse("application/json"));
 
             Request request = new Request.Builder()
                     .url(API_URL)
@@ -239,8 +224,12 @@ public class ChatbotModel {
                             JSONObject first = choices.getJSONObject(0);
                             JSONObject msgObj = first.optJSONObject("message");
 
-                            if (msgObj != null) assistantText = msgObj.optString("content", null);
-                            if (assistantText == null) assistantText = first.optString("text", null);
+                            if (msgObj != null) {
+                                assistantText = msgObj.optString("content", null);
+                            }
+                            if (assistantText == null) {
+                                assistantText = first.optString("text", null);
+                            }
                         }
 
                         if (assistantText == null) {
@@ -264,12 +253,6 @@ public class ChatbotModel {
         }
     }
 
-
-
-
-    // -----------------------------
-    // Title + Summary generation
-    // -----------------------------
     public void generateTitleAndSummaryAsync(List<ChatMessage> convo, CallbackTitle cb) {
 
         try {
@@ -335,8 +318,12 @@ public class ChatbotModel {
                         if (choices != null && choices.length() > 0) {
                             JSONObject first = choices.getJSONObject(0);
                             JSONObject msgObj = first.optJSONObject("message");
-                            if (msgObj != null) assistantText = msgObj.optString("content", null);
-                            if (assistantText == null) assistantText = first.optString("text", null);
+                            if (msgObj != null) {
+                                assistantText = msgObj.optString("content", null);
+                            }
+                            if (assistantText == null) {
+                                assistantText = first.optString("text", null);
+                            }
                         }
 
                         if (assistantText == null) {
@@ -351,17 +338,23 @@ public class ChatbotModel {
                             title = parsed.optString("title", null);
                             summary = parsed.optString("summary", null);
                         } catch (Exception ignored) {
-                            // fallback: title: .. summary: ..
+
                             for (String line : assistantText.split("\n")) {
-                                if (line.toLowerCase().startsWith("title:"))
+                                if (line.toLowerCase().startsWith("title:")) {
                                     title = line.substring(line.indexOf(":") + 1).trim();
-                                if (line.toLowerCase().startsWith("summary:"))
+                                }
+                                if (line.toLowerCase().startsWith("summary:")) {
                                     summary = line.substring(line.indexOf(":") + 1).trim();
+                                }
                             }
                         }
 
-                        if (title == null) title = "Conversation";
-                        if (summary == null) summary = "";
+                        if (title == null) {
+                            title = "Conversation";
+                        }
+                        if (summary == null) {
+                            summary = "Helping user manage finances";
+                        }
 
                         cb.onSuccess(title, summary);
 
@@ -378,17 +371,12 @@ public class ChatbotModel {
         }
     }
 
-
-    // -----------------------------
-    // Save entire conversation
-    // -----------------------------
     public void saveConversationToFirestore(
             String sessionId,
             String title,
             String summary,
             List<ChatMessage> messages,
-            ChatRepository.ResultCallback<Void> cb
-    ) {
+            ChatRepository.ResultCallback<Void> cb) {
         long now = System.currentTimeMillis();
 
         ChatSession s = new ChatSession(sessionId, title, summary, now, now);
@@ -402,8 +390,8 @@ public class ChatbotModel {
                     return;
                 }
 
-                final int[] remaining = {messages.size()};
-                final String[] err = {null};
+                final int[] remaining = { messages.size() };
+                final String[] err = { null };
 
                 for (ChatMessage m : messages) {
                     repo.saveMessage(sessionId, m, new ChatRepository.ResultCallback<Void>() {
@@ -411,14 +399,19 @@ public class ChatbotModel {
                         public void onSuccess(Void ignored) {
                             remaining[0]--;
                             if (remaining[0] == 0) {
-                                if (err[0] == null) cb.onSuccess(null);
-                                else cb.onFailure(err[0]);
+                                if (err[0] == null) {
+                                    cb.onSuccess(null);
+                                } else {
+                                    cb.onFailure(err[0]);
+                                }
                             }
                         }
 
                         @Override
                         public void onFailure(String e) {
-                            if (err[0] == null) err[0] = e;
+                            if (err[0] == null) {
+                                err[0] = e;
+                            }
                             remaining[0]--;
                             if (remaining[0] == 0) {
                                 cb.onFailure(err[0]);

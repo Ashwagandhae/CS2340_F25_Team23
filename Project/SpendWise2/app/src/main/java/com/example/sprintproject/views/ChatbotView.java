@@ -33,6 +33,8 @@ public class ChatbotView extends Fragment {
     private EditText input;
     private Button btnSend;
     private ImageButton btnSessions;
+    private ImageButton btnRef;
+    private ImageButton btnNew;
     private TextView loading;
 
     private LinearLayoutManager layoutManager;
@@ -40,8 +42,8 @@ public class ChatbotView extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.chatbot_fragment, container, false);
     }
 
@@ -55,6 +57,8 @@ public class ChatbotView extends Fragment {
         input = v.findViewById(R.id.chat_input);
         btnSend = v.findViewById(R.id.chat_send_button);
         btnSessions = v.findViewById(R.id.chat_sessions_button);
+        btnRef = v.findViewById(R.id.chat_ref_button);
+        btnNew = v.findViewById(R.id.chat_new_button);
         loading = v.findViewById(R.id.chat_loading);
 
         adapter = new ChatAdapter();
@@ -75,13 +79,20 @@ public class ChatbotView extends Fragment {
             scrollToBottom();
         });
 
-        viewModel.getLoading().observe(getViewLifecycleOwner(), isLoading ->
-                loading.setVisibility(isLoading ? View.VISIBLE : View.GONE)
-        );
+        viewModel.getLoading().observe(getViewLifecycleOwner(),
+                isLoading -> loading.setVisibility(isLoading ? View.VISIBLE : View.GONE));
 
         viewModel.getError().observe(getViewLifecycleOwner(), err -> {
             if (err != null && !err.isEmpty()) {
                 Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
+            }
+        });
+
+        viewModel.getPendingDraft().observe(getViewLifecycleOwner(), draft -> {
+            if (draft != null) {
+                input.setText(draft);
+                input.setSelection(input.getText().length());
+                input.requestFocus();
             }
         });
     }
@@ -90,7 +101,8 @@ public class ChatbotView extends Fragment {
 
         btnSend.setOnClickListener(v -> {
             String text = input.getText().toString().trim();
-            if (TextUtils.isEmpty(text)) return;
+            if (TextUtils.isEmpty(text))
+                return;
 
             viewModel.sendMessage(text);
             input.setText("");
@@ -103,6 +115,23 @@ public class ChatbotView extends Fragment {
                 scrollToBottom();
             });
             dialog.show(getParentFragmentManager(), "sessions_dialog");
+        });
+
+        btnRef.setOnClickListener(v -> {
+            // reuse SessionsDialog to pick a session to reference
+            SessionsDialog dialog = new SessionsDialog(viewModel.getRepository());
+            dialog.setListener(sessionId -> {
+                String draft = input.getText().toString().trim();
+                viewModel.referenceAndSend(sessionId, draft);
+                // do not auto-send; viewModel will populate the input via LiveData
+            });
+            dialog.show(getParentFragmentManager(), "sessions_dialog_ref");
+        });
+
+        btnNew.setOnClickListener(v -> {
+            viewModel.startNewSession();
+            Toast.makeText(requireContext(), "New chat created", Toast.LENGTH_SHORT).show();
+            scrollToBottom();
         });
     }
 
