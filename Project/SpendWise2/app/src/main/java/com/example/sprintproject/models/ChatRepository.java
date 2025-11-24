@@ -19,10 +19,11 @@ import java.util.List;
 public class ChatRepository {
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-    private String userId;   // <- set externally after sign-in
+    private String userId; // <- set externally after sign-in
 
     public interface ResultCallback<T> {
         void onSuccess(T result);
+
         void onFailure(String err);
     }
 
@@ -84,7 +85,8 @@ public class ChatRepository {
 
     // Fire-and-forget version
     public void saveMessage(String sessionId, ChatMessage msg) {
-        if (sessionId == null || msg == null) return;
+        if (sessionId == null || msg == null)
+            return;
 
         sessionsRef().document(sessionId)
                 .collection("messages")
@@ -109,7 +111,8 @@ public class ChatRepository {
                     List<ChatMessage> list = new ArrayList<>();
                     for (DocumentSnapshot ds : qs.getDocuments()) {
                         ChatMessage m = ds.toObject(ChatMessage.class);
-                        if (m != null) list.add(m);
+                        if (m != null)
+                            list.add(m);
                     }
                     cb.onSuccess(list);
                 })
@@ -127,9 +130,32 @@ public class ChatRepository {
                     List<ChatSession> list = new ArrayList<>();
                     for (DocumentSnapshot ds : qs.getDocuments()) {
                         ChatSession s = ds.toObject(ChatSession.class);
-                        if (s != null) list.add(s);
+                        if (s != null)
+                            list.add(s);
                     }
                     cb.onSuccess(list);
+                })
+                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+    }
+
+    // --------------------------------------
+    // Get single session metadata
+    // --------------------------------------
+    public void getSession(String sessionId, ResultCallback<ChatSession> cb) {
+        if (sessionId == null) {
+            cb.onFailure("sessionId null");
+            return;
+        }
+
+        sessionsRef().document(sessionId)
+                .get()
+                .addOnSuccessListener(ds -> {
+                    if (!ds.exists()) {
+                        cb.onSuccess(null);
+                        return;
+                    }
+                    ChatSession s = ds.toObject(ChatSession.class);
+                    cb.onSuccess(s);
                 })
                 .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
     }

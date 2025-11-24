@@ -26,18 +26,28 @@ public class ChatbotViewModel extends ViewModel {
     private String userId = null;
     private String currentSessionId = null;
 
-    private final MutableLiveData<List<ChatMessage>> messagesLive =
-            new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<ChatMessage>> messagesLive = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>(null);
 
     private LiveData<List<Budget>> budgetsLiveData;
     private LiveData<List<Expense>> expensesLiveData;
 
-    public LiveData<List<ChatMessage>> getMessages() { return messagesLive; }
-    public LiveData<Boolean> getLoading() { return loading; }
-    public LiveData<String> getError() { return error; }
-    public ChatRepository getRepository() { return repo; }
+    public LiveData<List<ChatMessage>> getMessages() {
+        return messagesLive;
+    }
+
+    public LiveData<Boolean> getLoading() {
+        return loading;
+    }
+
+    public LiveData<String> getError() {
+        return error;
+    }
+
+    public ChatRepository getRepository() {
+        return repo;
+    }
 
     // -----------------------------------------
     // Setup UserID + attach data observers
@@ -69,7 +79,6 @@ public class ChatbotViewModel extends ViewModel {
         });
     }
 
-
     // -----------------------------------------
     // Session Handling
     // -----------------------------------------
@@ -79,6 +88,8 @@ public class ChatbotViewModel extends ViewModel {
 
         messagesLive.setValue(new ArrayList<>());
         model.replaceConversation(new ArrayList<>());
+        // Note: Do NOT create a Firestore session document here. We create it
+        // after the first message is sent so there is content to base a title on.
     }
 
     public void loadSession(String sessionId) {
@@ -91,9 +102,11 @@ public class ChatbotViewModel extends ViewModel {
             @Override
             public void onSuccess(List<ChatMessage> msgs) {
                 loading.postValue(false);
-                if (msgs == null) msgs = new ArrayList<>();
+                if (msgs == null)
+                    msgs = new ArrayList<>();
                 model.setConversation(msgs);
                 messagesLive.postValue(new ArrayList<>(msgs));
+                // session metadata is checked on-demand when generating titles
             }
 
             @Override
@@ -114,6 +127,8 @@ public class ChatbotViewModel extends ViewModel {
 
         model.addUserMessage(userText);
         updateLiveMessages();
+        // persist session metadata (create or update) after first message
+        persistSessionMetadata();
         loading.setValue(true);
 
         model.sendMessageToAIAsync(userText, new ChatbotModel.Callback() {
@@ -121,6 +136,10 @@ public class ChatbotViewModel extends ViewModel {
             public void onSuccess(ChatMessage assistantMessage) {
                 loading.postValue(false);
                 updateLiveMessages();
+                // persist session metadata after assistant reply as well
+                persistSessionMetadata();
+                // Ensure we attempt title generation after the user has sent their first
+                // message.
                 generateTitleSummaryIfNeeded();
             }
 
@@ -132,6 +151,65 @@ public class ChatbotViewModel extends ViewModel {
         });
     }
 
+    private void persistSessionMetadata() {
+        if (currentSessionId == null)
+            return;
+        final long now = System.currentTimeMillis();
+
+        // Read existing session metadata (if any) to avoid overwriting title/createdAt
+        repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
+            @Override
+            public void onSuccess(ChatSession existing) {
+                if (existing == null) {
+                    // create new session metadata (createdAt == updatedAt == now)
+                    ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
+                    repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void result) {
+                            /* no-op */ }
+
+                        @Override
+                        public void onFailure(String err) {
+                            /* ignore */ }
+                    });
+                } else {
+                    // preserve title/summary/createdAt, update updatedAt
+                    String title = existing.getTitle();
+                    String summary = existing.getSummary();
+                    long created = existing.getCreatedAt() > 0 ? existing.getCreatedAt() : now;
+                    ChatSession s = new ChatSession(currentSessionId, title, summary, created, now);
+                    repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void result) {
+                            /* no-op */ }
+
+                        @Override
+                        public void onFailure(String err) {
+                            /* ignore */ }
+                    });
+
+                    if (title != null && !title.isEmpty()) {
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(String err) {
+                // fallback: try to create session metadata
+                ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
+                repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                    @Override
+                    public void onSuccess(Void result) {
+                        /* no-op */ }
+
+                    @Override
+                    public void onFailure(String err) {
+                        /* ignore */ }
+                });
+            }
+        });
+    }
+
     private void updateLiveMessages() {
         messagesLive.postValue(model.getConversation());
     }
@@ -139,35 +217,107 @@ public class ChatbotViewModel extends ViewModel {
     // -----------------------------------------
     // Title + Summary generation
     // -----------------------------------------
-    private boolean titleGenerated = false;
-
     private void generateTitleSummaryIfNeeded() {
-        if (titleGenerated) return;
-        if (model.getConversation().size() < 4) return;
+        // Check Firestore session doc first to see if a title already exists.
+        if (currentSessionId == null)
+            return;
 
-        model.generateTitleAndSummaryAsync(model.getConversation(),
-                new ChatbotModel.CallbackTitle() {
+        repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
+            @Override
+            public void onSuccess(ChatSession existing) {
+                if (existing != null && existing.getTitle() != null && !existing.getTitle().isEmpty()) {
+                    return;
+                }
+
+                // Find first user message to base the title on
+                List<ChatMessage> convo = model.getConversation();
+                ChatMessage firstUser = null;
+                for (ChatMessage m : convo) {
+                    if (m.getRoleEnum() == ChatMessage.Role.USER) {
+                        firstUser = m;
+                        break;
+                    }
+                }
+
+                if (firstUser == null)
+                    return; // nothing to base a title on yet
+
+                List<ChatMessage> seed = new ArrayList<>();
+                seed.add(firstUser);
+                doGenerateTitleFromSeed(seed);
+            }
+
+            @Override
+            public void onFailure(String err) {
+                // If we can't read session doc, still attempt generation based on local convo
+                List<ChatMessage> convo = model.getConversation();
+                ChatMessage firstUser = null;
+                for (ChatMessage m : convo) {
+                    if (m.getRoleEnum() == ChatMessage.Role.USER) {
+                        firstUser = m;
+                        break;
+                    }
+                }
+                if (firstUser == null)
+                    return;
+                List<ChatMessage> seed = new ArrayList<>();
+                seed.add(firstUser);
+                doGenerateTitleFromSeed(seed);
+            }
+        });
+    }
+
+    private void doGenerateTitleFromSeed(List<ChatMessage> seed) {
+        model.generateTitleAndSummaryAsync(seed, new ChatbotModel.CallbackTitle() {
+            @Override
+            public void onSuccess(String title, String summary) {
+                if (title == null || title.trim().isEmpty())
+                    return;
+
+                // preserve createdAt if existing, update updatedAt
+                repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
                     @Override
-                    public void onSuccess(String title, String summary) {
-                        ChatSession session = new ChatSession(
-                                currentSessionId, title, summary,
-                                System.currentTimeMillis(),
-                                System.currentTimeMillis()
-                        );
+                    public void onSuccess(ChatSession existing) {
+                        long now = System.currentTimeMillis();
+                        long created = (existing != null && existing.getCreatedAt() > 0) ? existing.getCreatedAt()
+                                : now;
+                        ChatSession session = new ChatSession(currentSessionId, title, summary == null ? "" : summary,
+                                created, now);
 
                         repo.saveSession(session, new ChatRepository.ResultCallback<Void>() {
                             @Override
                             public void onSuccess(Void r) {
-                                titleGenerated = true;
                             }
 
                             @Override
-                            public void onFailure(String e) { }
+                            public void onFailure(String e) {
+                                // leave to retry later
+                            }
                         });
                     }
 
                     @Override
-                    public void onError(String err) { }
+                    public void onFailure(String err) {
+                        long now = System.currentTimeMillis();
+                        ChatSession session = new ChatSession(currentSessionId, title, summary == null ? "" : summary,
+                                now, now);
+                        repo.saveSession(session, new ChatRepository.ResultCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void r) {
+                            }
+
+                            @Override
+                            public void onFailure(String e) {
+                            }
+                        });
+                    }
                 });
+            }
+
+            @Override
+            public void onError(String err) {
+                // generation failed — we'll try again on next message
+            }
+        });
     }
 }
