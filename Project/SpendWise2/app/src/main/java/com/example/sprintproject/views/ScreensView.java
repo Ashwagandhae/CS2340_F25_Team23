@@ -17,12 +17,49 @@ public class ScreensView extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Apply saved theme preference before inflating UI to avoid recreate loops
+        try {
+            android.content.SharedPreferences prefs = getApplicationContext()
+                    .getSharedPreferences("spendwise_prefs", MODE_PRIVATE);
+            boolean light = prefs.getBoolean("pref_light_theme", true); // default to light
+            int desiredMode = light
+                    ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                    : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+            int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
+            if (currentMode != desiredMode) {
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(desiredMode);
+            }
+        } catch (Exception ignored) {
+        }
+
         setContentView(R.layout.activity_screens_view);
 
         ChatbotViewModel vm = new ViewModelProvider(this).get(ChatbotViewModel.class);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null) {
             vm.setUserId(user.getUid());
+        }
+
+        // Load user's theme preference from remote (if logged in) and apply when
+        // available.
+        try {
+            com.example.sprintproject.viewmodels.ThemeViewModel themeVm = new ViewModelProvider(this)
+                    .get(com.example.sprintproject.viewmodels.ThemeViewModel.class);
+            if (user != null) {
+                themeVm.loadThemeFromRemote(user.getUid());
+            }
+            themeVm.getThemeLiveData().observe(this, light -> {
+                if (light == null)
+                    return;
+                int desiredMode = light
+                        ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                        : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+                int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
+                if (currentMode != desiredMode) {
+                    androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(desiredMode);
+                }
+            });
+        } catch (Exception ignored) {
         }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);

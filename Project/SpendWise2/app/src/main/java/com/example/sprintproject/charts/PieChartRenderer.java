@@ -32,6 +32,18 @@ public class PieChartRenderer {
         pieChart.setData(data);
         pieChart.getDescription().setEnabled(false);
         pieChart.setCenterText("Category Spend");
+        try {
+            int textColor = pieChart.getContext().getResources()
+                    .getColor(com.example.sprintproject.R.color.colorTextPrimary);
+            set.setValueTextColor(textColor);
+            pieChart.setEntryLabelColor(textColor);
+            pieChart.setCenterTextColor(textColor);
+            if (pieChart.getLegend() != null) {
+                pieChart.getLegend().setTextColor(textColor);
+            }
+        } catch (Exception ignored) {
+        }
+
         pieChart.animateY(300);
         pieChart.invalidate();
     }
