@@ -12,6 +12,16 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_media_previous"
+            android:background="@android:color/transparent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+
         <ImageView
             android:id="@+id/profile_image"
             android:layout_width="120dp"
@@ -77,10 +87,10 @@
             android:layout_marginTop="8dp" />
 
         <TextView
-            android:id="@+id/tv_friends_count"
+            android:id="@+id/tv_savings_count"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Friends: 0"
+            android:text="Savings Circles Joined: 0"
             app:layout_constraintTop_toBottomOf="@id/tv_total_budgets"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -93,7 +103,7 @@
             android:background="@drawable/rounded_square_button"
             android:text="@string/edit"
             android:textColor="@color/colorTextPrimary"
-            app:layout_constraintTop_toBottomOf="@id/tv_friends_count"
+            app:layout_constraintTop_toBottomOf="@id/tv_savings_count"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="20dp" />

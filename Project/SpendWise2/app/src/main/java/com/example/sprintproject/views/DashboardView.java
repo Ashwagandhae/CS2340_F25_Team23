@@ -49,7 +49,6 @@ public class DashboardView extends Fragment {
     private Calendar currentDate;
     private ImageButton calendarBtn;
     private Switch themeToggle;
-    // guard to ignore programmatic changes to the theme toggle
     private boolean suppressThemeToggleEvents = false;
     private com.example.sprintproject.viewmodels.ThemeViewModel themeViewModel;
     private TextView totalBudgetText;
@@ -58,7 +57,6 @@ public class DashboardView extends Fragment {
     private PieChart pieChart;
     private LineChart lineChart;
     private BarChart barChart;
-    // chart renderers (factory-produced)
     private PieChartRenderer pieRenderer;
     private LineChartRenderer lineRenderer;
     private BarChartRenderer barRenderer;
@@ -85,8 +83,7 @@ public class DashboardView extends Fragment {
         currentDate = Calendar.getInstance();
         calendarBtn = view.findViewById(R.id.dateSelector);
         themeToggle = view.findViewById(R.id.themeToggle);
-        // Defer applying saved state and attaching the listener until
-        // view state restoration completes (see onViewStateRestored).
+
         calendarBtn.setOnClickListener(v -> showDatePicker());
 
         totalBudgetText = view.findViewById(R.id.totalBudgetText);
@@ -94,12 +91,10 @@ public class DashboardView extends Fragment {
         lineChart = view.findViewById(R.id.lineChart);
 
         barChart = view.findViewById(R.id.barChart);
-        // create renderers via factory
         pieRenderer = ChartFactory.getPieRenderer();
         lineRenderer = ChartFactory.getLineRenderer();
         barRenderer = ChartFactory.getBarRenderer();
 
-        // initial render (empty)
         barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
 
         initializeCategoryViews(view);
@@ -109,13 +104,13 @@ public class DashboardView extends Fragment {
 
         viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), map -> {
             latestSpentMap = (map == null) ? new java.util.HashMap<>() : map;
-            updateSpentByCategory(latestSpentMap); // your existing labels
+            updateSpentByCategory(latestSpentMap);
             barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
         });
 
         viewModel.getRemainingByCategory().observe(getViewLifecycleOwner(), map -> {
             latestRemainingMap = (map == null) ? new java.util.HashMap<>() : map;
-            updateRemainingByCategory(latestRemainingMap); // your existing labels
+            updateRemainingByCategory(latestRemainingMap);
             barRenderer.render(barChart, latestSpentMap, latestRemainingMap, barOrder);
         });
 
@@ -138,7 +133,6 @@ public class DashboardView extends Fragment {
 
         viewModel.getLogoutEvent().observe(getViewLifecycleOwner(), loggedOut -> {
             if (Boolean.TRUE.equals(loggedOut)) {
-                // reset local theme preference on logout so next user starts with default
                 try {
                     themeViewModel.resetLocalPreference();
                 } catch (Exception ignored) {
@@ -162,29 +156,24 @@ public class DashboardView extends Fragment {
     @Override
     public void onViewStateRestored(Bundle savedInstanceState) {
         super.onViewStateRestored(savedInstanceState);
-        // Prevent the listener from reacting to the programmatic setChecked
         suppressThemeToggleEvents = true;
         applySavedThemeToToggle();
         suppressThemeToggleEvents = false;
 
-        // Attach listener after state restoration so only user interactions trigger it
         themeToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (suppressThemeToggleEvents) {
                 return;
             }
-            // isChecked true -> Light mode selected
             int desiredMode = isChecked
                     ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
                     : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
             int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
-            // only change mode if different to avoid unnecessary recreates
             if (currentMode != desiredMode) {
                 try {
                     androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(desiredMode);
                 } catch (Exception ignored) {
                 }
             }
-            // persist via ThemeViewModel (local + remote if logged-in)
             String uid = null;
             try {
                 com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance()
@@ -206,7 +195,6 @@ public class DashboardView extends Fragment {
     }
 
     private void saveThemePreference(boolean lightSelected) {
-        // persist locally for now
         try {
             android.content.Context ctx = requireContext().getApplicationContext();
             android.content.SharedPreferences prefs = ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
@@ -219,10 +207,7 @@ public class DashboardView extends Fragment {
         try {
             android.content.Context ctx = requireContext().getApplicationContext();
             android.content.SharedPreferences prefs = ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
-            // default to light mode for first-time users
             boolean light = prefs.getBoolean("pref_light_theme", true);
-            // if light true -> toggle checked; do NOT call setDefaultNightMode here
-            // to avoid triggering recreation loops — theme is applied in ScreensView.
             themeToggle.setChecked(light);
         } catch (Exception ignored) {
         }
@@ -326,7 +311,6 @@ public class DashboardView extends Fragment {
                 reminder.hasAction() ? reminder.getActionLabel() : null,
                 reminder.hasAction()
                         ? (context, notificationData) -> {
-                            // TODO: Replace ExpenseLogActivity.class with your actual logging screen
                             Intent intent = new Intent(context, ExpenseLogView.class);
                             context.startActivity(intent);
                         }

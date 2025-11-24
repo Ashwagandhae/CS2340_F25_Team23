@@ -55,7 +55,6 @@ public class DashboardViewModel extends ViewModel {
         budgetsModel.observeBudgetsWithProgress(liveBudgetProgress);
         liveBudgetProgress.observeForever(budgetObserver);
         expenseLogModel = ExpenseLogModel.getInstance();
-        expenseLogModel.seedIfEmpty();
         expenseLogModel.getExpense().observeForever(this::processExpensesForCharts);
     }
 

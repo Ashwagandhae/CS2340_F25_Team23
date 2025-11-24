@@ -29,7 +29,7 @@ public class DashboardModel {
         auth.signOut();
     }
 
-    // ✅ UPDATED METHOD
+
     public Task<List<BudgetWithProgress>> loadDashboardData() {
         TaskCompletionSource<List<BudgetWithProgress>> tcs = new TaskCompletionSource<>();
         String userId = getCurrentUserId();
