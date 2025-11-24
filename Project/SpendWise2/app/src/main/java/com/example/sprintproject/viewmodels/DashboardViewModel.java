@@ -13,11 +13,6 @@ import com.example.sprintproject.objects.AppDateManager;
 import com.example.sprintproject.objects.Budget;
 import com.example.sprintproject.objects.Expense;
 
-import com.example.sprintproject.viewmodels.ReminderViewModel;
-import com.example.sprintproject.viewmodels.ReminderStrategy;
-import com.example.sprintproject.viewmodels.ExpenseReminderStrategy;
-
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -46,14 +41,12 @@ public class DashboardViewModel extends ViewModel {
         new MutableLiveData<>(new HashMap<>());
 
     private final MutableLiveData<ReminderViewModel> missedExpenseReminder =
-            new MutableLiveData<>(null);
+        new MutableLiveData<>(null);
 
     private final ReminderStrategy missedExpenseStrategy =
-            new ExpenseReminderStrategy();
+        new ExpenseReminderStrategy();
 
     private boolean hasEmittedMissedExpenseReminder = false;
-
-
 
 
     public DashboardViewModel() {
@@ -133,27 +126,21 @@ public class DashboardViewModel extends ViewModel {
         for (BudgetWithProgress bwp : budgetsWithProgress) {
             Budget.Category category = bwp.getBudget().getCategory();
             double totalAmount = bwp.getBudget().getTotalAmount();
-            // Fix: Make sure getTotalSpent returns the submitted amount (58)
             double spent = bwp.getTotalSpent();
 
-            // Update spent amounts with the actual spent amount
             spentMap.put(category,
                 spentMap.getOrDefault(category, 0.0) + spent);
 
-            // Update budgeted amounts
             budgetedMap.put(category,
                 budgetedMap.getOrDefault(category, 0.0) + totalAmount);
 
-            // Calculate remaining as (total - spent)
             double remaining = totalAmount - spent;
             remainingMap.put(category,
                 remainingMap.getOrDefault(category, 0.0) + remaining);
 
-            // Update total budget
             totalBudgetAmount += totalAmount;
         }
 
-        // Update LiveData objects with correct values
         spentByCategory.setValue(spentMap);
         remainingByCategory.setValue(remainingMap);
         totalBudget.setValue(totalBudgetAmount);
@@ -254,11 +241,11 @@ public class DashboardViewModel extends ViewModel {
             return;
         }
 
-        Date today = new Date();
+        Date today = AppDateManager.getInstance().getSelectedDate();
 
         ReminderViewModel reminder = missedExpenseStrategy.buildReminderIfNeeded(
-                lastExpenseDate,
-                today
+            lastExpenseDate,
+            today
         );
 
         if (reminder != null) {
