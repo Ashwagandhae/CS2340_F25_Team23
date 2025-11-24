@@ -13,6 +13,8 @@
     <color name="colorTextPrimary">#F5F5F5</color>
     <color name="colorTextSecondary">#B0B3B8</color>
 
+    <color name="colorSessionCard">#34414A</color>
+
     <color name="colorLandingTextBackgroundStart">#006425</color>
     <color name="colorLandingTextBackgroundQuit">#7e0000</color>
 

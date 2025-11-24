@@ -266,7 +266,7 @@ public class ExpenseFormDialog extends FormDialog {
                             String message = "You've reached " + percent + "% of your "
                                     + bwp.getBudget().getTitle() + " budget";
 
-                                com.example.sprintproject.utils.NotificationData nd = new com.example.sprintproject.utils.NotificationData(
+                            com.example.sprintproject.utils.NotificationData nd = new com.example.sprintproject.utils.NotificationData(
                                     budgetRef + "-budget-warning",
                                     title,
                                     message,

@@ -1,5 +1,6 @@
 package com.example.sprintproject.adapters;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -55,17 +56,28 @@ public class SessionsAdapter extends RecyclerView.Adapter<SessionsAdapter.Sessio
 
     class SessionViewHolder extends RecyclerView.ViewHolder {
 
-        TextView titleView, dateView;
+        TextView titleView, dateView, summaryView;
 
         SessionViewHolder(@NonNull View itemView) {
             super(itemView);
             titleView = itemView.findViewById(R.id.session_title);
             dateView = itemView.findViewById(R.id.session_date);
+            summaryView = itemView.findViewById(R.id.session_summary);
         }
 
         void bind(ChatSession s) {
-            titleView.setText(s.getTitle() == null ? "Untitled Session" : s.getTitle());
-            dateView.setText(formatTimestamp(s.getCreatedAt()));
+            String title = TextUtils.isEmpty(s.getTitle()) ? "Untitled Session" : s.getTitle();
+            String summary = TextUtils.isEmpty(s.getSummary())
+                    ? "A summary will appear after the conversation ends."
+                    : s.getSummary();
+            long timestamp = s.getUpdatedAt() > 0 ? s.getUpdatedAt() : s.getCreatedAt();
+            if (timestamp == 0L) {
+                timestamp = System.currentTimeMillis();
+            }
+
+            titleView.setText(title);
+            summaryView.setText(summary);
+            dateView.setText("Updated " + formatTimestamp(timestamp));
 
             itemView.setOnClickListener(v -> {
                 if (listener != null) listener.onClick(s.getSessionId());
