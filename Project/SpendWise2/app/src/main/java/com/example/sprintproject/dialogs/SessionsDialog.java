@@ -1,0 +1,76 @@
+package com.example.sprintproject.dialogs;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ProgressBar;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.sprintproject.R;
+import com.example.sprintproject.adapters.SessionsAdapter;
+import com.example.sprintproject.models.ChatRepository;
+import com.example.sprintproject.objects.ChatSession;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SessionsDialog extends DialogFragment {
+
+    public interface Listener { void onSessionSelected(String sessionId); }
+    private Listener listener;
+
+    public void setListener(Listener l) { this.listener = l; }
+
+    private ChatRepository repo;
+    private RecyclerView recycler;
+    private SessionsAdapter adapter;
+    private ProgressBar progress;
+
+    public SessionsDialog(ChatRepository repo) {
+        this.repo = repo;
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+
+        View v = inflater.inflate(R.layout.dialog_sessions, container, false);
+        recycler = v.findViewById(R.id.sessions_recycler);
+        progress = v.findViewById(R.id.sessions_progress);
+
+        adapter = new SessionsAdapter(new ArrayList<>(), sessionId -> {
+            if (listener != null) listener.onSessionSelected(sessionId);
+            dismiss();
+        });
+
+        recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recycler.setAdapter(adapter);
+
+        loadSessions();
+        return v;
+    }
+
+    private void loadSessions() {
+        progress.setVisibility(View.VISIBLE);
+
+        repo.listSessions(new ChatRepository.ResultCallback<List<ChatSession>>() {
+            @Override
+            public void onSuccess(List<ChatSession> result) {
+                progress.setVisibility(View.GONE);
+                adapter.update(result == null ? new ArrayList<>() : result);
+            }
+
+            @Override
+            public void onFailure(String err) {
+                progress.setVisibility(View.GONE);
+            }
+        });
+    }
+}

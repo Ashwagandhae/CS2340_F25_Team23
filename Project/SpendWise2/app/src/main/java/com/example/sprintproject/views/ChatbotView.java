@@ -7,66 +7,109 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.objects.ChatMessage;
+import com.example.sprintproject.adapters.ChatAdapter;
+import com.example.sprintproject.dialogs.SessionsDialog;
 import com.example.sprintproject.viewmodels.ChatbotViewModel;
 
 public class ChatbotView extends Fragment {
 
     private ChatbotViewModel viewModel;
 
-    private LinearLayout chatContainer;
-    private EditText inputField;
-    private Button sendButton;
-    private TextView loadingText;
+    private RecyclerView recycler;
+    private ChatAdapter adapter;
 
+    private EditText input;
+    private Button btnSend;
+    private ImageButton btnSessions;
+    private TextView loading;
+
+    private LinearLayoutManager layoutManager;
+
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-
-        View view = inflater.inflate(R.layout.chatbot_fragment, container, false);
-
-        viewModel = new ViewModelProvider(this).get(ChatbotViewModel.class);
-
-        chatContainer = view.findViewById(R.id.chat_container);
-        inputField = view.findViewById(R.id.chat_input);
-        sendButton = view.findViewById(R.id.chat_send_button);
-        loadingText = view.findViewById(R.id.chat_loading);
-
-        return view;
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.chatbot_fragment, container, false);
     }
 
     @Override
-    public void onViewCreated(View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(v, savedInstanceState);
 
-        // Observe messages
-        viewModel.getMessages().observe(getViewLifecycleOwner(), messages -> {
-            chatContainer.removeAllViews();
-            for (ChatMessage msg : messages) {
-                TextView tv = new TextView(requireContext());
-                tv.setText((msg.getRole() == ChatMessage.Role.USER ? "You: " : "AI: ") + msg.getContent());
-                chatContainer.addView(tv);
+        viewModel = new ViewModelProvider(requireActivity()).get(ChatbotViewModel.class);
+
+        recycler = v.findViewById(R.id.chat_recycler);
+        input = v.findViewById(R.id.chat_input);
+        btnSend = v.findViewById(R.id.chat_send_button);
+        btnSessions = v.findViewById(R.id.chat_sessions_button);
+        loading = v.findViewById(R.id.chat_loading);
+
+        adapter = new ChatAdapter();
+        layoutManager = new LinearLayoutManager(requireContext());
+        layoutManager.setStackFromEnd(true);
+
+        recycler.setLayoutManager(layoutManager);
+        recycler.setAdapter(adapter);
+
+        observeViewModel();
+        setupButtons();
+    }
+
+    private void observeViewModel() {
+
+        viewModel.getMessages().observe(getViewLifecycleOwner(), msgs -> {
+            adapter.setMessages(msgs);
+            scrollToBottom();
+        });
+
+        viewModel.getLoading().observe(getViewLifecycleOwner(), isLoading ->
+                loading.setVisibility(isLoading ? View.VISIBLE : View.GONE)
+        );
+
+        viewModel.getError().observe(getViewLifecycleOwner(), err -> {
+            if (err != null && !err.isEmpty()) {
+                Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
             }
         });
+    }
 
-        // Loading indicator
-        viewModel.getLoading().observe(getViewLifecycleOwner(), isLoading -> {
-            loadingText.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+    private void setupButtons() {
+
+        btnSend.setOnClickListener(v -> {
+            String text = input.getText().toString().trim();
+            if (TextUtils.isEmpty(text)) return;
+
+            viewModel.sendMessage(text);
+            input.setText("");
         });
 
-        // Send button
-        sendButton.setOnClickListener(v -> {
-            String text = inputField.getText().toString();
-            if (!TextUtils.isEmpty(text)) {
-                viewModel.sendUserMessage(text);
-                inputField.setText("");
+        btnSessions.setOnClickListener(v -> {
+            SessionsDialog dialog = new SessionsDialog(viewModel.getRepository());
+            dialog.setListener(sessionId -> {
+                viewModel.loadSession(sessionId);
+                scrollToBottom();
+            });
+            dialog.show(getParentFragmentManager(), "sessions_dialog");
+        });
+    }
+
+    private void scrollToBottom() {
+        recycler.post(() -> {
+            if (adapter.getItemCount() > 0) {
+                recycler.scrollToPosition(adapter.getItemCount() - 1);
             }
         });
     }
