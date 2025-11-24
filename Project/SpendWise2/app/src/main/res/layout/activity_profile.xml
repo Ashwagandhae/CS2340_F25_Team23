@@ -86,15 +86,31 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="8dp" />
 
-        <TextView
-            android:id="@+id/tv_savings_count"
-            android:layout_width="0dp"
+
+
+        <EditText
+            android:id="@+id/searchEmailInput"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Savings Circles Joined: 0"
             app:layout_constraintTop_toBottomOf="@id/tv_total_budgets"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="8dp" />
+            android:hint="Enter email to add friend"/>
+
+        <android.widget.Button
+            android:id="@+id/btnAddFriend"
+            android:layout_width="match_parent"
+            android:background="@drawable/rounded_square_button"
+            android:layout_height="match_parent"
+            app:layout_constraintTop_toBottomOf="@id/searchEmailInput"
+            app:layout_constraintBottom_toTopOf="@id/friendsRecycler"
+            android:text="Add Friend"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/friendsRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/btnAddFriend"/>
+
+
 
         <android.widget.Button
             android:id="@+id/btn_edit_profile"
@@ -103,7 +119,7 @@
             android:background="@drawable/rounded_square_button"
             android:text="@string/edit"
             android:textColor="@color/colorTextPrimary"
-            app:layout_constraintTop_toBottomOf="@id/tv_savings_count"
+            app:layout_constraintTop_toBottomOf="@id/friendsRecycler"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginTop="20dp" />

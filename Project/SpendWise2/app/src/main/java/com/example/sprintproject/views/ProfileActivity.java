@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,9 +14,15 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
+import com.example.sprintproject.adapters.FriendsAdapter;
+import com.example.sprintproject.viewmodels.FriendsViewModel;
 import com.example.sprintproject.viewmodels.ProfileViewModel;
+
+import java.util.ArrayList;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -23,6 +30,11 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView profileEmail, tvTotalExpenses, tvTotalBudgets;
     private Button btnUploadPicture;
     private ProfileViewModel viewModel;
+    private FriendsViewModel friendsVM;
+
+    RecyclerView friendsRecycler;
+    FriendsAdapter friendsAdapter;
+
 
     private static final int PICK_IMAGE = 2001;
 
@@ -38,12 +50,74 @@ public class ProfileActivity extends AppCompatActivity {
         btnUploadPicture = findViewById(R.id.btn_upload_picture);
 
         viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
+        friendsVM = new ViewModelProvider(this).get(FriendsViewModel.class);
+
+        EditText searchInput = findViewById(R.id.searchEmailInput);
+        Button addFriendBtn = findViewById(R.id.btnAddFriend);
+
+        friendsRecycler = findViewById(R.id.friendsRecycler);
+
+        friendsRecycler.setLayoutManager(new LinearLayoutManager(this));
+        friendsAdapter = new FriendsAdapter(new ArrayList<>(), friendUid -> {
+            friendsVM.removeFriend(friendUid);
+        });
+        friendsRecycler.setAdapter(friendsAdapter);
+
+        addFriendBtn.setOnClickListener(v -> {
+            String email = searchInput.getText().toString().trim();
+            if (!email.isEmpty()) {
+                friendsVM.searchUserByEmail(email);
+            }
+        });
+
+        friendsVM.getSearchedUid().observe(this, uid -> {
+            if (uid == null) {
+                Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            } else {
+                // Add friend
+                friendsVM.addFriend(uid, searchInput.getText().toString().trim());
+            }
+        });
+
+        friendsVM.getAddStatus().observe(this, ok -> {
+            if (Boolean.TRUE.equals(ok)) {
+                Toast.makeText(this, "Friend added!", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         setupObservers();
         viewModel.loadUserData();
 
         btnUploadPicture.setOnClickListener(v -> pickImage());
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
+
+        friendsVM.getSearchedUid().observe(this, uid -> {
+            if (uid == null) {
+                Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
+            } else {
+                String email = searchInput.getText().toString().trim();
+                friendsVM.addFriend(uid, email);
+            }
+        });
+
+        friendsVM.getAddStatus().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                Toast.makeText(this, "Friend added!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        friendsVM.getRemoveStatus().observe(this, success -> {
+            if (Boolean.TRUE.equals(success)) {
+                Toast.makeText(this, "Friend removed", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        friendsVM.getFriendsList().observe(this, list -> {
+            if (list != null) {
+                friendsAdapter.updateList(list);
+            }
+        });
+
     }
 
     private void setupObservers() {
@@ -88,5 +162,6 @@ public class ProfileActivity extends AppCompatActivity {
             }
         }
     }
+
 }
 
