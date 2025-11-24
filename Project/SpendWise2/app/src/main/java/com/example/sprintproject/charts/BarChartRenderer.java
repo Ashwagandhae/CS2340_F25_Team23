@@ -14,9 +14,9 @@ import java.util.Map;
 
 public class BarChartRenderer {
     public void render(BarChart barChart,
-                       Map<Budget.Category, Double> spentMap,
-                       Map<Budget.Category, Double> remainingMap,
-                       Budget.Category[] order) {
+            Map<Budget.Category, Double> spentMap,
+            Map<Budget.Category, Double> remainingMap,
+            Budget.Category[] order) {
         if (barChart == null) {
             return;
         }
@@ -34,12 +34,23 @@ public class BarChartRenderer {
             xAxis.setCenterAxisLabels(true);
             xAxis.setAxisMinimum(0f);
 
-            String[] labels =
-                new String[] {"Transportation", "Food", "Entertainment", "Utilities", "Other"};
+            String[] labels = new String[] { "Transportation", "Food", "Entertainment", "Utilities", "Other" };
             xAxis.setValueFormatter(new IndexAxisValueFormatter(labels));
 
             barChart.getAxisRight().setEnabled(false);
             barChart.getLegend().setEnabled(true);
+            try {
+                int textColor = barChart.getContext().getResources()
+                        .getColor(com.example.sprintproject.R.color.colorTextPrimary);
+                xAxis.setTextColor(textColor);
+                if (barChart.getAxisLeft() != null) {
+                    barChart.getAxisLeft().setTextColor(textColor);
+                }
+                if (barChart.getLegend() != null) {
+                    barChart.getLegend().setTextColor(textColor);
+                }
+            } catch (Exception ignored) {
+            }
         } catch (Exception ignored) {
         }
 
@@ -59,11 +70,18 @@ public class BarChartRenderer {
         BarDataSet targetSet = new BarDataSet(targetEntries, "Target");
         try {
             spentSet.setColor(
-                barChart.getContext().getResources()
-                    .getColor(com.example.sprintproject.R.color.colorExpense));
+                    barChart.getContext().getResources()
+                            .getColor(com.example.sprintproject.R.color.colorExpense));
             targetSet.setColor(
-                barChart.getContext().getResources()
-                    .getColor(com.example.sprintproject.R.color.colorPrimary));
+                    barChart.getContext().getResources()
+                            .getColor(com.example.sprintproject.R.color.colorPrimary));
+            try {
+                int textColor = barChart.getContext().getResources()
+                        .getColor(com.example.sprintproject.R.color.colorTextPrimary);
+                spentSet.setValueTextColor(textColor);
+                targetSet.setValueTextColor(textColor);
+            } catch (Exception ignored) {
+            }
         } catch (Exception ignored) {
         }
 
