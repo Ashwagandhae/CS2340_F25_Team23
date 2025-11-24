@@ -25,4 +25,6 @@
 
     <string name="select_budget">Select associated budget (optional)</string>
 
+    <string name="profile_picture">Profile picture</string>
+    <string name="upload_picture">Upload picture</string>
 </resources>
