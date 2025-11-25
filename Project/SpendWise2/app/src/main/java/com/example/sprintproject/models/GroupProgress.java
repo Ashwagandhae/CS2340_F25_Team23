@@ -1,6 +1,6 @@
 package com.example.sprintproject.models;
 
-import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.models.objects.AppDateManager;
 
 public class GroupProgress {
     private AppDateManager.Group group;

@@ -6,10 +6,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.objects.Budget;
+import com.example.sprintproject.models.objects.Expense;
 
 import org.junit.Test;
+
 import java.util.Date;
 import java.util.Locale;
 
@@ -31,7 +32,8 @@ public class ExpenseCreateAndGetterSetterTest {
     @Test
     public void testExpenseCreated() {
         Date currentDate = new Date();
-        Expense expense = new Expense("Coffee", 5.0, Budget.Category.FOOD, "Morning coffee", currentDate, null);
+        Expense expense =
+            new Expense("Coffee", 5.0, Budget.Category.FOOD, "Morning coffee", currentDate, null);
 
         assertNotNull("Expense should not be null", expense);
         assertEquals("Current date should match", currentDate, expense.getDate());

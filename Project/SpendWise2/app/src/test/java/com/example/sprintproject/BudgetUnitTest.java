@@ -1,7 +1,7 @@
 package com.example.sprintproject;
 
-import com.example.sprintproject.objects.AppDateManager;
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.objects.AppDateManager;
+import com.example.sprintproject.models.objects.Budget;
 
 import org.junit.Before;
 import org.junit.After;

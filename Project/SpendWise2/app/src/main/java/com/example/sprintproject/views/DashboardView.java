@@ -7,29 +7,27 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.Switch;
 import android.widget.DatePicker;
 import android.widget.ImageButton;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.charts.BarChartRenderer;
-import com.example.sprintproject.charts.ChartFactory;
-import com.example.sprintproject.charts.LineChartRenderer;
-import com.example.sprintproject.charts.PieChartRenderer;
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.InAppNotificationManager;
+import com.example.sprintproject.models.NotificationData;
+import com.example.sprintproject.models.charts.BarChartRenderer;
+import com.example.sprintproject.models.charts.ChartFactory;
+import com.example.sprintproject.models.charts.LineChartRenderer;
+import com.example.sprintproject.models.charts.PieChartRenderer;
+import com.example.sprintproject.models.objects.Budget;
 import com.example.sprintproject.viewmodels.DashboardViewModel;
-import com.example.sprintproject.views.ProfileActivity;
+import com.example.sprintproject.viewmodels.ReminderViewModel;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.charts.PieChart;
-
-import com.example.sprintproject.viewmodels.ReminderViewModel;
-import com.example.sprintproject.utils.InAppNotificationManager;
-import com.example.sprintproject.utils.NotificationData;
 
 import java.text.NumberFormat;
 import java.util.Calendar;
@@ -39,11 +37,11 @@ import java.util.Map;
 
 public class DashboardView extends Fragment {
     private final Budget.Category[] barOrder = new Budget.Category[] {
-            Budget.Category.TRANSPORTATION,
-            Budget.Category.FOOD,
-            Budget.Category.ENTERTAINMENT,
-            Budget.Category.UTILITIES,
-            Budget.Category.OTHER
+        Budget.Category.TRANSPORTATION,
+        Budget.Category.FOOD,
+        Budget.Category.ENTERTAINMENT,
+        Budget.Category.UTILITIES,
+        Budget.Category.OTHER
     };
     private DashboardViewModel viewModel;
     private Calendar currentDate;
@@ -68,7 +66,7 @@ public class DashboardView extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.dashboard_fragment, container, false);
         return view;
     }
@@ -79,7 +77,7 @@ public class DashboardView extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
         themeViewModel = new ViewModelProvider(requireActivity())
-                .get(com.example.sprintproject.viewmodels.ThemeViewModel.class);
+            .get(com.example.sprintproject.viewmodels.ThemeViewModel.class);
         currentDate = Calendar.getInstance();
         calendarBtn = view.findViewById(R.id.dateSelector);
         themeToggle = view.findViewById(R.id.themeToggle);
@@ -100,7 +98,7 @@ public class DashboardView extends Fragment {
         initializeCategoryViews(view);
 
         viewModel.getTotalBudget().observe(getViewLifecycleOwner(),
-                this::updateTotalBudget);
+            this::updateTotalBudget);
 
         viewModel.getSpentByCategory().observe(getViewLifecycleOwner(), map -> {
             latestSpentMap = (map == null) ? new java.util.HashMap<>() : map;
@@ -115,9 +113,9 @@ public class DashboardView extends Fragment {
         });
 
         viewModel.getPieData()
-                .observe(getViewLifecycleOwner(), map -> pieRenderer.render(pieChart, map));
+            .observe(getViewLifecycleOwner(), map -> pieRenderer.render(pieChart, map));
         viewModel.getSpendingByDay()
-                .observe(getViewLifecycleOwner(), dayMap -> lineRenderer.render(lineChart, dayMap));
+            .observe(getViewLifecycleOwner(), dayMap -> lineRenderer.render(lineChart, dayMap));
 
         viewModel.loadDashboardData();
 
@@ -165,8 +163,8 @@ public class DashboardView extends Fragment {
                 return;
             }
             int desiredMode = isChecked
-                    ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                    : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+                ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
             int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
             if (currentMode != desiredMode) {
                 try {
@@ -176,10 +174,12 @@ public class DashboardView extends Fragment {
             }
             String uid = null;
             try {
-                com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance()
+                com.google.firebase.auth.FirebaseUser user =
+                    com.google.firebase.auth.FirebaseAuth.getInstance()
                         .getCurrentUser();
-                if (user != null)
+                if (user != null) {
                     uid = user.getUid();
+                }
             } catch (Exception ignored) {
             }
             try {
@@ -197,7 +197,8 @@ public class DashboardView extends Fragment {
     private void saveThemePreference(boolean lightSelected) {
         try {
             android.content.Context ctx = requireContext().getApplicationContext();
-            android.content.SharedPreferences prefs = ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
+            android.content.SharedPreferences prefs =
+                ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
             prefs.edit().putBoolean("pref_light_theme", lightSelected).apply();
         } catch (Exception ignored) {
         }
@@ -206,7 +207,8 @@ public class DashboardView extends Fragment {
     private void applySavedThemeToToggle() {
         try {
             android.content.Context ctx = requireContext().getApplicationContext();
-            android.content.SharedPreferences prefs = ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
+            android.content.SharedPreferences prefs =
+                ctx.getSharedPreferences("spendwise_prefs", ctx.MODE_PRIVATE);
             boolean light = prefs.getBoolean("pref_light_theme", true);
             themeToggle.setChecked(light);
         } catch (Exception ignored) {
@@ -216,19 +218,19 @@ public class DashboardView extends Fragment {
     private void initializeCategoryViews(View view) {
 
         categorySpentTexts = new TextView[] {
-                view.findViewById(R.id.foodSpentText),
-                view.findViewById(R.id.transportationSpentText),
-                view.findViewById(R.id.entertainmentSpentText),
-                view.findViewById(R.id.utilitiesSpentText),
-                view.findViewById(R.id.otherSpentText)
+            view.findViewById(R.id.foodSpentText),
+            view.findViewById(R.id.transportationSpentText),
+            view.findViewById(R.id.entertainmentSpentText),
+            view.findViewById(R.id.utilitiesSpentText),
+            view.findViewById(R.id.otherSpentText)
         };
 
         categoryRemainingTexts = new TextView[] {
-                view.findViewById(R.id.foodRemainingText),
-                view.findViewById(R.id.transportationRemainingText),
-                view.findViewById(R.id.entertainmentRemainingText),
-                view.findViewById(R.id.utilitiesRemainingText),
-                view.findViewById(R.id.otherRemainingText)
+            view.findViewById(R.id.foodRemainingText),
+            view.findViewById(R.id.transportationRemainingText),
+            view.findViewById(R.id.entertainmentRemainingText),
+            view.findViewById(R.id.utilitiesRemainingText),
+            view.findViewById(R.id.otherRemainingText)
         };
     }
 
@@ -249,7 +251,7 @@ public class DashboardView extends Fragment {
 
                 if (spent > 0) {
                     categorySpentTexts[i].setTextColor(
-                            getResources().getColor(R.color.colorExpense));
+                        getResources().getColor(R.color.colorExpense));
                 }
             }
         }
@@ -267,10 +269,10 @@ public class DashboardView extends Fragment {
 
                 if (remaining < 0) {
                     categoryRemainingTexts[i].setTextColor(
-                            getResources().getColor(R.color.colorNegative));
+                        getResources().getColor(R.color.colorNegative));
                 } else {
                     categoryRemainingTexts[i].setTextColor(
-                            getResources().getColor(R.color.colorPositive));
+                        getResources().getColor(R.color.colorPositive));
                 }
             }
         }
@@ -282,43 +284,42 @@ public class DashboardView extends Fragment {
         int day = currentDate.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-                requireContext(),
-                new DatePickerDialog.OnDateSetListener() {
-                    @Override
-                    public void onDateSet(DatePicker view, int selectedYear,
-                            int selectedMonth, int selectedDay) {
-                        currentDate.set(Calendar.YEAR, selectedYear);
-                        currentDate.set(Calendar.MONTH, selectedMonth);
-                        currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
+            requireContext(),
+            new DatePickerDialog.OnDateSetListener() {
+                @Override
+                public void onDateSet(DatePicker view, int selectedYear,
+                                      int selectedMonth, int selectedDay) {
+                    currentDate.set(Calendar.YEAR, selectedYear);
+                    currentDate.set(Calendar.MONTH, selectedMonth);
+                    currentDate.set(Calendar.DAY_OF_MONTH, selectedDay);
 
-                        Date selectedDate = currentDate.getTime();
-                        viewModel.setDate(selectedDate);
-                    }
-                },
-                year,
-                month,
-                day);
+                    Date selectedDate = currentDate.getTime();
+                    viewModel.setDate(selectedDate);
+                }
+            },
+            year,
+            month,
+            day);
 
         datePickerDialog.show();
     }
 
     private void showMissedExpenseNotification(ReminderViewModel reminder) {
         NotificationData data = new NotificationData(
-                reminder.getId(),
-                reminder.getTitle(),
-                reminder.getMessage(),
-                NotificationData.Type.MISSED_EXPENSE,
-                reminder.hasAction() ? reminder.getActionLabel() : null,
-                reminder.hasAction()
-                        ? (context, notificationData) -> {
-                            Intent intent = new Intent(context, ExpenseLogView.class);
-                            context.startActivity(intent);
-                        }
-                        : null);
+            reminder.getId(),
+            reminder.getTitle(),
+            reminder.getMessage(),
+            NotificationData.Type.MISSED_EXPENSE,
+            reminder.hasAction() ? reminder.getActionLabel() : null,
+            reminder.hasAction() ? (context, notificationData) -> {
+                Intent intent = new Intent(context, ExpenseLogView.class);
+                context.startActivity(intent);
+            }
+                : null);
 
         InAppNotificationManager
-                .getInstance()
-                .enqueue(requireContext(), data);
+            .getInstance()
+            .enqueue(requireContext(), data);
     }
 
 }

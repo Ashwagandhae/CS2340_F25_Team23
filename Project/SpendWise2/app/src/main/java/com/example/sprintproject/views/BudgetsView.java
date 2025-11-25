@@ -13,15 +13,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.adapters.BudgetsAdapter;
-import com.example.sprintproject.adapters.GroupsAdapter;
-import com.example.sprintproject.dialogs.BudgetDetailsDialog;
-import com.example.sprintproject.dialogs.BudgetFormDialog;
-import com.example.sprintproject.dialogs.TwoOfThreeDialog;
 import com.example.sprintproject.models.BudgetWithProgress;
-import com.example.sprintproject.objects.AppDateManager;
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.objects.AppDateManager;
+import com.example.sprintproject.models.objects.Expense;
 import com.example.sprintproject.viewmodels.BudgetsViewModel;
+import com.example.sprintproject.views.adapters.BudgetsAdapter;
+import com.example.sprintproject.views.adapters.GroupsAdapter;
+import com.example.sprintproject.views.dialogs.BudgetDetailsDialog;
+import com.example.sprintproject.views.dialogs.BudgetFormDialog;
+import com.example.sprintproject.views.dialogs.TwoOfThreeDialog;
 
 import java.util.List;
 

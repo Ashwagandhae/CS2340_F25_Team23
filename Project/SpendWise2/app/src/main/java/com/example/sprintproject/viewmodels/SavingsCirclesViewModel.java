@@ -7,8 +7,8 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.SavingsCirclesModel;
-import com.example.sprintproject.objects.AppDateManager;
-import com.example.sprintproject.objects.Invitation;
+import com.example.sprintproject.models.objects.AppDateManager;
+import com.example.sprintproject.models.objects.Invitation;
 
 import java.util.List;
 
@@ -53,7 +53,7 @@ public class SavingsCirclesViewModel extends ViewModel {
         return sortedUserGroups;
     }
 
-   
+
     public void setGroupSortStrategy(GroupSortStrategy strategy) {
         this.sortStrategy = strategy;
 

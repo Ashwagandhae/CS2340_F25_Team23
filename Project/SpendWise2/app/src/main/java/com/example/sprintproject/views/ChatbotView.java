@@ -19,9 +19,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.adapters.ChatAdapter;
-import com.example.sprintproject.dialogs.SessionsDialog;
 import com.example.sprintproject.viewmodels.ChatbotViewModel;
+import com.example.sprintproject.views.adapters.ChatAdapter;
+import com.example.sprintproject.views.dialogs.SessionsDialog;
 
 public class ChatbotView extends Fragment {
 
@@ -42,8 +42,8 @@ public class ChatbotView extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.chatbot_fragment, container, false);
     }
 
@@ -80,7 +80,7 @@ public class ChatbotView extends Fragment {
         });
 
         viewModel.getLoading().observe(getViewLifecycleOwner(),
-                isLoading -> loading.setVisibility(isLoading ? View.VISIBLE : View.GONE));
+            isLoading -> loading.setVisibility(isLoading ? View.VISIBLE : View.GONE));
 
         viewModel.getError().observe(getViewLifecycleOwner(), err -> {
             if (err != null && !err.isEmpty()) {
@@ -101,8 +101,9 @@ public class ChatbotView extends Fragment {
 
         btnSend.setOnClickListener(v -> {
             String text = input.getText().toString().trim();
-            if (TextUtils.isEmpty(text))
+            if (TextUtils.isEmpty(text)) {
                 return;
+            }
 
             viewModel.sendMessage(text);
             input.setText("");

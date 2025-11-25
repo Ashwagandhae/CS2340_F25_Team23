@@ -1,6 +1,6 @@
 package com.example.sprintproject;
 
-import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.models.objects.AppDateManager;
 import com.example.sprintproject.viewmodels.SortByCreatedAtStrategy;
 
 import org.junit.Test;

@@ -23,10 +23,21 @@ public class FriendsViewModel extends ViewModel {
         model.observeFriends(friendsList);
     }
 
-    public LiveData<String> getSearchedUid() { return searchedUid; }
-    public LiveData<Boolean> getAddStatus() { return addStatus; }
-    public LiveData<Boolean> getRemoveStatus() { return removeStatus; }
-    public LiveData<List<Map<String, Object>>> getFriendsList() { return friendsList; }
+    public LiveData<String> getSearchedUid() {
+        return searchedUid;
+    }
+
+    public LiveData<Boolean> getAddStatus() {
+        return addStatus;
+    }
+
+    public LiveData<Boolean> getRemoveStatus() {
+        return removeStatus;
+    }
+
+    public LiveData<List<Map<String, Object>>> getFriendsList() {
+        return friendsList;
+    }
 
     public void searchUserByEmail(String email) {
         model.searchByEmail(email, searchedUid);

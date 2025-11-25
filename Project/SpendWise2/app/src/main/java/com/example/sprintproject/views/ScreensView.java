@@ -1,6 +1,7 @@
 package com.example.sprintproject.views;
 
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -20,11 +21,11 @@ public class ScreensView extends AppCompatActivity {
         // Apply saved theme preference before inflating UI to avoid recreate loops
         try {
             android.content.SharedPreferences prefs = getApplicationContext()
-                    .getSharedPreferences("spendwise_prefs", MODE_PRIVATE);
+                .getSharedPreferences("spendwise_prefs", MODE_PRIVATE);
             boolean light = prefs.getBoolean("pref_light_theme", true); // default to light
             int desiredMode = light
-                    ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                    : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+                ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
             int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
             if (currentMode != desiredMode) {
                 androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(desiredMode);
@@ -43,30 +44,33 @@ public class ScreensView extends AppCompatActivity {
         // Load user's theme preference from remote (if logged in) and apply when
         // available.
         try {
-            com.example.sprintproject.viewmodels.ThemeViewModel themeVm = new ViewModelProvider(this)
+            com.example.sprintproject.viewmodels.ThemeViewModel themeVm =
+                new ViewModelProvider(this)
                     .get(com.example.sprintproject.viewmodels.ThemeViewModel.class);
             if (user != null) {
                 themeVm.loadThemeFromRemote(user.getUid());
             }
             themeVm.getThemeLiveData().observe(this, light -> {
-                if (light == null)
+                if (light == null) {
                     return;
+                }
                 int desiredMode = light
-                        ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-                        : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+                    ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                    : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
                 int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
                 if (currentMode != desiredMode) {
                     androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(desiredMode);
                 }
             });
         } catch (Exception ignored) {
+            Log.println(Log.WARN, "theme pref", "ignored theme pref exception");
         }
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
 
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.nav_host_fragment, new DashboardView())
-                .commit();
+            .replace(R.id.nav_host_fragment, new DashboardView())
+            .commit();
 
         bottomNav.setOnItemSelectedListener(item -> {
 
@@ -88,8 +92,8 @@ public class ScreensView extends AppCompatActivity {
             }
             if (selectedFragment != null) {
                 getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.nav_host_fragment, selectedFragment)
-                        .commit();
+                    .replace(R.id.nav_host_fragment, selectedFragment)
+                    .commit();
             }
             return true;
         });

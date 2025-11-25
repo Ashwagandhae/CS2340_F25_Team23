@@ -12,13 +12,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.adapters.GroupAdapter;
-import com.example.sprintproject.adapters.InvitationAdapter;
-import com.example.sprintproject.dialogs.GroupDetailsDialogFragment;
-import com.example.sprintproject.objects.Invitation;
+import com.example.sprintproject.models.objects.Invitation;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 import com.example.sprintproject.viewmodels.SortByCreatedAtStrategy;
 import com.example.sprintproject.viewmodels.SortByTitleStrategy;
+import com.example.sprintproject.views.adapters.GroupAdapter;
+import com.example.sprintproject.views.adapters.InvitationAdapter;
+import com.example.sprintproject.views.dialogs.GroupDetailsDialogFragment;
 
 public class SavingsCirclesView extends Fragment {
     private SavingsCirclesViewModel viewModel;

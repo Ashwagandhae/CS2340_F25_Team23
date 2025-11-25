@@ -3,16 +3,15 @@ package com.example.sprintproject.viewmodels;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-import androidx.lifecycle.ViewModelProvider;
 
-import com.example.sprintproject.models.ChatbotModel;
 import com.example.sprintproject.models.ChatRepository;
-import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.objects.ChatMessage;
-import com.example.sprintproject.objects.ChatSession;
-import com.example.sprintproject.objects.Expense;
-import com.example.sprintproject.objects.UserBudgetsLiveData;
-import com.example.sprintproject.objects.UserExpensesLiveData;
+import com.example.sprintproject.models.ChatbotModel;
+import com.example.sprintproject.models.objects.Budget;
+import com.example.sprintproject.models.objects.ChatMessage;
+import com.example.sprintproject.models.objects.ChatSession;
+import com.example.sprintproject.models.objects.Expense;
+import com.example.sprintproject.models.objects.UserBudgetsLiveData;
+import com.example.sprintproject.models.objects.UserExpensesLiveData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,16 +21,14 @@ public class ChatbotViewModel extends ViewModel {
 
     private final ChatbotModel model = new ChatbotModel();
     private final ChatRepository repo = new ChatRepository();
-
-    private String userId = null;
-    private String currentSessionId = null;
-
-    private final MutableLiveData<List<ChatMessage>> messagesLive = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<ChatMessage>> messagesLive =
+        new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>(null);
     private final MutableLiveData<String> pendingDraft = new MutableLiveData<>(null);
     private final MutableLiveData<String> pendingReferencedId = new MutableLiveData<>(null);
-
+    private String userId = null;
+    private String currentSessionId = null;
     private LiveData<List<Budget>> budgetsLiveData;
     private LiveData<List<Expense>> expensesLiveData;
 
@@ -97,8 +94,9 @@ public class ChatbotViewModel extends ViewModel {
             @Override
             public void onSuccess(List<ChatMessage> msgs) {
                 loading.postValue(false);
-                if (msgs == null)
+                if (msgs == null) {
                     msgs = new ArrayList<>();
+                }
                 model.setConversation(msgs);
                 messagesLive.postValue(new ArrayList<>(msgs));
 
@@ -157,8 +155,9 @@ public class ChatbotViewModel extends ViewModel {
     }
 
     private void persistSessionMetadata() {
-        if (currentSessionId == null)
+        if (currentSessionId == null) {
             return;
+        }
         final long now = System.currentTimeMillis();
 
         repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
@@ -167,33 +166,38 @@ public class ChatbotViewModel extends ViewModel {
                 if (existing == null) {
 
                     ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
-                    repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
-                        @Override
-                        public void onSuccess(Void result) {
-                            /* no-op */ }
+                    repo.saveSession(s,
+                        new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                /* no-op */
+                            }
 
-                        @Override
-                        public void onFailure(String err) {
-                            /* ignore */ }
-                    });
+                            @Override
+                            public void onFailure(String err) {
+                                /* ignore */
+                            }
+                        });
                 } else {
 
                     String title = existing.getTitle();
                     String summary = existing.getSummary();
                     long created = existing.getCreatedAt() > 0 ? existing.getCreatedAt() : now;
                     ChatSession s = new ChatSession(currentSessionId, title, summary, created, now);
-                    repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
-                        @Override
-                        public void onSuccess(Void result) {
-                            /* no-op */ }
+                    repo.saveSession(s,
+                        new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                /* no-op */
+                            }
 
-                        @Override
-                        public void onFailure(String err) {
-                            /* ignore */ }
-                    });
+                            @Override
+                            public void onFailure(String err) {
+                                /* ignore */
+                            }
+                        });
 
-                    if (title != null && !title.isEmpty()) {
-                    }
+
                 }
             }
 
@@ -201,15 +205,18 @@ public class ChatbotViewModel extends ViewModel {
             public void onFailure(String err) {
 
                 ChatSession s = new ChatSession(currentSessionId, "", "", now, now);
-                repo.saveSession(s, new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
-                    @Override
-                    public void onSuccess(Void result) {
-                        /* no-op */ }
+                repo.saveSession(s,
+                    new com.example.sprintproject.models.ChatRepository.ResultCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void result) {
+                            /* no-op */
+                        }
 
-                    @Override
-                    public void onFailure(String err) {
-                        /* ignore */ }
-                });
+                        @Override
+                        public void onFailure(String err) {
+                            /* ignore */
+                        }
+                    });
             }
         });
     }
@@ -220,13 +227,15 @@ public class ChatbotViewModel extends ViewModel {
 
     private void generateTitleSummaryIfNeeded() {
 
-        if (currentSessionId == null)
+        if (currentSessionId == null) {
             return;
+        }
 
         repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
             @Override
             public void onSuccess(ChatSession existing) {
-                if (existing != null && existing.getTitle() != null && !existing.getTitle().isEmpty()) {
+                if (existing != null && existing.getTitle() != null
+                    && !existing.getTitle().isEmpty()) {
                     return;
                 }
 
@@ -239,8 +248,9 @@ public class ChatbotViewModel extends ViewModel {
                     }
                 }
 
-                if (firstUser == null)
+                if (firstUser == null) {
                     return;
+                }
 
                 List<ChatMessage> seed = new ArrayList<>();
                 seed.add(firstUser);
@@ -258,8 +268,9 @@ public class ChatbotViewModel extends ViewModel {
                         break;
                     }
                 }
-                if (firstUser == null)
+                if (firstUser == null) {
                     return;
+                }
                 List<ChatMessage> seed = new ArrayList<>();
                 seed.add(firstUser);
                 doGenerateTitleFromSeed(seed);
@@ -271,16 +282,19 @@ public class ChatbotViewModel extends ViewModel {
         model.generateTitleAndSummaryAsync(seed, new ChatbotModel.CallbackTitle() {
             @Override
             public void onSuccess(String title, String summary) {
-                if (title == null || title.trim().isEmpty())
+                if (title == null || title.trim().isEmpty()) {
                     return;
+                }
 
                 repo.getSession(currentSessionId, new ChatRepository.ResultCallback<ChatSession>() {
                     @Override
                     public void onSuccess(ChatSession existing) {
                         long now = System.currentTimeMillis();
-                        long created = (existing != null && existing.getCreatedAt() > 0) ? existing.getCreatedAt()
-                                : now;
-                        ChatSession session = new ChatSession(currentSessionId, title, summary == null ? "" : summary,
+                        long created = (existing != null && existing.getCreatedAt() > 0)
+                            ? existing.getCreatedAt()
+                            : now;
+                        ChatSession session =
+                            new ChatSession(currentSessionId, title, summary == null ? "" : summary,
                                 created, now);
 
                         repo.saveSession(session, new ChatRepository.ResultCallback<Void>() {
@@ -298,7 +312,8 @@ public class ChatbotViewModel extends ViewModel {
                     @Override
                     public void onFailure(String err) {
                         long now = System.currentTimeMillis();
-                        ChatSession session = new ChatSession(currentSessionId, title, summary == null ? "" : summary,
+                        ChatSession session =
+                            new ChatSession(currentSessionId, title, summary == null ? "" : summary,
                                 now, now);
                         repo.saveSession(session, new ChatRepository.ResultCallback<Void>() {
                             @Override
@@ -325,8 +340,9 @@ public class ChatbotViewModel extends ViewModel {
     // and record the referenced session id in the current session metadata
     // -----------------------------------------
     public void referenceSession(String referencedSessionId) {
-        if (referencedSessionId == null)
+        if (referencedSessionId == null) {
             return;
+        }
 
         // ensure we have a current session
         if (currentSessionId == null) {
@@ -339,13 +355,16 @@ public class ChatbotViewModel extends ViewModel {
         repo.getSession(referencedSessionId, new ChatRepository.ResultCallback<ChatSession>() {
             @Override
             public void onSuccess(ChatSession ref) {
-                if (ref == null)
+                if (ref == null) {
                     return;
+                }
 
                 String title = ref.getTitle() == null ? "" : ref.getTitle();
                 String summary = ref.getSummary() == null ? "" : ref.getSummary();
 
-                String text = "I want you to consider this referenced chat:\n" + title + "\n" + summary + "\n\n";
+                String text =
+                    "I want you to consider this referenced chat:\n" + title + "\n" + summary
+                        + "\n\n";
 
                 // Instead of inserting an assistant message, prepend the referenced
                 // summary to the user's outgoing message and send it. We will
@@ -356,13 +375,14 @@ public class ChatbotViewModel extends ViewModel {
                     @Override
                     public void onSuccess(ChatSession existing) {
                         long now = System.currentTimeMillis();
-                        long created = (existing != null && existing.getCreatedAt() > 0) ? existing.getCreatedAt()
-                                : now;
+                        long created = (existing != null && existing.getCreatedAt() > 0)
+                            ? existing.getCreatedAt()
+                            : now;
                         ChatSession s = new ChatSession(currentSessionId,
-                                existing != null ? existing.getTitle() : "",
-                                existing != null ? existing.getSummary() : "",
-                                created,
-                                now);
+                            existing != null ? existing.getTitle() : "",
+                            existing != null ? existing.getSummary() : "",
+                            created,
+                            now);
                         s.setReferencedSessionId(referencedSessionId);
 
                         repo.saveSession(s, new ChatRepository.ResultCallback<Void>() {
@@ -421,8 +441,9 @@ public class ChatbotViewModel extends ViewModel {
     // Reference a session and immediately send the current draft text prefixed
     // with the referenced session's title and summary.
     public void referenceAndSend(String referencedSessionId, String draftText) {
-        if (referencedSessionId == null)
+        if (referencedSessionId == null) {
             return;
+        }
 
         if (currentSessionId == null) {
             startNewSession();
@@ -432,13 +453,17 @@ public class ChatbotViewModel extends ViewModel {
         repo.getSession(referencedSessionId, new ChatRepository.ResultCallback<ChatSession>() {
             @Override
             public void onSuccess(ChatSession ref) {
-                if (ref == null)
+                if (ref == null) {
                     return;
+                }
 
                 String title = ref.getTitle() == null ? "" : ref.getTitle();
                 String summary = ref.getSummary() == null ? "" : ref.getSummary();
 
-                String prefix = "I want you to consider this referenced chat:\n" + title + "\n" + summary + "\n\n";
+                String prefix =
+                    "I want you to consider this referenced chat:\n" + title + "\n" + summary
+                        +
+                        "\n\n";
                 String userText = prefix + (draftText == null ? "" : draftText);
 
                 // persist referencedSessionId on current session metadata
@@ -446,19 +471,22 @@ public class ChatbotViewModel extends ViewModel {
                     @Override
                     public void onSuccess(ChatSession existing) {
                         long now = System.currentTimeMillis();
-                        long created = (existing != null && existing.getCreatedAt() > 0) ? existing.getCreatedAt()
-                                : now;
+                        long created = (existing != null && existing.getCreatedAt() > 0)
+                            ?
+                            existing.getCreatedAt()
+                            : now;
                         ChatSession s = new ChatSession(currentSessionId,
-                                existing != null ? existing.getTitle() : "",
-                                existing != null ? existing.getSummary() : "",
-                                created,
-                                now);
+                            existing != null ? existing.getTitle() : "",
+                            existing != null ? existing.getSummary() : "",
+                            created,
+                            now);
                         s.setReferencedSessionId(referencedSessionId);
 
                         repo.saveSession(s, new ChatRepository.ResultCallback<Void>() {
                             @Override
                             public void onSuccess(Void result) {
-                                // set pending draft so the view can populate input; do not auto-send
+                                // set pending draft so the view can populate input;
+                                // do not auto-send
                                 pendingReferencedId.postValue(referencedSessionId);
                                 pendingDraft.postValue(userText);
                             }

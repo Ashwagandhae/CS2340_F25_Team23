@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertTrue;
 
-import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.models.objects.AppDateManager;
 import com.example.sprintproject.viewmodels.SortByCreatedAtStrategy;
 
 import org.junit.Test;

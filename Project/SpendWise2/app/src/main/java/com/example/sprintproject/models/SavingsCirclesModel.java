@@ -3,8 +3,8 @@ package com.example.sprintproject.models;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.sprintproject.objects.AppDateManager;
-import com.example.sprintproject.objects.Invitation;
+import com.example.sprintproject.models.objects.AppDateManager;
+import com.example.sprintproject.models.objects.Invitation;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
@@ -211,7 +211,7 @@ public class SavingsCirclesModel {
         return result;
     }
 
-    
+
     public LiveData<List<Membership>> observeGroupMembers(String groupId) {
         MutableLiveData<List<Membership>> result = new MutableLiveData<>();
         if (groupId == null) {

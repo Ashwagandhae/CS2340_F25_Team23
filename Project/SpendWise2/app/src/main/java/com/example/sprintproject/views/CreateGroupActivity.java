@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.sprintproject.R;
 import com.example.sprintproject.models.GroupFactory;
-import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.models.objects.AppDateManager;
 import com.example.sprintproject.viewmodels.SavingsCirclesViewModel;
 
 public class CreateGroupActivity extends AppCompatActivity {

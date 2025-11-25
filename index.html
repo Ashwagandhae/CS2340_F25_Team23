@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpendWise</title>
+    <style>
+      .image-showcase {
+        position: relative;
+        border: 1px solid #000;
+        margin: 20px auto;
+        max-width: 200px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .image-showcase.full-width {
+        max-width: none;
+        width: 100%;
+        margin: 20px 0;
+      }
+
+      .image-showcase img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .annotation {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid black;
+        padding: 5px 10px;
+        font-size: 0.85rem;
+        max-width: 250px;
+      }
+
+      body {
+        padding: 20px;
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <header id="intro">
+      <h1>Spendwise website</h1>
+      <p>
+        SpendWise helps users take control of their financial habits by enabling
+        expense logging, budget creation, and progress tracking through
+        intuitive dashboards
+      </p>
+      <p><a href="#functionality">Watch Demo</a></p>
+    </header>
+
+    <section id="design">
+      <h2>Design & Architecture</h2>
+
+      <h3>MVVM Architecture</h3>
+      <p>
+        SpendWise is built using the
+        <strong>Model-View-ViewModel (MVVM)</strong> pattern. This ensures a
+        clean separation between the UI (Activities/Fragments) and the business
+        logic/data (Firestore Repositories). The ViewModels observe data changes
+        and update the UI automatically using LiveData.
+      </p>
+
+      <h3>Design Patterns</h3>
+      <ul>
+        <li>
+          <strong>Singleton Pattern</strong> Used for the Firestore Database
+          Manager to ensure a single, resource-efficient connection instance
+          across the entire app lifecycle.
+        </li>
+        <li>
+          <strong>Factory Pattern</strong> Implemented to centralize the
+          creation of Chart objects and Repositories, decoupling the Views from
+          complex initialization logic.
+        </li>
+        <li>
+          <strong>Strategy Pattern</strong> Applied in the Expense Log and
+          Savings Circles to allow dynamic switching of sorting algorithms
+          (e.g., sort by date vs. amount) at runtime.
+        </li>
+      </ul>
+
+      <h3>Design Class Diagram</h3>
+      <p>Figure 1: High-Level Application Structure</p>
+      <div class="image-showcase full-width">
+        <img src="./images/design_class_diagram.png" />
+      </div>
+    </section>
+
+    <section id="ui">
+      <h2>User Interface Tour</h2>
+      <p>
+        Our team prioritized a consistent "purple/orange" theme to evoke
+        mysterious forces and add a fantasy feel to our app. We utilized
+        standard Android navigation components for intuitive structure of an
+        app. The purple theme also helped evoke our idol evil sonic.
+      </p>
+
+      <article>
+        <h3>The Dashboard</h3>
+        <p>
+          The central hub of SpendWise. It aggregates data from all other
+          modules to provide an instant snapshot of financial health.
+        </p>
+        <ul>
+          <li>
+            <strong>Real-time Sync</strong> Charts update immediately when
+            expenses are added.
+          </li>
+          <li>
+            <strong>Date Selection</strong> A calendar tool allows users to view
+            data for specific periods.
+          </li>
+        </ul>
+
+        <div class="image-showcase">
+          <img src="./images/dashboard.png" />
+
+          <div
+            class="annotation"
+            style="top: 25%; left: 50%; transform: translateX(-50%)"
+          >
+            <strong>Visual Analytics</strong><br />
+            Real-time MPAndroidChart Pie Chart showing expense breakdown.
+          </div>
+          <div class="annotation" style="bottom: 10%; left: 10%">
+            <strong>Navigation</strong><br />
+            Consistent bottom bar across all screens.
+          </div>
+        </div>
+      </article>
+
+      <article>
+        <h3>Expense Log</h3>
+        <p>
+          A detailed history of user spending. We focused on legibility and ease
+          of entry.
+        </p>
+        <ul>
+          <li>
+            Sorting Strategy: Users can sort by Date or Amount using the
+            Strategy pattern implementation.
+          </li>
+          <li>
+            Floating Action Button: Prominent "+" button for quick logging.
+          </li>
+        </ul>
+
+        <div class="image-showcase">
+          <img src="./images/expense_log.png" />
+
+          <div class="annotation" style="top: 15%; right: 10%">
+            <strong>Add Expense</strong><br />
+            Opens a form validated for null/empty inputs.
+          </div>
+          <div class="annotation" style="top: 40%; left: 10%">
+            <strong>Recycler View</strong><br />
+            Efficiently renders long lists of transaction history.
+          </div>
+        </div>
+      </article>
+
+      <article>
+        <h3>Budget Management</h3>
+        <p>
+          Users can set specific goals for categories. The logic handles
+          "rollover" dates automatically based on the chosen frequency
+          (Weekly/Monthly).
+        </p>
+
+        <div class="image-showcase">
+          <img src="./images/budgets.png" />
+
+          <div class="annotation" style="top: 30%; left: 20%">
+            <strong>Progress Indicators</strong><br />
+            Visual bars turn Red when nearing 100% utilization.
+          </div>
+          <div class="annotation" style="bottom: 20%; right: 10%">
+            <strong>Budget Creation</strong><br />
+            Supports Weekly and Monthly frequencies.
+          </div>
+        </div>
+      </article>
+
+      <article>
+        <h3>Savings Circles</h3>
+        <p>
+          The social aspect of SpendWise. This screen allows users to
+          collaborate on saving goals, by all contributing to individual amounts
+          that they have to meet.
+        </p>
+        <ul>
+          <li>
+            <strong>Real-time Updates</strong> Firebase listeners sync progress
+            across all group members instantly.
+          </li>
+          <li>
+            <strong>Invitations</strong> Users can invite friends via email.
+          </li>
+        </ul>
+
+        <div class="image-showcase">
+          <img src="./images/savings_circles.png" />
+
+          <div class="annotation" style="top: 20%; left: 10%">
+            <strong>Group List</strong><br />
+            Shows active challenges and pending invitations.
+          </div>
+        </div>
+      </article>
+
+      <article>
+        <h3>AI Chatbot</h3>
+        <p>
+          A smart financial assistant that answers FAQs and provides budgeting
+          tips. It handles API errors gracefully and maintains conversation
+          context.
+        </p>
+
+        <div class="image-showcase">
+          <img src="./images/chatbot.png" />
+
+          <div class="annotation" style="top: 60%; right: 5%">
+            <strong>AI Integration</strong><br />
+            Uses API to provide personalized financial advice.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="functionality">
+      <h2>Live Demonstration</h2>
+      <p>
+        Watch our comprehensive video walkthrough covering the user interaction
+        with the app's flow: Login -> Dashboard -> Expense Logging -> Budget
+        Tracking -> Group Savings -> AI Chatbot.
+      </p>
+
+      <p>
+        <a href="https://www.youtube.com/watch?v=_MYxcOWFk04" target="_blank"
+          >Watch Demo on YouTube</a
+        >
+      </p>
+    </section>
+
+    <section id="reflections">
+      <h2>Reflections and Learning</h2>
+
+      <h3>Contributions</h3>
+      <p>
+        The team successfully delivered a full-stack Android application. We
+        implemented secure Authentication, real-time Firestore database syncing,
+        and complex UI components like MPAndroidChart and collaborative group
+        views.
+      </p>
+
+      <h3>Challenges</h3>
+      <p>
+        One major challenge was learning how to split up works among teammates
+        efficiently. A lot of the sprint tasks were very interdependent, so it
+        was hard to split them up into managable chunks that teammates could
+        handle individually.
+      </p>
+
+      <h3>Knowledge Gained</h3>
+      <p>
+        We deepened our understanding of Agile methodology (Sprints), Android
+        Activity lifecycles, and Design Patterns. We also learned how to
+        integrate external APIs (AI Chatbot) into a mobile environment.
+      </p>
+    </section>
+
+    <section id="contributors">
+      <h2>Meet the Team</h2>
+      <p>The developers behind SpendWise</p>
+
+      <ul>
+        <li>
+          Julian Li-An Bauer (worked on writing design and architecture section
+          of this website and deploying to github)
+        </li>
+        <li>
+          Justin Thomas Khemalaap (worked on writing reflections and managing
+          styling consistency of this website)
+        </li>
+        <li>
+          Thanh Long Nguyen (worked on constructing the guided tour of the
+          website)
+        </li>
+        <li>
+          Himank Galundia (worked on annotating the screenshots and gathering
+          the screenshots)
+        </li>
+        <li>
+          Amogh Singh (worked on the intro section and the video demo section)
+        </li>
+      </ul>
+
+      <p>
+        All team members were extremely instrumental in deploying this website.
+        Each team member contributed to writing and editing and styling the
+        website in a significant and large way.
+      </p>
+    </section>
+  </body>
+</html>

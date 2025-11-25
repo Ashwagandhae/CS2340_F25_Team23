@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.BudgetWithProgress;
 import com.example.sprintproject.models.BudgetsModel;
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.objects.Budget;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class BudgetsViewModel extends ViewModel {
         repository.createSampleBudgetsIfEmpty();
         repository.observeBudgetsWithProgress(budgetsWithProgress);
     }
- 
+
     public LiveData<List<Budget>> getBudgets() {
         return budgets;
     }

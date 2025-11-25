@@ -18,25 +18,24 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sprintproject.R;
-import com.example.sprintproject.adapters.FriendsAdapter;
 import com.example.sprintproject.viewmodels.FriendsViewModel;
 import com.example.sprintproject.viewmodels.ProfileViewModel;
+import com.example.sprintproject.views.adapters.FriendsAdapter;
 
 import java.util.ArrayList;
 
 public class ProfileActivity extends AppCompatActivity {
 
+    private static final int PICK_IMAGE = 2001;
+    private RecyclerView friendsRecycler;
+    private FriendsAdapter friendsAdapter;
     private ImageView profileImage;
-    private TextView profileEmail, tvTotalExpenses, tvTotalBudgets;
+    private TextView profileEmail;
+    private TextView tvTotalExpenses;
+    private TextView tvTotalBudgets;
     private Button btnUploadPicture;
     private ProfileViewModel viewModel;
     private FriendsViewModel friendsVM;
-
-    RecyclerView friendsRecycler;
-    FriendsAdapter friendsAdapter;
-
-
-    private static final int PICK_IMAGE = 2001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,13 +121,13 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void setupObservers() {
         viewModel.getEmail().observe(this,
-                email -> profileEmail.setText(email));
+            email -> profileEmail.setText(email));
 
         viewModel.getExpenseCount().observe(this,
-                count -> tvTotalExpenses.setText("Total expenses: " + count));
+            count -> tvTotalExpenses.setText("Total expenses: " + count));
 
         viewModel.getBudgetCount().observe(this,
-                count -> tvTotalBudgets.setText("Budgets created: " + count));
+            count -> tvTotalBudgets.setText("Budgets created: " + count));
 
         viewModel.getProfileImage().observe(this, bitmap -> {
             if (bitmap != null) {
@@ -145,7 +144,8 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void pickImage() {
-        Intent gallery = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        Intent gallery =
+            new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
         startActivityForResult(gallery, PICK_IMAGE);
     }
 

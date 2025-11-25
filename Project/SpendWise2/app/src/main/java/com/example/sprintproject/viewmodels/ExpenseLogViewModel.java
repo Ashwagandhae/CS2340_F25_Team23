@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.sprintproject.models.ExpenseLogModel;
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.objects.Expense;
 
 import java.util.List;
 

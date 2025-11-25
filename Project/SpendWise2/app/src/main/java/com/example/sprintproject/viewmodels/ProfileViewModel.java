@@ -22,11 +22,25 @@ public class ProfileViewModel extends ViewModel {
         model = new ProfileModel();
     }
 
-    public LiveData<String> getEmail() { return email; }
-    public LiveData<Integer> getExpenseCount() { return expenseCount; }
-    public LiveData<Integer> getBudgetCount() { return budgetCount; }
-    public LiveData<Bitmap> getProfileImage() { return profileImage; }
-    public LiveData<Boolean> getUploadStatus() { return uploadStatus; }
+    public LiveData<String> getEmail() {
+        return email;
+    }
+
+    public LiveData<Integer> getExpenseCount() {
+        return expenseCount;
+    }
+
+    public LiveData<Integer> getBudgetCount() {
+        return budgetCount;
+    }
+
+    public LiveData<Bitmap> getProfileImage() {
+        return profileImage;
+    }
+
+    public LiveData<Boolean> getUploadStatus() {
+        return uploadStatus;
+    }
 
     public void loadUserData() {
         model.loadEmail(email);

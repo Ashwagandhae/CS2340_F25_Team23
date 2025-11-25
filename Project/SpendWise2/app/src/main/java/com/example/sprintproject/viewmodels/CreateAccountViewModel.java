@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.sprintproject.objects.AuthManager;
+import com.example.sprintproject.models.objects.AuthManager;
 
 public class CreateAccountViewModel extends ViewModel {
 

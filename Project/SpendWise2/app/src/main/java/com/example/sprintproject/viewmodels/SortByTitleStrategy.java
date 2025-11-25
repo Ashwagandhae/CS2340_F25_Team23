@@ -1,6 +1,6 @@
 package com.example.sprintproject.viewmodels;
 
-import com.example.sprintproject.objects.AppDateManager;
+import com.example.sprintproject.models.objects.AppDateManager;
 
 import java.util.ArrayList;
 import java.util.Collections;

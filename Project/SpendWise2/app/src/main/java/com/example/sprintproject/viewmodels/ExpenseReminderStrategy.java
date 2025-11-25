@@ -4,7 +4,7 @@ package com.example.sprintproject.viewmodels;
 import java.util.Calendar;
 import java.util.Date;
 
-public class ExpenseReminderStrategy implements ReminderStrategy{
+public class ExpenseReminderStrategy implements ReminderStrategy {
     private static final String REMINDER_ID = "missed_expense";
 
     @Override
@@ -31,11 +31,11 @@ public class ExpenseReminderStrategy implements ReminderStrategy{
         }
 
         return new ReminderViewModel(
-                REMINDER_ID,
-                title,
-                message,
-                "Log now",
-                true
+            REMINDER_ID,
+            title,
+            message,
+            "Log now",
+            true
         );
     }
 

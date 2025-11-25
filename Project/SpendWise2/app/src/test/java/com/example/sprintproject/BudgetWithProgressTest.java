@@ -3,7 +3,7 @@ package com.example.sprintproject;
 import static org.junit.Assert.assertEquals;
 
 import com.example.sprintproject.models.BudgetWithProgress;
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.objects.Budget;
 
 import org.junit.Test;
 

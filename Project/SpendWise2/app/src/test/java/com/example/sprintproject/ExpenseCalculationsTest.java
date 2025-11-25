@@ -11,8 +11,8 @@ import org.junit.Test;
 import java.util.Calendar;
 import java.util.Date;
 
-import com.example.sprintproject.objects.Expense;
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.objects.Expense;
+import com.example.sprintproject.models.objects.Budget;
 
 public class ExpenseCalculationsTest {
     private Expense testExpense;
@@ -27,7 +27,8 @@ public class ExpenseCalculationsTest {
     public void testAcceptCurrentandPastDateExpense() {
         // current dates
         Date currentDate = new Date();
-        Expense expense = new Expense("Coffee", 5.0, Budget.Category.FOOD, "Morning coffee", currentDate, null);
+        Expense expense =
+            new Expense("Coffee", 5.0, Budget.Category.FOOD, "Morning coffee", currentDate, null);
 
         Date todayDate = new Date();
         boolean isCurrentValid = !currentDate.after(todayDate);
@@ -40,7 +41,8 @@ public class ExpenseCalculationsTest {
         pastCal.add(Calendar.DAY_OF_MONTH, -7);
         Date pastDate = pastCal.getTime();
 
-        Expense expense2 = new Expense("Groceries", 50.0, Budget.Category.FOOD, "Weekly shopping", pastDate, null);
+        Expense expense2 =
+            new Expense("Groceries", 50.0, Budget.Category.FOOD, "Weekly shopping", pastDate, null);
 
         Date todayDate2 = new Date();
         boolean isPastValid = !pastDate.after(todayDate2);

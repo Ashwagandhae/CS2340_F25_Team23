@@ -1,6 +1,6 @@
 package com.example.sprintproject.models;
 
-import com.example.sprintproject.objects.Budget;
+import com.example.sprintproject.models.objects.Budget;
 
 public class BudgetWithProgress {
     private final String id;

@@ -1,10 +1,10 @@
 package com.example.sprintproject.models;
 
-import com.example.sprintproject.objects.Budget;
-import com.example.sprintproject.objects.ChatContextFormatter;
-import com.example.sprintproject.objects.ChatMessage;
-import com.example.sprintproject.objects.ChatSession;
-import com.example.sprintproject.objects.Expense;
+import com.example.sprintproject.models.objects.Budget;
+import com.example.sprintproject.models.objects.ChatContextFormatter;
+import com.example.sprintproject.models.objects.ChatMessage;
+import com.example.sprintproject.models.objects.ChatSession;
+import com.example.sprintproject.models.objects.Expense;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -45,25 +45,11 @@ public class ChatbotModel {
         .build();
 
     private final ChatRepository repo = new ChatRepository();
+    private final List<ChatMessage> conversation = new ArrayList<>();
     private String currentSessionId = null;
     private String userId = null;
-
-    private final List<ChatMessage> conversation = new ArrayList<>();
-
     private List<Budget> currentBudgets = new ArrayList<>();
     private List<Expense> currentExpenses = new ArrayList<>();
-
-    public interface Callback {
-        void onSuccess(ChatMessage assistantMessage);
-
-        void onError(String errorMessage);
-    }
-
-    public interface CallbackTitle {
-        void onSuccess(String title, String summary);
-
-        void onError(String err);
-    }
 
     public void setUserId(String userId) {
         this.userId = userId;
@@ -86,15 +72,15 @@ public class ChatbotModel {
         return new ArrayList<>(conversation);
     }
 
+    public void setConversation(List<ChatMessage> messages) {
+        replaceConversation(messages);
+    }
+
     public void replaceConversation(List<ChatMessage> messages) {
         conversation.clear();
         if (messages != null) {
             conversation.addAll(messages);
         }
-    }
-
-    public void setConversation(List<ChatMessage> messages) {
-        replaceConversation(messages);
     }
 
     private long now() {
@@ -156,7 +142,8 @@ public class ChatbotModel {
             JSONObject sys = new JSONObject();
             sys.put("role", "system");
             sys.put("content",
-                "You are a helpful budgeting assistant. " +
+                "You are a helpful budgeting assistant. "
+                    +
                     "Be short, actionable, and use the user's actual financial data.");
             messagesArray.put(sys);
 
@@ -262,7 +249,8 @@ public class ChatbotModel {
             JSONObject sys = new JSONObject();
             sys.put("role", "system");
             sys.put("content",
-                "Return ONLY JSON like {\"title\":\"...\",\"summary\":\"...\"}." +
+                "Return ONLY JSON like {\"title\":\"...\",\"summary\":\"...\"}."
+                    +
                     "Title = 3–6 words. Summary = 1 sentence.");
             messagesArray.put(sys);
 
@@ -333,7 +321,8 @@ public class ChatbotModel {
                             return;
                         }
 
-                        String title = null, summary = null;
+                        String title = null;
+                        String summary = null;
 
                         try {
                             JSONObject parsed = new JSONObject(assistantText.trim());
@@ -428,6 +417,18 @@ public class ChatbotModel {
                 cb.onFailure(e);
             }
         });
+    }
+
+    public interface Callback {
+        void onSuccess(ChatMessage assistantMessage);
+
+        void onError(String errorMessage);
+    }
+
+    public interface CallbackTitle {
+        void onSuccess(String title, String summary);
+
+        void onError(String err);
     }
 
 }

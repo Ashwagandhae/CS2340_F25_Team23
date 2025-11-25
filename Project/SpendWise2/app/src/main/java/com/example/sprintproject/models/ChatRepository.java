@@ -1,7 +1,7 @@
 package com.example.sprintproject.models;
 
-import com.example.sprintproject.objects.ChatMessage;
-import com.example.sprintproject.objects.ChatSession;
+import com.example.sprintproject.models.objects.ChatMessage;
+import com.example.sprintproject.models.objects.ChatSession;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * Firestore repository for per-user chat sessions and messages.
- *
+ * <p>
  * Layout:
  * /users/{userId}/chat_sessions/{sessionId}
  * /users/{userId}/chat_sessions/{sessionId}/messages/{messageId}
@@ -20,12 +20,6 @@ public class ChatRepository {
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String userId; // <- set externally after sign-in
-
-    public interface ResultCallback<T> {
-        void onSuccess(T result);
-
-        void onFailure(String err);
-    }
 
     // --------------------------------------
     // User ID management
@@ -39,8 +33,8 @@ public class ChatRepository {
             throw new IllegalStateException("ChatRepository: userId not set!");
         }
         return db.collection("users")
-                .document(userId)
-                .collection("chat_sessions");
+            .document(userId)
+            .collection("chat_sessions");
     }
 
     // --------------------------------------
@@ -61,9 +55,9 @@ public class ChatRepository {
         }
 
         sessionsRef().document(session.getSessionId())
-                .set(session)
-                .addOnSuccessListener(v -> cb.onSuccess(null))
-                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+            .set(session)
+            .addOnSuccessListener(v -> cb.onSuccess(null))
+            .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
     }
 
     // --------------------------------------
@@ -76,22 +70,23 @@ public class ChatRepository {
         }
 
         sessionsRef().document(sessionId)
-                .collection("messages")
-                .document(msg.getId())
-                .set(msg)
-                .addOnSuccessListener(v -> cb.onSuccess(null))
-                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+            .collection("messages")
+            .document(msg.getId())
+            .set(msg)
+            .addOnSuccessListener(v -> cb.onSuccess(null))
+            .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
     }
 
     // Fire-and-forget version
     public void saveMessage(String sessionId, ChatMessage msg) {
-        if (sessionId == null || msg == null)
+        if (sessionId == null || msg == null) {
             return;
+        }
 
         sessionsRef().document(sessionId)
-                .collection("messages")
-                .document(msg.getId())
-                .set(msg);
+            .collection("messages")
+            .document(msg.getId())
+            .set(msg);
     }
 
     // --------------------------------------
@@ -104,19 +99,20 @@ public class ChatRepository {
         }
 
         sessionsRef().document(sessionId)
-                .collection("messages")
-                .orderBy("timestamp")
-                .get()
-                .addOnSuccessListener(qs -> {
-                    List<ChatMessage> list = new ArrayList<>();
-                    for (DocumentSnapshot ds : qs.getDocuments()) {
-                        ChatMessage m = ds.toObject(ChatMessage.class);
-                        if (m != null)
-                            list.add(m);
+            .collection("messages")
+            .orderBy("timestamp")
+            .get()
+            .addOnSuccessListener(qs -> {
+                List<ChatMessage> list = new ArrayList<>();
+                for (DocumentSnapshot ds : qs.getDocuments()) {
+                    ChatMessage m = ds.toObject(ChatMessage.class);
+                    if (m != null) {
+                        list.add(m);
                     }
-                    cb.onSuccess(list);
-                })
-                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+                }
+                cb.onSuccess(list);
+            })
+            .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
     }
 
     // --------------------------------------
@@ -124,18 +120,19 @@ public class ChatRepository {
     // --------------------------------------
     public void listSessions(ResultCallback<List<ChatSession>> cb) {
         sessionsRef()
-                .orderBy("updatedAt")
-                .get()
-                .addOnSuccessListener(qs -> {
-                    List<ChatSession> list = new ArrayList<>();
-                    for (DocumentSnapshot ds : qs.getDocuments()) {
-                        ChatSession s = ds.toObject(ChatSession.class);
-                        if (s != null)
-                            list.add(s);
+            .orderBy("updatedAt")
+            .get()
+            .addOnSuccessListener(qs -> {
+                List<ChatSession> list = new ArrayList<>();
+                for (DocumentSnapshot ds : qs.getDocuments()) {
+                    ChatSession s = ds.toObject(ChatSession.class);
+                    if (s != null) {
+                        list.add(s);
                     }
-                    cb.onSuccess(list);
-                })
-                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+                }
+                cb.onSuccess(list);
+            })
+            .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
     }
 
     // --------------------------------------
@@ -148,15 +145,21 @@ public class ChatRepository {
         }
 
         sessionsRef().document(sessionId)
-                .get()
-                .addOnSuccessListener(ds -> {
-                    if (!ds.exists()) {
-                        cb.onSuccess(null);
-                        return;
-                    }
-                    ChatSession s = ds.toObject(ChatSession.class);
-                    cb.onSuccess(s);
-                })
-                .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+            .get()
+            .addOnSuccessListener(ds -> {
+                if (!ds.exists()) {
+                    cb.onSuccess(null);
+                    return;
+                }
+                ChatSession s = ds.toObject(ChatSession.class);
+                cb.onSuccess(s);
+            })
+            .addOnFailureListener(e -> cb.onFailure(e.getMessage()));
+    }
+
+    public interface ResultCallback<T> {
+        void onSuccess(T result);
+
+        void onFailure(String err);
     }
 }
