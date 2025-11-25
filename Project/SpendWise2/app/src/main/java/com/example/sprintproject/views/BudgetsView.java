@@ -29,6 +29,7 @@ public class BudgetsView extends Fragment {
     private BudgetsViewModel viewModel;
 
     public BudgetsView() {
+        /* empty constructor, only set variables onCreateView */
     }
 
     @Override

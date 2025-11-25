@@ -23,31 +23,23 @@ public class DashboardViewModel extends ViewModel {
     private final DashboardModel repository;
     private final BudgetsModel budgetsModel;
     private final MutableLiveData<Boolean> logoutEvent = new MutableLiveData<>();
-    private final MutableLiveData<List<BudgetWithProgress>> liveBudgetProgress =
-        new MutableLiveData<>();
+    private final MutableLiveData<List<BudgetWithProgress>> liveBudgetProgress = new MutableLiveData<>();
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
-    private MutableLiveData<Map<Budget.Category, Double>> spentByCategory =
-        new MutableLiveData<>(new HashMap<>());
-    private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory =
-        new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Budget.Category, Double>> spentByCategory = new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Budget.Category, Double>> remainingByCategory = new MutableLiveData<>(new HashMap<>());
     private MutableLiveData<Double> totalBudget = new MutableLiveData<>(0.0);
     private AppDateManager dateManager = AppDateManager.getInstance();
     private List<BudgetWithProgress> budgetsWithProgress = new ArrayList<>();
-    private final Observer<List<BudgetWithProgress>> budgetObserver =
-        this::onBudgetProgressUpdated;
+    private final Observer<List<BudgetWithProgress>> budgetObserver = this::onBudgetProgressUpdated;
     private ExpenseLogModel expenseLogModel;
     private MutableLiveData<Map<String, Double>> pieData = new MutableLiveData<>(new HashMap<>());
-    private MutableLiveData<Map<Long, Double>> spendingByDay =
-        new MutableLiveData<>(new HashMap<>());
+    private MutableLiveData<Map<Long, Double>> spendingByDay = new MutableLiveData<>(new HashMap<>());
 
-    private final MutableLiveData<ReminderViewModel> missedExpenseReminder =
-        new MutableLiveData<>(null);
+    private final MutableLiveData<ReminderViewModel> missedExpenseReminder = new MutableLiveData<>(null);
 
-    private final ReminderStrategy missedExpenseStrategy =
-        new ExpenseReminderStrategy();
+    private final ReminderStrategy missedExpenseStrategy = new ExpenseReminderStrategy();
 
     private boolean hasEmittedMissedExpenseReminder = false;
-
 
     public DashboardViewModel() {
         repository = new DashboardModel();
@@ -68,8 +60,8 @@ public class DashboardViewModel extends ViewModel {
         List<BudgetWithProgress> activeBudgets = new ArrayList<>();
         for (BudgetWithProgress bwp : incoming) {
             if (bwp != null
-                && bwp.getBudget() != null
-                && bwp.getBudget().isActive()) {
+                    && bwp.getBudget() != null
+                    && bwp.getBudget().isActive()) {
                 activeBudgets.add(bwp);
             }
         }
@@ -91,29 +83,32 @@ public class DashboardViewModel extends ViewModel {
     }
 
     public void logout() {
-        repository.signOut();
+        // Notify UI first so fragments/Views can navigate/cleanup before
+        // Firebase auth becomes null; prevents constructors that expect a
+        // logged-in user from throwing IllegalStateException during logout.
         logoutEvent.setValue(true);
+        repository.signOut();
     }
 
     public void loadDashboardData() {
         repository.loadDashboardData()
-            .addOnSuccessListener(data -> {
-                if (data == null) {
-                    budgetsWithProgress = new ArrayList<>();
-                } else {
-                    List<BudgetWithProgress> activeBudgets = new ArrayList<>();
-                    for (BudgetWithProgress bwp : data) {
-                        if (bwp != null
-                            && bwp.getBudget() != null
-                            && bwp.getBudget().isActive()) {
-                            activeBudgets.add(bwp);
+                .addOnSuccessListener(data -> {
+                    if (data == null) {
+                        budgetsWithProgress = new ArrayList<>();
+                    } else {
+                        List<BudgetWithProgress> activeBudgets = new ArrayList<>();
+                        for (BudgetWithProgress bwp : data) {
+                            if (bwp != null
+                                    && bwp.getBudget() != null
+                                    && bwp.getBudget().isActive()) {
+                                activeBudgets.add(bwp);
+                            }
                         }
+                        budgetsWithProgress = activeBudgets;
                     }
-                    budgetsWithProgress = activeBudgets;
-                }
-                aggregateByCategory();
-            })
-            .addOnFailureListener(e -> errorMessage.setValue(e.getMessage()));
+                    aggregateByCategory();
+                })
+                .addOnFailureListener(e -> errorMessage.setValue(e.getMessage()));
     }
 
     private void aggregateByCategory() {
@@ -128,14 +123,14 @@ public class DashboardViewModel extends ViewModel {
             double spent = bwp.getTotalSpent();
 
             spentMap.put(category,
-                spentMap.getOrDefault(category, 0.0) + spent);
+                    spentMap.getOrDefault(category, 0.0) + spent);
 
             budgetedMap.put(category,
-                budgetedMap.getOrDefault(category, 0.0) + totalAmount);
+                    budgetedMap.getOrDefault(category, 0.0) + totalAmount);
 
             double remaining = totalAmount - spent;
             remainingMap.put(category,
-                remainingMap.getOrDefault(category, 0.0) + remaining);
+                    remainingMap.getOrDefault(category, 0.0) + remaining);
 
             totalBudgetAmount += totalAmount;
         }
@@ -227,7 +222,8 @@ public class DashboardViewModel extends ViewModel {
             return;
         }
 
-        // getExpense() orders by date DESC, so the first valid expense is the most recent.
+        // getExpense() orders by date DESC, so the first valid expense is the most
+        // recent.
         Date lastExpenseDate = null;
         for (Expense e : expenses) {
             if (e != null && e.getDate() != null) {
@@ -243,15 +239,13 @@ public class DashboardViewModel extends ViewModel {
         Date today = AppDateManager.getInstance().getSelectedDate();
 
         ReminderViewModel reminder = missedExpenseStrategy.buildReminderIfNeeded(
-            lastExpenseDate,
-            today
-        );
+                lastExpenseDate,
+                today);
 
         if (reminder != null) {
             hasEmittedMissedExpenseReminder = true;
             missedExpenseReminder.setValue(reminder);
         }
     }
-
 
 }

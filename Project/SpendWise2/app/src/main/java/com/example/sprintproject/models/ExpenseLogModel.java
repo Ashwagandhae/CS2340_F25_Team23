@@ -14,6 +14,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Transaction;
+import com.google.firebase.firestore.SetOptions;
+import java.util.Collections;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -61,21 +63,21 @@ public class ExpenseLogModel {
     public LiveData<List<Expense>> getExpense() {
         MutableLiveData<List<Expense>> live = new MutableLiveData<>();
         expensesRef().orderBy("date", Query.Direction.DESCENDING)
-            .addSnapshotListener((snap, err) -> {
-                if (err != null || snap == null) {
-                    live.setValue(Collections.emptyList());
-                    return;
-                }
-                List<Expense> items = new ArrayList<>();
-                for (DocumentSnapshot d : snap.getDocuments()) {
-                    Expense e = d.toObject(Expense.class);
-                    if (e != null) {
-                        e.setId(d.getId());
-                        items.add(e);
+                .addSnapshotListener((snap, err) -> {
+                    if (err != null || snap == null) {
+                        live.setValue(Collections.emptyList());
+                        return;
                     }
-                }
-                live.setValue(items);
-            });
+                    List<Expense> items = new ArrayList<>();
+                    for (DocumentSnapshot d : snap.getDocuments()) {
+                        Expense e = d.toObject(Expense.class);
+                        if (e != null) {
+                            e.setId(d.getId());
+                            items.add(e);
+                        }
+                    }
+                    live.setValue(items);
+                });
         return live;
     }
 
@@ -84,49 +86,84 @@ public class ExpenseLogModel {
 
         // Add the expense document first
         expensesRef().add(expense)
-            .addOnSuccessListener(docRef -> {
-                String budgetRef = expense.getBudgetRef();
-                if (budgetRef == null || budgetRef.isEmpty()) {
-                    result.setValue(true);
-                    return;
-                }
-                updateBudgetTotals(budgetRef, expense.getAmount(), result);
-            })
-            .addOnFailureListener(err -> result.setValue(false));
+                .addOnSuccessListener(docRef -> {
+                    String budgetRef = expense.getBudgetRef();
+                    if (budgetRef == null || budgetRef.isEmpty()) {
+                        result.setValue(true);
+                        return;
+                    }
+                    updateBudgetTotals(budgetRef, expense.getAmount(), result);
+                })
+                .addOnFailureListener(err -> result.setValue(false));
 
         return result;
     }
 
-
     public void seedIfEmpty() {
-        expensesRef()
-            .get()
-            .addOnSuccessListener(snapshot -> {
-                if (snapshot.isEmpty()) {
-                    Date today = AppDateManager.getInstance().getSelectedDate();
-                    Expense lunch = new Expense(
-                        "Lunch",
-                        12.5,
-                        Budget.Category.FOOD,
-                        "Food @ Tech Square",
-                        today,
-                        null);
+        // Use a transaction on the user document so seeding runs only once across
+        // callers
+        final DocumentReference userDoc = db.collection("users").document(userId);
+        db.runTransaction((com.google.firebase.firestore.Transaction.Function<Void>) transaction -> {
+            DocumentSnapshot userSnap = transaction.get(userDoc);
+            Boolean seeded = userSnap.getBoolean("initialSeedDone");
+            if (seeded != null && seeded) {
+                return null; // already seeded
+            }
 
-                    Expense marta = new Expense(
-                        "MARTA",
-                        2.5,
-                        Budget.Category.TRANSPORTATION,
-                        "Midtown → Campus",
-                        today,
-                        null);
-                    expensesRef().add(lunch);
-                    expensesRef().add(marta);
-                }
-            });
+            Date today = AppDateManager.getInstance().getSelectedDate();
+            Expense lunch = new Expense(
+                    "Lunch",
+                    12.5,
+                    Budget.Category.FOOD,
+                    "Food @ Tech Square",
+                    today,
+                    null);
+
+            Expense marta = new Expense(
+                    "MARTA",
+                    2.5,
+                    Budget.Category.TRANSPORTATION,
+                    "Midtown → Campus",
+                    today,
+                    null);
+
+            // also create sample budgets so seeding is complete regardless of caller order
+            Budget groceries = new Budget(
+                    "Groceries",
+                    300.0,
+                    Budget.Category.FOOD.toString(),
+                    Budget.Frequency.MONTHLY.toString(),
+                    today);
+
+            Budget entertainment = new Budget(
+                    "Entertainment",
+                    150.0,
+                    Budget.Category.ENTERTAINMENT.toString(),
+                    Budget.Frequency.WEEKLY.toString(),
+                    today);
+
+            DocumentReference lRef = userDoc.collection("expenses").document();
+            DocumentReference mRef = userDoc.collection("expenses").document();
+            DocumentReference gRef = userDoc.collection("budgets").document();
+            DocumentReference bRef = userDoc.collection("budgets").document();
+
+            transaction.set(lRef, lunch);
+            transaction.set(mRef, marta);
+            transaction.set(gRef, groceries);
+            transaction.set(bRef, entertainment);
+
+            // mark seeded so other callers skip (use set with merge so it works
+            // even if the user doc does not yet exist)
+            transaction.set(userDoc, Collections.singletonMap("initialSeedDone", true), SetOptions.merge());
+
+            return null;
+        }).addOnFailureListener(e -> {
+            // ignore failures; local seeding isn't critical
+        });
     }
 
     private void updateBudgetTotals(String budgetRef, Double expenseAmount,
-                                    MutableLiveData<Boolean> result) {
+            MutableLiveData<Boolean> result) {
         if (expenseAmount == null) {
             result.setValue(true);
             return;
@@ -134,29 +171,29 @@ public class ExpenseLogModel {
 
         DocumentReference budgetDoc = budgetsRef().document(budgetRef);
         db.runTransaction((Transaction.Function<Void>) transaction -> {
-                DocumentSnapshot snapshot = transaction.get(budgetDoc);
-                double currentSpent = 0.0;
-                Double spentValue = snapshot.getDouble("spent");
-                if (spentValue != null) {
-                    currentSpent = spentValue;
-                }
+            DocumentSnapshot snapshot = transaction.get(budgetDoc);
+            double currentSpent = 0.0;
+            Double spentValue = snapshot.getDouble("spent");
+            if (spentValue != null) {
+                currentSpent = spentValue;
+            }
 
-                double newSpentTotal = currentSpent + expenseAmount;
+            double newSpentTotal = currentSpent + expenseAmount;
 
-                Map<String, Object> updates = new HashMap<>();
-                updates.put("spent", newSpentTotal);
-                updates.put("calculatedSpentToDate", newSpentTotal);
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("spent", newSpentTotal);
+            updates.put("calculatedSpentToDate", newSpentTotal);
 
-                Double totalAmount = snapshot.getDouble("totalAmount");
-                if (totalAmount != null) {
-                    double newRemaining = Math.max(totalAmount - newSpentTotal, 0.0);
-                    updates.put("remaining", newRemaining);
-                }
+            Double totalAmount = snapshot.getDouble("totalAmount");
+            if (totalAmount != null) {
+                double newRemaining = Math.max(totalAmount - newSpentTotal, 0.0);
+                updates.put("remaining", newRemaining);
+            }
 
-                transaction.update(budgetDoc, updates);
-                return null;
-            }).addOnSuccessListener(unused -> result.setValue(true))
-            .addOnFailureListener(e -> result.setValue(false));
+            transaction.update(budgetDoc, updates);
+            return null;
+        }).addOnSuccessListener(unused -> result.setValue(true))
+                .addOnFailureListener(e -> result.setValue(false));
     }
 
     public LiveData<Boolean> deleteExpense(Expense expense) {
@@ -168,16 +205,16 @@ public class ExpenseLogModel {
         }
 
         expensesRef().document(expense.getId())
-            .delete()
-            .addOnSuccessListener(unused -> {
-                String budgetRef = expense.getBudgetRef();
-                if (budgetRef == null || budgetRef.isEmpty()) {
-                    result.setValue(true);
-                } else {
-                    updateBudgetTotals(budgetRef, -expense.getAmount(), result);
-                }
-            })
-            .addOnFailureListener(e -> result.setValue(false));
+                .delete()
+                .addOnSuccessListener(unused -> {
+                    String budgetRef = expense.getBudgetRef();
+                    if (budgetRef == null || budgetRef.isEmpty()) {
+                        result.setValue(true);
+                    } else {
+                        updateBudgetTotals(budgetRef, -expense.getAmount(), result);
+                    }
+                })
+                .addOnFailureListener(e -> result.setValue(false));
 
         return result;
     }

@@ -32,16 +32,17 @@ import okhttp3.Response;
 public class ChatbotModel {
 
     private static final String API_URL = "https://api.groq.com/openai/v1/chat/completions";
-    private static final String API_KEY = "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";
+    private static final String API_KEY =
+        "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";
     private static final String MODEL_NAME = "llama-3.1-8b-instant";
     private static final int MAX_TOKENS = 500;
     private static final double TEMPERATURE = 0.6;
 
     private final OkHttpClient client = new OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build();
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build();
 
     private final ChatRepository repo = new ChatRepository();
     private String currentSessionId = null;
@@ -102,10 +103,10 @@ public class ChatbotModel {
 
     public ChatMessage addUserMessage(String text) {
         ChatMessage msg = new ChatMessage(
-                UUID.randomUUID().toString(),
-                text,
-                ChatMessage.Role.USER,
-                now());
+            UUID.randomUUID().toString(),
+            text,
+            ChatMessage.Role.USER,
+            now());
         conversation.add(msg);
 
         if (currentSessionId != null) {
@@ -118,10 +119,10 @@ public class ChatbotModel {
     // overloaded: include referenced session id on the user message
     public ChatMessage addUserMessage(String text, String referencedSessionId) {
         ChatMessage msg = new ChatMessage(
-                UUID.randomUUID().toString(),
-                text,
-                ChatMessage.Role.USER,
-                now());
+            UUID.randomUUID().toString(),
+            text,
+            ChatMessage.Role.USER,
+            now());
         msg.setReferencedSessionId(referencedSessionId);
         conversation.add(msg);
 
@@ -134,10 +135,10 @@ public class ChatbotModel {
 
     public ChatMessage addAssistantMessage(String text) {
         ChatMessage msg = new ChatMessage(
-                UUID.randomUUID().toString(),
-                text,
-                ChatMessage.Role.ASSISTANT,
-                now());
+            UUID.randomUUID().toString(),
+            text,
+            ChatMessage.Role.ASSISTANT,
+            now());
         conversation.add(msg);
 
         if (currentSessionId != null) {
@@ -155,8 +156,8 @@ public class ChatbotModel {
             JSONObject sys = new JSONObject();
             sys.put("role", "system");
             sys.put("content",
-                    "You are a helpful budgeting assistant. " +
-                            "Be short, actionable, and use the user's actual financial data.");
+                "You are a helpful budgeting assistant. " +
+                    "Be short, actionable, and use the user's actual financial data.");
             messagesArray.put(sys);
 
             String budgetsText = ChatContextFormatter.formatBudgets(currentBudgets);
@@ -165,7 +166,7 @@ public class ChatbotModel {
             JSONObject ctx = new JSONObject();
             ctx.put("role", "system");
             ctx.put("content",
-                    "User Financial Context:\n\n" + budgetsText + "\n" + expensesText);
+                "User Financial Context:\n\n" + budgetsText + "\n" + expensesText);
             messagesArray.put(ctx);
 
             int start = Math.max(0, conversation.size() - 20);
@@ -173,7 +174,7 @@ public class ChatbotModel {
                 ChatMessage cm = conversation.get(i);
                 JSONObject msg = new JSONObject();
                 msg.put("role",
-                        cm.getRoleEnum() == ChatMessage.Role.USER ? "user" : "assistant");
+                    cm.getRoleEnum() == ChatMessage.Role.USER ? "user" : "assistant");
                 msg.put("content", cm.getContent());
                 messagesArray.put(msg);
             }
@@ -190,14 +191,14 @@ public class ChatbotModel {
             requestJson.put("max_tokens", MAX_TOKENS);
 
             RequestBody body = RequestBody.create(
-                    requestJson.toString(),
-                    MediaType.parse("application/json"));
+                requestJson.toString(),
+                MediaType.parse("application/json"));
 
             Request request = new Request.Builder()
-                    .url(API_URL)
-                    .addHeader("Authorization", "Bearer " + API_KEY)
-                    .post(body)
-                    .build();
+                .url(API_URL)
+                .addHeader("Authorization", "Bearer " + API_KEY)
+                .post(body)
+                .build();
 
             client.newCall(request).enqueue(new okhttp3.Callback() {
 
@@ -261,8 +262,8 @@ public class ChatbotModel {
             JSONObject sys = new JSONObject();
             sys.put("role", "system");
             sys.put("content",
-                    "Return ONLY JSON like {\"title\":\"...\",\"summary\":\"...\"}." +
-                            "Title = 3–6 words. Summary = 1 sentence.");
+                "Return ONLY JSON like {\"title\":\"...\",\"summary\":\"...\"}." +
+                    "Title = 3–6 words. Summary = 1 sentence.");
             messagesArray.put(sys);
 
             int start = Math.max(0, convo.size() - 10);
@@ -285,13 +286,14 @@ public class ChatbotModel {
             requestJson.put("temperature", 0.2);
             requestJson.put("max_tokens", 100);
 
-            RequestBody body = RequestBody.create(requestJson.toString(), MediaType.parse("application/json"));
+            RequestBody body =
+                RequestBody.create(requestJson.toString(), MediaType.parse("application/json"));
 
             Request request = new Request.Builder()
-                    .url(API_URL)
-                    .addHeader("Authorization", "Bearer " + API_KEY)
-                    .post(body)
-                    .build();
+                .url(API_URL)
+                .addHeader("Authorization", "Bearer " + API_KEY)
+                .post(body)
+                .build();
 
             client.newCall(request).enqueue(new okhttp3.Callback() {
 
@@ -372,11 +374,11 @@ public class ChatbotModel {
     }
 
     public void saveConversationToFirestore(
-            String sessionId,
-            String title,
-            String summary,
-            List<ChatMessage> messages,
-            ChatRepository.ResultCallback<Void> cb) {
+        String sessionId,
+        String title,
+        String summary,
+        List<ChatMessage> messages,
+        ChatRepository.ResultCallback<Void> cb) {
         long now = System.currentTimeMillis();
 
         ChatSession s = new ChatSession(sessionId, title, summary, now, now);
@@ -390,8 +392,8 @@ public class ChatbotModel {
                     return;
                 }
 
-                final int[] remaining = { messages.size() };
-                final String[] err = { null };
+                final int[] remaining = {messages.size()};
+                final String[] err = {null};
 
                 for (ChatMessage m : messages) {
                     repo.saveMessage(sessionId, m, new ChatRepository.ResultCallback<Void>() {

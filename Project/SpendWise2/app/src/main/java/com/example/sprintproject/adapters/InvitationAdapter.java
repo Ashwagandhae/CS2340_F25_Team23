@@ -66,10 +66,7 @@ public class InvitationAdapter extends RecyclerView.Adapter<InvitationAdapter.VH
                         }
                     }
                 })
-                .addOnFailureListener(e -> {
-                    // fallback to id
-                    holder.groupName.setText(inv.getGroupId());
-                });
+                .addOnFailureListener(e -> holder.groupName.setText(inv.getGroupId()));
         } else {
             holder.groupName.setText("(no group)");
         }

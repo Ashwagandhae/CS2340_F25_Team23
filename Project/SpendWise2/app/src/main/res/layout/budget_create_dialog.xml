@@ -6,7 +6,7 @@
     android:padding="24dp"
     android:background="@color/colorSurface">
 
-    <include  layout="@layout/base_form_layout" />
+    <include layout="@layout/base_form_layout" />
 
     <Spinner
         android:id="@+id/category"
@@ -17,15 +17,16 @@
     <Spinner
         android:id="@+id/frequency"
         style="@style/FormFieldStyle"
-        android:entries="@array/frequencies"/>
+        android:entries="@array/frequencies" />
 
     <EditText
         android:id="@+id/startDate"
         style="@style/FormFieldStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:enabled="false"
+        android:enabled="true"
         android:focusable="false"
+        android:clickable="true"
         android:hint="Start Date (auto-filled)" />
 
     <android.widget.Button
